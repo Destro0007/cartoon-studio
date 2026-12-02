@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Cartoon Studio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#111;color:#fff;font-family:system-ui,-apple-system,sans-serif;height:100%;overflow:hidden}
+.page{position:fixed;inset:0;display:none;flex-direction:column;overflow-y:auto;background:#111}
+.page.active{display:flex}
+
+/* ── STORY PAGE ── */
+#page-story{padding:0;align-items:stretch}
+.story-header{padding:48px 24px 16px;background:linear-gradient(135deg,#1a0a3a,#0a1a4a)}
+.story-header h1{font-size:26px;font-weight:900;letter-spacing:-.02em}
+.story-header p{font-size:13px;color:#94a3b8;margin-top:6px}
+.story-body{padding:20px 24px;flex:1;display:flex;flex-direction:column;gap:16px}
+textarea#storyInput{
+  flex:1;min-height:260px;background:#1e293b;border:2px solid #334155;border-radius:16px;
+  color:#fff;font-size:14px;line-height:1.6;padding:16px;resize:none;
+  font-family:system-ui,sans-serif;
+}
+textarea#storyInput:focus{outline:none;border-color:#7c3aed}
+.btn-main{
+  padding:17px;border:0;border-radius:16px;font-size:16px;font-weight:900;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 8px 32px #7c3aed44;
+  transition:transform .15s;width:100%;
+}
+.btn-main:active{transform:scale(.97)}
+.btn-sec{
+  padding:14px;border:2px solid #334155;border-radius:16px;font-size:14px;font-weight:700;
+  color:#94a3b8;cursor:pointer;background:transparent;width:100%;
+}
+.prompt-box{background:#0f172a;border:1px solid #7c3aed44;border-radius:12px;padding:14px;display:none}
+.prompt-box pre{font-size:11px;color:#a78bfa;white-space:pre-wrap;word-break:break-word;max-height:160px;overflow-y:auto}
+.prompt-copy-btn{margin-top:10px;padding:10px;width:100%;background:#7c3aed22;border:1px solid #7c3aed66;border-radius:10px;color:#a78bfa;font-weight:800;font-size:13px;cursor:pointer}
+
+/* ── UPLOAD PAGE ── */
+#page-upload{align-items:center;justify-content:center;padding:32px 24px;gap:20px}
+.upload-title{font-size:22px;font-weight:900;text-align:center}
+.upload-sub{font-size:13px;color:#64748b;text-align:center}
+.drop-zone{
+  width:100%;max-width:360px;border:3px dashed #334155;border-radius:24px;
+  padding:48px 24px;text-align:center;cursor:pointer;
+  transition:border-color .2s,background .2s;
+}
+.drop-zone.over{border-color:#7c3aed;background:#7c3aed11}
+.drop-icon{font-size:56px;margin-bottom:12px}
+.drop-label{font-size:15px;font-weight:700;color:#94a3b8}
+.asset-summary{background:#1e293b;border-radius:16px;padding:16px;width:100%;max-width:360px;display:none}
+.asset-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid #334155}
+.asset-row:last-child{border:0}
+.asset-val{color:#a78bfa;font-weight:800}
+.error-msg{color:#ef4444;font-size:13px;text-align:center;display:none}
+
+/* ── PLAYER PAGE ── */
+#page-player{background:#000;align-items:center;justify-content:center}
+.player-wrap{position:relative;width:100%;max-width:100vw}
+#animCanvas{display:block;width:100%;height:auto;max-height:100vh}
+.player-ui{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:12px 16px calc(env(safe-area-inset-bottom,0px)+12px);
+  background:linear-gradient(to top,#000000cc,transparent);
+  display:flex;align-items:center;gap:12px;
+}
+.player-top{
+  position:absolute;top:0;left:0;right:0;
+  padding:calc(env(safe-area-inset-top,0px)+10px) 16px 10px;
+  background:linear-gradient(to bottom,#000000cc,transparent);
+  display:flex;align-items:center;justify-content:space-between;
+}
+#sceneLabel{font-size:11px;font-weight:800;color:#a78bfa;text-transform:uppercase;letter-spacing:.08em}
+#exitBtn{background:#ffffff15;border:0;color:#fff;border-radius:10px;padding:7px 14px;font-size:14px;cursor:pointer}
+#progressBar{flex:1;height:4px;background:#ffffff22;border-radius:2px;overflow:hidden}
+#progressFill{height:100%;background:linear-gradient(90deg,#7c3aed,#06b6d4);width:0%;transition:width .1s}
+#playBtn{background:linear-gradient(135deg,#7c3aed,#4f46e5);border:0;color:#fff;border-radius:12px;padding:10px 20px;font-size:16px;font-weight:900;cursor:pointer;white-space:nowrap}
+#exportBtn{background:#059669;border:0;color:#fff;border-radius:12px;padding:10px 16px;font-size:13px;font-weight:800;cursor:pointer}
+#exportProgress{font-size:11px;color:#34d399;display:none}
+.loading-screen{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.loading-spinner{width:48px;height:48px;border:4px solid #334155;border-top-color:#7c3aed;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:14px;color:#94a3b8;font-weight:700}
+</style>
+</head><body>
+
+<!-- PAGE: STORY / PROMPT GENERATOR -->
+<div class="page active" id="page-story">
+  <div class="story-header">
+    <h1>🎬 Cartoon Studio</h1>
+    <p>Paste your story → get an AI prompt → upload assets → watch animation</p>
+  </div>
+  <div class="story-body">
+    <textarea id="storyInput" placeholder="Paste your story here…&#10;&#10;Example: A boy named Leo walks into a magical forest and discovers a glowing fox. The fox runs away and Leo chases it through the trees. He trips on a root and falls. The fox laughs and vanishes in a sparkle of light."></textarea>
+
+    <button class="btn-main" onclick="generatePrompt()">✨ Generate AI Prompt</button>
+
+    <div class="prompt-box" id="promptBox">
+      <pre id="promptText"></pre>
+      <button class="prompt-copy-btn" onclick="copyPrompt()">📋 Copy Prompt</button>
+    </div>
+
+    <button class="btn-sec" onclick="goTo('page-upload')">📦 I have my ZIP → Upload Now</button>
+  </div>
+</div>
+
+<!-- PAGE: UPLOAD ZIP -->
+<div class="page" id="page-upload">
+  <div style="padding:48px 24px 16px;width:100%;text-align:center">
+    <div class="upload-title">Upload Asset ZIP</div>
+    <div class="upload-sub" style="margin-top:8px">Run the AI prompt, download the ZIP,<br>then upload it here</div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 24px 32px">
+    <div class="drop-zone" id="dropZone" onclick="document.getElementById('zipInput').click()">
+      <div class="drop-icon">📦</div>
+      <div class="drop-label">Tap to select ZIP<br><span style="font-size:12px;color:#475569">or drag & drop here</span></div>
+      <input type="file" id="zipInput" accept=".zip" style="display:none" onchange="handleZip(this.files[0])">
+    </div>
+
+    <div class="error-msg" id="uploadError">⚠ Could not read ZIP — make sure it contains scene.json</div>
+
+    <div class="asset-summary" id="assetSummary">
+      <div class="asset-row"><span>Scenes</span><span class="asset-val" id="sumScenes">—</span></div>
+      <div class="asset-row"><span>Backgrounds</span><span class="asset-val" id="sumBgs">—</span></div>
+      <div class="asset-row"><span>Characters</span><span class="asset-val" id="sumChars">—</span></div>
+      <div class="asset-row"><span>Total assets</span><span class="asset-val" id="sumTotal">—</span></div>
+      <div class="asset-row"><span>Duration</span><span class="asset-val" id="sumDur">—</span></div>
+    </div>
+
+    <button class="btn-main" id="startBtn" style="display:none;width:100%;max-width:360px" onclick="startAnimation()">▶ Start Animation</button>
+    <button class="btn-sec" style="max-width:360px" onclick="goTo('page-story')">← Back</button>
+  </div>
+</div>
+
+<!-- PAGE: PLAYER -->
+<div class="page" id="page-player">
+  <div class="player-wrap">
+    <canvas id="animCanvas" width="1024" height="576"></canvas>
+
+    <div class="loading-screen" id="loadingScreen">
+      <div class="loading-spinner"></div>
+      <div class="loading-text" id="loadingText">Loading assets…</div>
+    </div>
+
+    <div class="player-top">
+      <button id="exitBtn" onclick="exitPlayer()">✕ Exit</button>
+      <div id="sceneLabel">Scene 1</div>
+    </div>
+
+    <div class="player-ui">
+      <div id="progressBar"><div id="progressFill"></div></div>
+      <button id="playBtn" onclick="togglePlay()">⏸ Pause</button>
+      <button id="exportBtn" onclick="exportVideo()">⬇ MP4</button>
+    </div>
+    <div id="exportProgress" style="position:absolute;bottom:64px;right:16px;background:#000000cc;border-radius:8px;padding:6px 12px">Recording…</div>
+  </div>
+</div>
+
+<!-- JSZip -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+'use strict';
+
+// ══════════════════════════════════════════════════════════════
+// PAGE ROUTER
+// ══════════════════════════════════════════════════════════════
+let _currentPage = 'page-story';
+function goTo(id) {
+  document.getElementById(_currentPage)?.classList.remove('active');
+  document.getElementById(id)?.classList.add('active');
+  _currentPage = id;
+}
+
+// ══════════════════════════════════════════════════════════════
+// DRAG & DROP ZIP
+// ══════════════════════════════════════════════════════════════
+const dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); handleZip(e.dataTransfer.files[0]); });
+
+// ══════════════════════════════════════════════════════════════
+// PROMPT GENERATOR
+// ══════════════════════════════════════════════════════════════
+function generatePrompt() {
+  const story = document.getElementById('storyInput').value.trim();
+  if (!story) { alert('Please paste your story first!'); return; }
+
+  // Extract character names (simple heuristic — capitalised words)
+  const names = [...new Set((story.match(/\b[A-Z][a-z]{2,}\b/g) || ['Hero','Villain']))].slice(0,4);
+  const charList = names.map(n => `  - ${n}`).join('\n');
+
+  const prompt = `Generate a complete asset pack for a 90s flat cel-style cartoon animation.
+Flat bold outlines, solid colors, NO gradients, NO shading. Tom & Jerry / Dexter's Lab aesthetic.
+
+STORY:
+${story}
+
+━━━ INSTRUCTIONS ━━━
+Identify all scenes from the story and all named characters.
+For EVERY scene generate:
+
+BACKGROUND (1024x576px PNG, transparent nothing — full painted scene):
+  bg_s[N].png — with correct camera angle (eye-level/low/high) and lighting direction (left/right/top)
+
+LIGHTING OVERLAY (1024x576px PNG with transparency):
+  lights/light_s[N].png — colored light matching scene mood, 30-40% opacity
+
+For EVERY CHARACTER named in the story:
+  characters/[name]/[name]_stand.png       — 200x400px transparent PNG, facing right
+  characters/[name]/[name]_walk_1.png      — walk frame 1 (left foot forward)
+  characters/[name]/[name]_walk_2.png      — walk frame 2 (mid stride)
+  characters/[name]/[name]_walk_3.png      — walk frame 3 (right foot forward)
+  characters/[name]/[name]_walk_4.png      — walk frame 4 (mid stride return)
+  characters/[name]/[name]_run_1.png       — running frame 1
+  characters/[name]/[name]_run_2.png       — running frame 2
+  characters/[name]/[name]_idle.png        — relaxed idle pose
+  characters/[name]/[name]_trip.png        — tripping/falling pose (if relevant)
+  characters/[name]/[name]_ground.png      — sitting/on ground pose (if relevant)
+  characters/[name]/mouth/[name]_rest.png  — 60x30px mouth closed
+  characters/[name]/mouth/[name]_A.png     — 60x30px mouth wide open (AH)
+  characters/[name]/mouth/[name]_O.png     — 60x30px mouth round open (OH)
+  characters/[name]/mouth/[name]_E.png     — 60x30px mouth wide smile (EE)
+
+Characters detected in this story:
+${charList}
+
+━━━ SCENE JSON ━━━
+Create scene.json with this exact structure:
+{
+  "fps": 24,
+  "canvas_width": 1024,
+  "canvas_height": 576,
+  "ground_y": 430,
+  "scenes": [
+    {
+      "id": "s1",
+      "background": "backgrounds/bg_s1.png",
+      "lighting": "lights/light_s1.png",
+      "duration_seconds": 7,
+      "camera": "eye-level",
+      "characters": [
+        {
+          "name": "charactername",
+          "start_x": 100,
+          "depth": 1.0,
+          "action": "walk",
+          "walk_to_x": 500,
+          "face": "right",
+          "pose": "walk"
+        }
+      ]
+    }
+  ]
+}
+
+Action types: "walk", "run", "stand", "trip", "static", "laugh", "vanish"
+Depth: 1.0 = full size foreground, 0.7 = medium depth, 0.5 = far background
+
+━━━ CRITICAL RULES ━━━
+- ALL images must have TRANSPARENT backgrounds (PNG)
+- Flat cel style ONLY — bold black outlines, solid fills, NO gradients
+- Characters lit from LEFT in all images
+- Feet must be at the BOTTOM of the image so they touch ground_y when placed
+- Pack everything into cartoon-assets.zip maintaining folder structure:
+  backgrounds/, characters/[name]/, characters/[name]/mouth/, lights/, scene.json`;
+
+  document.getElementById('promptText').textContent = prompt;
+  document.getElementById('promptBox').style.display = 'block';
+}
+
+function copyPrompt() {
+  const text = document.getElementById('promptText').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.prompt-copy-btn');
+    btn.textContent = '✅ Copied!';
+    setTimeout(() => btn.textContent = '📋 Copy Prompt', 2000);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// ZIP HANDLER
+// ══════════════════════════════════════════════════════════════
+let _zipData = {}; // { filename -> blob URL }
+let _sceneData = null;
+
+async function handleZip(file) {
+  if (!file) return;
+  document.getElementById('uploadError').style.display = 'none';
+  document.getElementById('assetSummary').style.display = 'none';
+  document.getElementById('startBtn').style.display = 'none';
+
+  try {
+    const zip = await JSZip.loadAsync(file);
+    _zipData = {};
+    let bgCount = 0, charSet = new Set(), totalAssets = 0;
+
+    // Extract all files to blob URLs
+    const promises = [];
+    zip.forEach((path, entry) => {
+      if (entry.dir) return;
+      promises.push(
+        entry.async('blob').then(blob => {
+          const url = URL.createObjectURL(blob);
+          // Normalise path: strip leading slashes / folder prefix
+          const key = path.replace(/^\/+/, '');
+          _zipData[key] = url;
+          totalAssets++;
+          if (key.startsWith('backgrounds/')) bgCount++;
+          const m = key.match(/^characters\/([^/]+)\//);
+          if (m) charSet.add(m[1]);
+        })
+      );
+    });
+    await Promise.all(promises);
+
+    // Parse scene.json
+    const sceneEntry = zip.file('scene.json') || zip.file(/scene\.json$/i)[0];
+    if (!sceneEntry) throw new Error('scene.json not found in ZIP');
+    const sceneText = await sceneEntry.async('string');
+    _sceneData = JSON.parse(sceneText);
+
+    // Show summary
+    const totalSec = (_sceneData.scenes || []).reduce((s, sc) => s + (sc.duration_seconds || 5), 0);
+    document.getElementById('sumScenes').textContent = (_sceneData.scenes || []).length;
+    document.getElementById('sumBgs').textContent = bgCount;
+    document.getElementById('sumChars').textContent = [...charSet].join(', ') || '—';
+    document.getElementById('sumTotal').textContent = totalAssets;
+    document.getElementById('sumDur').textContent = totalSec + 's';
+    document.getElementById('assetSummary').style.display = 'block';
+    document.getElementById('startBtn').style.display = 'block';
+
+  } catch (err) {
+    document.getElementById('uploadError').textContent = '⚠ ' + err.message;
+    document.getElementById('uploadError').style.display = 'block';
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// ANIMATION ENGINE
+// ══════════════════════════════════════════════════════════════
+const canvas = document.getElementById('animCanvas');
+const ctx = canvas.getContext('2d');
+const W = 1024, H = 576;
+
+let _images = {}; // key -> HTMLImageElement
+let _engine = {
+  scenes: [],
+  sceneIdx: 0,
+  frame: 0,
+  playing: false,
+  rafId: null,
+  totalFrames: 0,
+  elapsedFrames: 0,
+};
+
+async function startAnimation() {
+  goTo('page-player');
+  document.getElementById('loadingScreen').style.display = 'flex';
+  document.getElementById('loadingText').textContent = 'Loading images…';
+
+  // Preload all images
+  _images = {};
+  const keys = Object.keys(_zipData);
+  let loaded = 0;
+  await Promise.all(keys.map(k => new Promise(resolve => {
+    if (!k.match(/\.(png|jpg|jpeg|gif|webp)$/i)) { resolve(); return; }
+    const img = new Image();
+    img.onload = img.onerror = () => {
+      _images[k] = img;
+      loaded++;
+      document.getElementById('loadingText').textContent = `Loading… ${loaded}/${keys.length}`;
+      resolve();
+    };
+    img.src = _zipData[k];
+  })));
+
+  document.getElementById('loadingText').textContent = 'Building scenes…';
+  buildScenes();
+
+  document.getElementById('loadingScreen').style.display = 'none';
+  _engine.playing = true;
+  _engine.sceneIdx = 0;
+  _engine.frame = 0;
+  _engine.elapsedFrames = 0;
+  startLoop();
+}
+
+function buildScenes() {
+  const fps = _sceneData.fps || 24;
+  _engine.scenes = (_sceneData.scenes || []).map(sc => {
+    const frames = Math.round((sc.duration_seconds || 5) * fps);
+    return { ...sc, frames, fps };
+  });
+  _engine.totalFrames = _engine.scenes.reduce((s, sc) => s + sc.frames, 0);
+}
+
+function startLoop() {
+  if (_engine.rafId) cancelAnimationFrame(_engine.rafId);
+  let last = 0;
+  const FPS = _sceneData?.fps || 24;
+  const interval = 1000 / FPS;
+
+  function loop(ts) {
+    _engine.rafId = requestAnimationFrame(loop);
+    if (!_engine.playing) return;
+    if (ts - last < interval - 2) return;
+    last = ts;
+    tick();
+  }
+  _engine.rafId = requestAnimationFrame(loop);
+}
+
+function tick() {
+  const scene = _engine.scenes[_engine.sceneIdx];
+  if (!scene) { _engine.playing = false; return; }
+
+  drawScene(scene, _engine.frame);
+  _engine.frame++;
+  _engine.elapsedFrames++;
+
+  // Update progress
+  document.getElementById('progressFill').style.width =
+    (_engine.elapsedFrames / _engine.totalFrames * 100) + '%';
+  document.getElementById('sceneLabel').textContent =
+    `Scene ${_engine.sceneIdx + 1} / ${_engine.scenes.length}`;
+
+  // Advance scene
+  if (_engine.frame >= scene.frames) {
+    _engine.sceneIdx++;
+    _engine.frame = 0;
+    if (_engine.sceneIdx >= _engine.scenes.length) {
+      _engine.playing = false;
+      document.getElementById('playBtn').textContent = '↺ Replay';
+    }
+  }
+}
+
+// ── DRAW ONE FRAME OF A SCENE ──────────────────────────────────
+function drawScene(scene, frame) {
+  const fps = scene.fps || 24;
+  ctx.clearRect(0, 0, W, H);
+
+  // 1. BACKGROUND with subtle parallax
+  const bgImg = getImg(scene.background || `backgrounds/bg_${scene.id}.png`);
+  if (bgImg) {
+    // Slow ken-burns + tiny parallax
+    const panX = (frame / scene.frames) * 20; // pan 20px over scene
+    ctx.drawImage(bgImg, -panX * 0.3, 0, W + 20, H);
+  } else {
+    // Fallback gradient
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#1a2a4a');
+    grad.addColorStop(1, '#0a1a2a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // 2. Sort characters by depth (far first)
+  const chars = [...(scene.characters || [])].sort((a, b) => (a.depth || 1) - (b.depth || 1));
+
+  // 3. Draw each character
+  for (const ch of chars) {
+    drawCharacter(scene, ch, frame, fps);
+  }
+
+  // 4. LIGHTING OVERLAY (multiply-ish: draw at low opacity with 'multiply')
+  const lightImg = getImg(scene.lighting || `lights/light_${scene.id}.png`);
+  if (lightImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.drawImage(lightImg, 0, 0, W, H);
+    ctx.restore();
+  }
+}
+
+// ── CHARACTER RENDERING ─────────────────────────────────────────
+function drawCharacter(scene, ch, frame, fps) {
+  const name = ch.name;
+  const action = ch.action || 'stand';
+  const depth = ch.depth || 1.0;
+  const delay = Math.round((ch.delay_seconds || 0) * fps);
+  const groundY = _sceneData.ground_y || 430;
+
+  if (frame < delay) return; // delayed character not visible yet
+  const localFrame = frame - delay;
+
+  // X position: interpolate walk_to_x
+  let x = ch.start_x || 300;
+  if (ch.walk_to_x !== undefined && action !== 'static' && action !== 'trip') {
+    const progress = Math.min(localFrame / (scene.frames - delay), 1);
+    // Ease in-out
+    const eased = progress < 0.5 ? 2*progress*progress : -1+(4-2*progress)*progress;
+    x = ch.start_x + (ch.walk_to_x - ch.start_x) * eased;
+  }
+
+  // Pick pose image
+  const poseImg = getPose(name, action, localFrame, fps);
+  if (!poseImg) return;
+
+  // Scale by depth
+  const scale = 0.5 + depth * 0.5; // depth 1.0 = scale 1.0, depth 0.5 = scale 0.75
+
+  // Squash & stretch
+  let scaleX = scale, scaleY = scale;
+  if (action === 'trip') {
+    // Squash on impact
+    const impactFrame = Math.floor(scene.frames * 0.3);
+    if (localFrame >= impactFrame && localFrame < impactFrame + 6) {
+      scaleX = scale * 1.3;
+      scaleY = scale * 0.7;
+    }
+  }
+
+  // Character dimensions
+  const baseW = poseImg.naturalWidth || 200;
+  const baseH = poseImg.naturalHeight || 400;
+  const drawW = baseW * scaleX;
+  const drawH = baseH * scaleY;
+
+  // Pin feet to ground
+  const drawX = x - drawW / 2;
+  const drawY = groundY - drawH;
+
+  ctx.save();
+
+  // Flip for facing direction
+  if (ch.face === 'left') {
+    ctx.translate(x, drawY + drawH / 2);
+    ctx.scale(-1, 1);
+    ctx.translate(-x, -(drawY + drawH / 2));
+  }
+
+  // Vanish effect: fade out
+  if (action === 'vanish') {
+    const vanishProgress = Math.min(localFrame / fps, 1);
+    ctx.globalAlpha = 1 - vanishProgress;
+  }
+
+  // Draw shadow under feet (before character, so it's behind)
+  ctx.restore();
+  ctx.save();
+  drawShadow(x, groundY + 4, drawW * 0.4, 8 * scaleY / scale);
+
+  // Flip again for character
+  if (ch.face === 'left') {
+    ctx.translate(x, drawY + drawH / 2);
+    ctx.scale(-1, 1);
+    ctx.translate(-x, -(drawY + drawH / 2));
+  }
+  if (action === 'vanish') {
+    const vanishProgress = Math.min(localFrame / fps, 1);
+    ctx.globalAlpha = 1 - vanishProgress;
+  }
+
+  ctx.drawImage(poseImg, drawX, drawY, drawW, drawH);
+  ctx.restore();
+
+  // Mouth (lip sync based on frame rhythm — alternates mouth shapes)
+  if (action === 'laugh') {
+    drawMouth(name, localFrame, fps, x, drawY, drawW, drawH, scaleX);
+  }
+}
+
+function drawShadow(cx, cy, rx, ry) {
+  ctx.save();
+  ctx.globalAlpha = 0.35;
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, Math.max(rx, 10), Math.max(ry, 4), 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawMouth(name, localFrame, fps, charX, charDrawY, drawW, drawH, scale) {
+  // Cycle through mouth shapes A O E rest
+  const shapes = ['A', 'O', 'E', 'rest', 'A', 'rest'];
+  const shape = shapes[Math.floor(localFrame / 4) % shapes.length];
+  const mouthImg = getImg(`characters/${name}/mouth/${name}_${shape}.png`);
+  if (!mouthImg) return;
+
+  const mw = 60 * scale, mh = 30 * scale;
+  // Position at ~25% from top of character (face area)
+  const mx = charX - mw / 2;
+  const my = charDrawY + drawH * 0.25 - mh / 2;
+  ctx.drawImage(mouthImg, mx, my, mw, mh);
+}
+
+// ── POSE SELECTOR ───────────────────────────────────────────────
+function getPose(name, action, localFrame, fps) {
+  switch (action) {
+    case 'walk': {
+      const f = (Math.floor(localFrame / 6) % 4) + 1;
+      return getImg(`characters/${name}/${name}_walk_${f}.png`)
+          || getImg(`characters/${name}/${name}_stand.png`);
+    }
+    case 'run': {
+      const f = (Math.floor(localFrame / 3) % 2) + 1;
+      return getImg(`characters/${name}/${name}_run_${f}.png`)
+          || getImg(`characters/${name}/${name}_walk_${f}.png`);
+    }
+    case 'trip':
+      return getImg(`characters/${name}/${name}_trip.png`)
+          || getImg(`characters/${name}/${name}_stand.png`);
+    case 'static':
+    case 'stand':
+      return getImg(`characters/${name}/${name}_stand.png`)
+          || getImg(`characters/${name}/${name}_idle.png`);
+    case 'laugh': {
+      const f = (Math.floor(localFrame / 8) % 2) + 1;
+      return getImg(`characters/${name}/${name}_laugh_${f}.png`)
+          || getImg(`characters/${name}/${name}_stand.png`);
+    }
+    case 'vanish':
+      return getImg(`characters/${name}/${name}_vanish.png`)
+          || getImg(`characters/${name}/${name}_stand.png`);
+    case 'ground':
+      return getImg(`characters/${name}/${name}_ground.png`)
+          || getImg(`characters/${name}/${name}_stand.png`);
+    default:
+      return getImg(`characters/${name}/${name}_stand.png`);
+  }
+}
+
+function getImg(key) {
+  if (!key) return null;
+  // Try exact key
+  if (_images[key]) return _images[key];
+  // Try without leading folder
+  const bare = key.replace(/^(backgrounds|characters|lights|mouth)\//, '');
+  for (const k of Object.keys(_images)) {
+    if (k.endsWith('/' + bare) || k === bare) return _images[k];
+  }
+  return null;
+}
+
+// ══════════════════════════════════════════════════════════════
+// PLAYER CONTROLS
+// ══════════════════════════════════════════════════════════════
+function togglePlay() {
+  if (_engine.sceneIdx >= _engine.scenes.length) {
+    // Replay
+    _engine.sceneIdx = 0;
+    _engine.frame = 0;
+    _engine.elapsedFrames = 0;
+    _engine.playing = true;
+    document.getElementById('playBtn').textContent = '⏸ Pause';
+    return;
+  }
+  _engine.playing = !_engine.playing;
+  document.getElementById('playBtn').textContent = _engine.playing ? '⏸ Pause' : '▶ Play';
+}
+
+function exitPlayer() {
+  _engine.playing = false;
+  cancelAnimationFrame(_engine.rafId);
+  goTo('page-upload');
+}
+
+// ══════════════════════════════════════════════════════════════
+// MP4 / WEBM EXPORT
+// ══════════════════════════════════════════════════════════════
+let _recorder = null, _chunks = [];
+
+function exportVideo() {
+  if (_recorder && _recorder.state === 'recording') {
+    _recorder.stop();
+    return;
+  }
+
+  // Reset to start
+  _engine.sceneIdx = 0;
+  _engine.frame = 0;
+  _engine.elapsedFrames = 0;
+  _engine.playing = true;
+
+  const stream = canvas.captureStream(25);
+  const mime = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4'
+             : MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9'
+             : 'video/webm';
+
+  _chunks = [];
+  _recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5_000_000 });
+  _recorder.ondataavailable = e => { if (e.data.size > 0) _chunks.push(e.data); };
+  _recorder.onstop = () => {
+    const blob = new Blob(_chunks, { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'cartoon-studio.webm';
+    a.click();
+    document.getElementById('exportProgress').style.display = 'none';
+    document.getElementById('exportBtn').textContent = '⬇ MP4';
+  };
+
+  // Auto-stop when animation ends
+  const origTick = _engine.onSceneEnd;
+  const checkEnd = setInterval(() => {
+    if (!_engine.playing && _engine.sceneIdx >= _engine.scenes.length) {
+      clearInterval(checkEnd);
+      setTimeout(() => { if (_recorder.state === 'recording') _recorder.stop(); }, 500);
+    }
+  }, 500);
+
+  _recorder.start(100);
+  document.getElementById('exportProgress').style.display = 'block';
+  document.getElementById('exportBtn').textContent = '⏹ Stop';
+}
+
+// ══════════════════════════════════════════════════════════════
+// BACK BUTTON (Android)
+// ══════════════════════════════════════════════════════════════
+document.addEventListener('backbutton', () => {
+  if (_currentPage === 'page-player') exitPlayer();
+  else if (_currentPage === 'page-upload') goTo('page-story');
+}, false);
+</script>
+</body></html>

@@ -1,0 +1,121 @@
+{
+  "fps": 24,
+  "canvas_width": 1024,
+  "canvas_height": 576,
+  "ground_y": 430,
+  "scenes": [
+    {
+      "id": "s1",
+      "background": "bg_s1.png",
+      "lighting": "light_s1.png",
+      "duration_seconds": 7,
+      "camera": "eye-level",
+      "characters": [
+        {
+          "name": "leo",
+          "start_x": 100,
+          "depth": 1.0,
+          "action": "walk",
+          "walk_to_x": 500,
+          "face": "right",
+          "pose": "walk"
+        },
+        {
+          "name": "fox",
+          "start_x": 700,
+          "depth": 0.9,
+          "action": "stand",
+          "face": "left",
+          "pose": "stand"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "background": "bg_s2.png",
+      "lighting": "light_s2.png",
+      "duration_seconds": 8,
+      "camera": "eye-level",
+      "characters": [
+        {
+          "name": "leo",
+          "start_x": 200,
+          "depth": 1.0,
+          "action": "run",
+          "walk_to_x": 600,
+          "face": "right",
+          "pose": "run"
+        },
+        {
+          "name": "fox",
+          "start_x": 650,
+          "depth": 0.85,
+          "action": "run",
+          "walk_to_x": 900,
+          "face": "right",
+          "pose": "run"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "background": "bg_s3.png",
+      "lighting": "light_s3.png",
+      "duration_seconds": 8,
+      "camera": "low-angle",
+      "characters": [
+        {
+          "name": "leo",
+          "start_x": 400,
+          "depth": 1.0,
+          "action": "trip",
+          "face": "right",
+          "pose": "trip"
+        },
+        {
+          "name": "leo",
+          "start_x": 420,
+          "depth": 1.0,
+          "action": "static",
+          "face": "right",
+          "pose": "ground",
+          "delay_seconds": 1.5
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "background": "bg_s4.png",
+      "lighting": "light_s4.png",
+      "duration_seconds": 7,
+      "camera": "eye-level",
+      "characters": [
+        {
+          "name": "leo",
+          "start_x": 300,
+          "depth": 1.0,
+          "action": "static",
+          "face": "right",
+          "pose": "ground"
+        },
+        {
+          "name": "fox",
+          "start_x": 600,
+          "depth": 0.8,
+          "action": "laugh",
+          "face": "left",
+          "pose": "laugh"
+        },
+        {
+          "name": "fox",
+          "start_x": 600,
+          "depth": 0.8,
+          "action": "vanish",
+          "face": "left",
+          "pose": "vanish",
+          "delay_seconds": 3
+        }
+      ]
+    }
+  ]
+}
