@@ -90,7 +90,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
     <p>Paste your story → get an AI prompt → upload assets → watch animation</p>
   </div>
   <div class="story-body">
-    <textarea id="storyInput" placeholder="Paste your story here…&#10;&#10;Example: A boy named Leo walks into a magical forest and discovers a glowing fox. The fox runs away and Leo chases it through the trees. He trips on a root and falls. The fox laughs and vanishes in a sparkle of light."></textarea>
+    <textarea id="storyInput">A boy named Leo walks into a magical forest and discovers a glowing golden fox. Leo stops and stares, amazed. The fox turns and looks at Leo, then suddenly sprints away into the trees. Leo chases after it, running as fast as he can through the forest path. He trips over a large root and falls flat on the ground. The fox stops, turns around, sits down and laughs at Leo. Then the fox sparkles and vanishes in a burst of light, leaving Leo sitting on the ground, rubbing his head and smiling.</textarea>
 
     <button class="btn-main" onclick="generatePrompt()">✨ Generate AI Prompt</button>
 
@@ -111,11 +111,14 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
   </div>
 
   <div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 24px 32px">
-    <div class="drop-zone" id="dropZone" onclick="document.getElementById('zipInput').click()">
-      <div class="drop-icon">📦</div>
-      <div class="drop-label">Tap to select ZIP<br><span style="font-size:12px;color:#475569">or drag & drop here</span></div>
-      <input type="file" id="zipInput" accept=".zip" style="display:none" onchange="handleZip(this.files[0])">
-    </div>
+    <!-- Visible file input — works reliably in Android WebView -->
+    <label for="zipInput" style="width:100%;max-width:360px;display:block;cursor:pointer">
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-icon">📦</div>
+        <div class="drop-label">Tap here to choose ZIP file<br><span style="font-size:12px;color:#475569">cartoon-assets.zip</span></div>
+      </div>
+    </label>
+    <input type="file" id="zipInput" accept=".zip,application/zip,application/octet-stream" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="handleZip(this.files[0])">
 
     <div class="error-msg" id="uploadError">⚠ Could not read ZIP — make sure it contains scene.json</div>
 
@@ -178,6 +181,8 @@ const dz = document.getElementById('dropZone');
 dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
 dz.addEventListener('dragleave', () => dz.classList.remove('over'));
 dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); handleZip(e.dataTransfer.files[0]); });
+// Android WebView fallback: direct click opens file chooser
+dz.addEventListener('click', () => document.getElementById('zipInput').click());
 
 // ══════════════════════════════════════════════════════════════
 // PROMPT GENERATOR
