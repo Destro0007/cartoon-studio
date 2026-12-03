@@ -629,8 +629,12 @@ function buildBgCache(scene, groundY) {
   bctx.fillStyle = scene.sky?.ground || '#7a5c3a';
   bctx.fillRect(0, groundY, W, H - groundY);
 
-  // Static world elements layers 0+1 at camPan=0 (parallax applied per-frame as offset)
-  drawWorldLayersTo(bctx, scene._world, 0, groundY, 0, 1, 0);
+  // Only cache TRULY static elements (layer 0-1, no animation, no parallax movement)
+  // Clouds / animated sky elements are drawn live each frame in drawScene()
+  const staticWorld = scene._world.filter(el =>
+    (el.layer||0) <= 1 && !el.animate && (el.parallax === 0 || el.parallax === undefined && (el.layer||0) === 0)
+  );
+  drawWorldLayersTo(bctx, staticWorld, 0, groundY, 0, 1, 0);
 
   _bgCacheScene = scene.id;
 }
@@ -650,6 +654,9 @@ function drawScene(scene, frame) {
   // FIX 3: Use pre-sorted arrays from buildScenes()
   const world = scene._world;
   const chars = scene._chars;
+
+  // Live sky elements: animated (clouds bobbing, birds flying) or parallax bg elements
+  drawWorldLayersTo(ctx, world, camPan, groundY, 0, 1, frame);
 
   // Mid-ground layer 2 (ground elements with parallax — drawn fresh each frame)
   drawWorldLayersTo(ctx, world, camPan, groundY, 2, 2, frame);
@@ -913,16 +920,16 @@ function getImg(key) {
 }
 
 // FIX 2: Return ImageBitmap when available, fall back to HTMLImageElement
-const _imageBitmaps = {};
+// _imageBitmaps is declared at top of script (line ~434); do NOT redeclare here.
 function getBitmap(key) {
   if (!key) return null;
   if (_imageBitmaps[key]) return _imageBitmaps[key];
   return getImg(key);
 }
 
-// Called after each image loads to create GPU-uploaded bitmap
+// Called after each image loads to warm-up the bitmap cache early
 function upgradeToBitmap(key, img) {
-  if (typeof createImageBitmap === 'function') {
+  if (typeof createImageBitmap === 'function' && !_imageBitmaps[key]) {
     createImageBitmap(img).then(bmp => { _imageBitmaps[key] = bmp; }).catch(() => {});
   }
 }
@@ -961,42 +968,65 @@ function exportVideo() {
     return;
   }
 
-  // Reset to start
+  // Pick best supported codec
+  const mime = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')   ? 'video/mp4;codecs=avc1'
+             : MediaRecorder.isTypeSupported('video/mp4')               ? 'video/mp4'
+             : MediaRecorder.isTypeSupported('video/webm;codecs=vp9')   ? 'video/webm;codecs=vp9'
+             : MediaRecorder.isTypeSupported('video/webm;codecs=vp8')   ? 'video/webm;codecs=vp8'
+             : 'video/webm';
+  const ext  = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
+
+  // Reset animation to start
   _engine.sceneIdx = 0;
   _engine.frame = 0;
   _engine.elapsedFrames = 0;
   _engine.playing = true;
+  document.getElementById('playBtn').textContent = '⏸ Pause';
 
-  const stream = canvas.captureStream(25);
-  const mime = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4'
-             : MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9'
-             : 'video/webm';
-
+  const stream = canvas.captureStream(24); // match animation FPS
   _chunks = [];
-  _recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5_000_000 });
-  _recorder.ondataavailable = e => { if (e.data.size > 0) _chunks.push(e.data); };
+
+  try {
+    _recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
+  } catch(e) {
+    // Fallback: let browser pick codec
+    _recorder = new MediaRecorder(stream, { videoBitsPerSecond: 6_000_000 });
+  }
+
+  _recorder.ondataavailable = e => { if (e.data && e.data.size > 0) _chunks.push(e.data); };
   _recorder.onstop = () => {
-    const blob = new Blob(_chunks, { type: mime });
+    const finalMime = _recorder.mimeType || mime;
+    const blob = new Blob(_chunks, { type: finalMime });
+    const finalExt = finalMime.startsWith('video/mp4') ? 'mp4' : 'webm';
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'cartoon-studio.webm';
+    a.download = `cartoon-studio.${finalExt}`;
+    document.body.appendChild(a);
     a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); document.body.removeChild(a); }, 2000);
     document.getElementById('exportProgress').style.display = 'none';
     document.getElementById('exportBtn').textContent = '⬇ MP4';
   };
 
-  // Auto-stop when animation ends
-  const origTick = _engine.onSceneEnd;
-  const checkEnd = setInterval(() => {
-    if (!_engine.playing && _engine.sceneIdx >= _engine.scenes.length) {
-      clearInterval(checkEnd);
-      setTimeout(() => { if (_recorder.state === 'recording') _recorder.stop(); }, 500);
-    }
-  }, 500);
+  _recorder.onerror = (e) => {
+    console.error('Recorder error', e);
+    document.getElementById('exportProgress').textContent = 'Export failed — try again';
+    document.getElementById('exportBtn').textContent = '⬇ MP4';
+    _recorder = null;
+  };
 
-  _recorder.start(100);
+  // Auto-stop when all scenes finish
+  const checkEnd = setInterval(() => {
+    if (_engine.sceneIdx >= _engine.scenes.length && !_engine.playing) {
+      clearInterval(checkEnd);
+      setTimeout(() => { if (_recorder && _recorder.state === 'recording') _recorder.stop(); }, 800);
+    }
+  }, 300);
+
+  _recorder.start(100); // 100ms chunks for smooth data flow
   document.getElementById('exportProgress').style.display = 'block';
+  document.getElementById('exportProgress').textContent = `Recording… (${ext.toUpperCase()})`;
   document.getElementById('exportBtn').textContent = '⏹ Stop';
 }
 
