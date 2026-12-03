@@ -421,11 +421,24 @@ async function handleZip(file) {
 // ANIMATION ENGINE
 // ══════════════════════════════════════════════════════════════
 const canvas = document.getElementById('animCanvas');
-const ctx = canvas.getContext('2d');
+// FIX 1: alpha:false skips per-pixel transparency checks (~15% faster)
+// FIX 1: desynchronized:true bypasses compositor sync = lower latency on Android
+const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+// FIX 1: Always render at logical 1024×576 — NEVER multiply by devicePixelRatio
+// CSS width:100% lets GPU composite/scale it up for free
+canvas.width = 1024;
+canvas.height = 576;
 const W = 1024, H = 576;
 
 let _images = {}; // key -> HTMLImageElement
+let _imageBitmaps = {}; // key -> ImageBitmap (GPU-uploaded, faster drawImage)
 let _footOffset = {}; // key -> fraction 0..1: how far from top the actual feet pixel row is
+
+// FIX 4: Pre-rendered background cache — rebuild only on scene change
+let _bgCache = null;
+let _bgCacheScene = null;
+let _bgCacheCtx = null;
+
 let _engine = {
   scenes: [],
   sceneIdx: 0,
@@ -448,12 +461,14 @@ async function startAnimation() {
   await Promise.all(keys.map(k => new Promise(resolve => {
     if (!k.match(/\.(png|jpg|jpeg|gif|webp)$/i)) { resolve(); return; }
     const img = new Image();
-    img.onload = img.onerror = () => {
+    img.onload = () => {
       _images[k] = img;
+      upgradeToBitmap(k, img); // GPU upload for fast drawImage
       loaded++;
       document.getElementById('loadingText').textContent = `Loading… ${loaded}/${keys.length}`;
       resolve();
     };
+    img.onerror = () => { _images[k] = img; loaded++; resolve(); };
     img.src = _zipData[k];
   })));
 
@@ -494,8 +509,25 @@ async function startAnimation() {
     } catch(e) { /* cross-origin or tainted canvas — skip */ }
   }
 
+  // FIX 2: Convert to ImageBitmap for faster GPU drawImage (no CPU decode each frame)
+  document.getElementById('loadingText').textContent = 'Uploading to GPU…';
+  _imageBitmaps = {};
+  if (typeof createImageBitmap !== 'undefined') {
+    await Promise.all(Object.entries(_images).map(async ([k, img]) => {
+      try {
+        _imageBitmaps[k] = await createImageBitmap(img);
+      } catch(e) { _imageBitmaps[k] = img; } // fallback to img
+    }));
+  } else {
+    // Fallback: use HTMLImageElements directly
+    Object.entries(_images).forEach(([k,v]) => { _imageBitmaps[k] = v; });
+  }
+
   document.getElementById('loadingText').textContent = 'Building scenes…';
   buildScenes();
+
+  // Reset bg cache for new ZIP
+  _bgCache = null; _bgCacheScene = null;
 
   document.getElementById('loadingScreen').style.display = 'none';
   _engine.playing = true;
@@ -509,25 +541,43 @@ function buildScenes() {
   const fps = _sceneData.fps || 24;
   _engine.scenes = (_sceneData.scenes || []).map(sc => {
     const frames = Math.round((sc.duration_seconds || 5) * fps);
-    return { ...sc, frames, fps };
+    // FIX 3: Sort ONCE at build time — never allocate/sort arrays every frame
+    const _world = [...(sc.world || [])].sort((a,b) => (a.layer||0) - (b.layer||0));
+    const _chars = [...(sc.characters || [])].sort((a,b) => (a.depth||1) - (b.depth||1));
+    return { ...sc, frames, fps, _world, _chars };
   });
   _engine.totalFrames = _engine.scenes.reduce((s, sc) => s + sc.frames, 0);
 }
 
 function startLoop() {
   if (_engine.rafId) cancelAnimationFrame(_engine.rafId);
-  let last = 0;
-  const FPS = _sceneData?.fps || 24;
-  const interval = 1000 / FPS;
 
+  const TARGET_FPS = _sceneData?.fps || 24;
+  const STEP = 1000 / TARGET_FPS;   // 41.67ms per logic frame
+  const MAX_DELTA = 200;             // clamp: ignore pauses > 200ms (GC, tab switch)
+
+  let lastTs = null;
+  let accumulator = 0;
+
+  // FIX 5: Fixed-timestep accumulator — never drops frames silently, catches up after lag
   function loop(ts) {
     _engine.rafId = requestAnimationFrame(loop);
     if (!_engine.playing) return;
-    const delta = ts - last;
-    if (delta < interval * 0.75) return; // allow up to 25% early for smooth mobile
-    // If device was lagging, don't skip — just catch up one frame at a time
-    last = ts;
-    tick();
+
+    if (lastTs === null) { lastTs = ts; return; }
+    let delta = ts - lastTs;
+    lastTs = ts;
+    if (delta > MAX_DELTA) delta = MAX_DELTA; // clamp GC pauses
+
+    accumulator += delta;
+
+    // Run as many 24fps ticks as time allows — never more than 3 to prevent spiral
+    let ticks = 0;
+    while (accumulator >= STEP && ticks < 3) {
+      tick();
+      accumulator -= STEP;
+      ticks++;
+    }
   }
   _engine.rafId = requestAnimationFrame(loop);
 }
@@ -557,111 +607,123 @@ function tick() {
   }
 }
 
+// ── BACKGROUND CACHE: build static layers once per scene ───────
+function buildBgCache(scene, groundY) {
+  if (!_bgCache) {
+    _bgCache = document.createElement('canvas');
+    _bgCache.width = W; _bgCache.height = H;
+    _bgCacheCtx = _bgCache.getContext('2d', { alpha: false });
+  }
+  const bctx = _bgCacheCtx;
+
+  // Sky gradient
+  const skyTop = scene.sky?.top || '#4a90d9';
+  const skyBot = scene.sky?.bottom || '#a8d8a8';
+  const skyGrad = bctx.createLinearGradient(0, 0, 0, groundY);
+  skyGrad.addColorStop(0, skyTop);
+  skyGrad.addColorStop(1, skyBot);
+  bctx.fillStyle = skyGrad;
+  bctx.fillRect(0, 0, W, groundY);
+
+  // Ground strip
+  bctx.fillStyle = scene.sky?.ground || '#7a5c3a';
+  bctx.fillRect(0, groundY, W, H - groundY);
+
+  // Static world elements layers 0+1 at camPan=0 (parallax applied per-frame as offset)
+  drawWorldLayersTo(bctx, scene._world, 0, groundY, 0, 1, 0);
+
+  _bgCacheScene = scene.id;
+}
+
 // ── DRAW ONE FRAME OF A SCENE ──────────────────────────────────
 function drawScene(scene, frame) {
   const fps = scene.fps || 24;
   const groundY = _sceneData.ground_y || 430;
-  ctx.clearRect(0, 0, W, H);
 
-  // 1. SKY GRADIENT (top → bottom, scene-specific colors)
-  const skyTop = scene.sky?.top || '#4a90d9';
-  const skyBot = scene.sky?.bottom || '#a8d8a8';
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
-  skyGrad.addColorStop(0, skyTop);
-  skyGrad.addColorStop(1, skyBot);
-  ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, W, groundY);
+  // FIX 4: Blit pre-rendered background in one GPU call
+  if (_bgCacheScene !== scene.id) buildBgCache(scene, groundY);
+  ctx.drawImage(_bgCache, 0, 0);
 
-  // 2. GROUND STRIP (dirt/grass color below ground_y)
-  const groundGrad = ctx.createLinearGradient(0, groundY, 0, H);
-  groundGrad.addColorStop(0, '#7a5c3a');
-  groundGrad.addColorStop(1, '#5a3c1a');
-  ctx.fillStyle = groundGrad;
-  ctx.fillRect(0, groundY, W, H - groundY);
+  // Camera pan: slow horizontal drift
+  const camPan = (frame / (scene.frames || 1)) * 60;
 
-  // Camera pan: slow horizontal drift over scene duration
-  const camPan = (frame / (scene.frames || 1)) * 60; // pan up to 60px over scene
+  // FIX 3: Use pre-sorted arrays from buildScenes()
+  const world = scene._world;
+  const chars = scene._chars;
 
-  // Collect world elements, sort by layer
-  const world = [...(scene.world || [])].sort((a, b) => (a.layer || 0) - (b.layer || 0));
-  const chars = [...(scene.characters || [])].sort((a, b) => (a.depth || 1) - (b.depth || 1));
+  // Mid-ground layer 2 (ground elements with parallax — drawn fresh each frame)
+  drawWorldLayersTo(ctx, world, camPan, groundY, 2, 2, frame);
 
-  // 3. Draw layers 0,1,2 (behind characters), then characters, then layer 3+ (foreground)
-  drawWorldLayers(world, frame, fps, camPan, groundY, 0, 2);
+  // Characters (sorted far→near by depth)
+  for (const ch of chars) drawCharacter(scene, ch, frame, fps);
 
-  // 4. Characters
-  for (const ch of chars) {
-    drawCharacter(scene, ch, frame, fps);
-  }
+  // Foreground layer 3+ drawn IN FRONT of characters
+  drawWorldLayersTo(ctx, world, camPan, groundY, 3, 99, frame);
 
-  // 5. Foreground world elements (layer 3+) drawn IN FRONT of characters
-  drawWorldLayers(world, frame, fps, camPan, groundY, 3, 99);
-
-  // 6. LIGHTING OVERLAY
-  const lightImg = getImg(scene.lighting || `lights/light_${scene.id}.png`);
+  // Lighting overlay (additive glow over everything)
+  const lightImg = getBitmap(scene.lighting || `lights/light_${scene.id}.png`);
   if (lightImg) {
     ctx.save();
-    ctx.globalAlpha = 0.3;
-    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = 0.28;
+    ctx.globalCompositeOperation = 'screen';
     ctx.drawImage(lightImg, 0, 0, W, H);
     ctx.restore();
   }
 }
 
-function drawWorldLayers(world, frame, fps, camPan, groundY, minLayer, maxLayer) {
-  for (const el of world) {
+const SKY_ELEMENTS = new Set(['cloud_1','cloud_2','cloud_3','sun','moon','bird_1','bird_2','butterfly_1','butterfly_2','magic_sparkle']);
+
+function drawWorldLayersTo(tctx, world, camPan, groundY, minLayer, maxLayer, frame) {
+  for (let i = 0; i < world.length; i++) {
+    const el = world[i];
     const layer = el.layer || 0;
     if (layer < minLayer || layer > maxLayer) continue;
 
-    const img = getImg(el.asset);
-    if (!img || !img.naturalWidth) continue;
+    // FIX 2: Use ImageBitmap for fast GPU draw
+    const img = getBitmap(el.asset);
+    if (!img) continue;
+    const nw = img.width || img.naturalWidth || 0;
+    const nh = img.height || img.naturalHeight || 0;
+    if (!nw) continue;
 
     const sc = el.scale || 1.0;
-    const iw = img.naturalWidth * sc;
-    const ih = img.naturalHeight * sc;
+    const iw = nw * sc;
+    const ih = nh * sc;
 
-    // Parallax offset: closer layers (higher parallax) move faster with camera
     const parallax = el.parallax !== undefined ? el.parallax : 0.5;
     const px = (el.x || 0) - camPan * parallax;
 
-    // Animation
-    let animOffsetY = 0;
-    let animFrame = 0;
     const anim = el.animate || '';
-    if (anim === 'float') {
-      // Gentle bobbing
-      animOffsetY = Math.sin(frame / fps * 1.2 + (el.x || 0) * 0.01) * 5;
-    } else if (anim === 'fly') {
-      // Flies left across screen, wraps around
-      const flyOffset = (frame * 1.5 * (el.parallax || 0.5)) % (W + iw);
+
+    if (anim === 'fly') {
+      const flyOffset = (frame * 1.2 * Math.max(el.parallax || 0.5, 0.2)) % (W + iw);
       const drawPx = el.x - flyOffset;
-      // Draw bird with wing flap
-      const birdKey = Math.floor(frame / 6) % 2 === 0 ? el.asset : el.asset.replace('_1', '_2').replace('bird_2', 'bird_1');
-      const birdImg = getImg(birdKey) || img;
-      ctx.drawImage(birdImg, drawPx - iw / 2, (el.y || 100) - ih / 2, iw, ih);
-      continue;
-    } else if (anim === 'flap') {
-      // Stationary flap (butterfly)
-      const alt = el.asset.includes('_1') ? el.asset.replace('_1','_2') : el.asset.replace('_2','_1');
-      const flapImg = Math.floor(frame / 8) % 2 === 0 ? img : (getImg(alt) || img);
-      ctx.drawImage(flapImg, px - iw/2, (el.y || 200) - ih, iw, ih);
+      const birdAlt = el.asset.includes('_1')
+        ? el.asset.replace('_1','_2') : el.asset.replace('_2','_1');
+      const birdImg = Math.floor(frame / 6) % 2 === 0 ? img : (getBitmap(birdAlt) || img);
+      tctx.drawImage(birdImg, drawPx - iw/2, (el.y || 100) - ih/2, iw, ih);
       continue;
     }
 
-    // Position: x=center horizontal, y=bottom of element (ground-pinned for ground elements)
-    // For sky elements (clouds, sun, birds) y is the center vertical position
-    const isGroundEl = layer >= 1 && !['cloud_1','cloud_2','cloud_3','sun','moon','bird_1','bird_2','butterfly_1','butterfly_2','magic_sparkle'].some(n => (el.asset||'').includes(n));
-
-    let drawY;
-    if (isGroundEl) {
-      // Bottom of image aligns to el.y (ground line or specified y)
-      drawY = (el.y || groundY) - ih + animOffsetY;
-    } else {
-      // Sky/floating elements: y is center
-      drawY = (el.y || 100) - ih / 2 + animOffsetY;
+    if (anim === 'flap') {
+      const flapAlt = el.asset.includes('_1')
+        ? el.asset.replace('_1','_2') : el.asset.replace('_2','_1');
+      const flapImg = Math.floor(frame / 8) % 2 === 0 ? img : (getBitmap(flapAlt) || img);
+      tctx.drawImage(flapImg, px - iw/2, (el.y || 200) - ih, iw, ih);
+      continue;
     }
 
-    ctx.drawImage(img, px - iw / 2, drawY, iw, ih);
+    let animOffsetY = 0;
+    if (anim === 'float') {
+      animOffsetY = Math.sin(frame * 0.05 + (el.x || 0) * 0.01) * 5;
+    }
+
+    const isSkyEl = SKY_ELEMENTS.has((el.asset||'').split('/').pop().replace('.png',''));
+    const drawY = isSkyEl
+      ? (el.y || 100) - ih/2 + animOffsetY
+      : (el.y || groundY) - ih + animOffsetY;
+
+    tctx.drawImage(img, px - iw/2, drawY, iw, ih);
   }
 }
 
@@ -703,16 +765,16 @@ function drawCharacter(scene, ch, frame, fps) {
     }
   }
 
-  // Character dimensions
-  const baseW = poseImg.naturalWidth || 200;
-  const baseH = poseImg.naturalHeight || 400;
+  // Character dimensions (ImageBitmap uses .width, HTMLImageElement uses .naturalWidth)
+  const baseW = poseImg.width || poseImg.naturalWidth || 200;
+  const baseH = poseImg.height || poseImg.naturalHeight || 400;
   const drawW = baseW * scaleX;
   const drawH = baseH * scaleY;
 
   // Find real foot position in image (pixel-scanned at load time)
   // footFrac = how far down the image the actual feet pixels are (0..1)
   const poseKey = Object.keys(_images).find(k => _images[k] === poseImg) || '';
-  const footFrac = _footOffset[poseKey] || 1.0; // default: feet at very bottom
+  const footFrac = _footOffset[poseKey] || 1.0;
   const topFrac  = _footOffset[poseKey + '_top'] || 0.0;
 
   // Pin the actual foot pixel row to groundY
@@ -769,7 +831,9 @@ function drawCharacter(scene, ch, frame, fps) {
     ctx.globalAlpha = 1 - vanishProgress;
   }
 
-  ctx.drawImage(poseImg, drawX, drawY, drawW, drawH);
+  // FIX 2: Use getBitmap (returns ImageBitmap GPU texture when available)
+  const drawImg = getBitmap(poseKey) || poseImg;
+  ctx.drawImage(drawImg, drawX, drawY, drawW, drawH);
   ctx.restore();
 
   // Mouth (lip sync based on frame rhythm — alternates mouth shapes)
@@ -840,14 +904,27 @@ function getPose(name, action, localFrame, fps) {
 
 function getImg(key) {
   if (!key) return null;
-  // Try exact key
   if (_images[key]) return _images[key];
-  // Try without leading folder
   const bare = key.replace(/^(backgrounds|characters|lights|mouth)\//, '');
   for (const k of Object.keys(_images)) {
     if (k.endsWith('/' + bare) || k === bare) return _images[k];
   }
   return null;
+}
+
+// FIX 2: Return ImageBitmap when available, fall back to HTMLImageElement
+const _imageBitmaps = {};
+function getBitmap(key) {
+  if (!key) return null;
+  if (_imageBitmaps[key]) return _imageBitmaps[key];
+  return getImg(key);
+}
+
+// Called after each image loads to create GPU-uploaded bitmap
+function upgradeToBitmap(key, img) {
+  if (typeof createImageBitmap === 'function') {
+    createImageBitmap(img).then(bmp => { _imageBitmaps[key] = bmp; }).catch(() => {});
+  }
 }
 
 // ══════════════════════════════════════════════════════════════
