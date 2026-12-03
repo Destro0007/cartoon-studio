@@ -71,8 +71,8 @@ jobs:
                   applicationId "com.destro0007.cartoonstudio"
                   minSdk 21
                   targetSdk 34
-                  versionCode 100
-                  versionName "1.0"
+                  versionCode 101
+                  versionName "1.1"
               }
               buildTypes { debug { } }
               compileOptions {
@@ -131,7 +131,10 @@ jobs:
           package com.destro0007.cartoonstudio;
 
           import android.app.Activity;
+          import android.content.Intent;
+          import android.net.Uri;
           import android.os.Bundle;
+          import android.webkit.ValueCallback;
           import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
@@ -140,6 +143,8 @@ jobs:
 
           public class MainActivity extends Activity {
               private WebView webView;
+              private ValueCallback<Uri[]> filePathCallback;
+              private static final int FILE_CHOOSER_REQUEST = 1;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
@@ -158,9 +163,41 @@ jobs:
                   s.setAllowUniversalAccessFromFileURLs(true);
                   s.setMediaPlaybackRequiresUserGesture(false);
                   s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-                  webView.setWebChromeClient(new WebChromeClient());
                   webView.setWebViewClient(new WebViewClient());
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public boolean onShowFileChooser(WebView wv,
+                              ValueCallback<Uri[]> cb,
+                              FileChooserParams params) {
+                          if (filePathCallback != null) {
+                              filePathCallback.onReceiveValue(null);
+                          }
+                          filePathCallback = cb;
+                          Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                          intent.addCategory(Intent.CATEGORY_OPENABLE);
+                          intent.setType("*/*");
+                          String[] mimes = {"application/zip","application/octet-stream","application/x-zip-compressed"};
+                          intent.putExtra(Intent.EXTRA_MIME_TYPES, mimes);
+                          startActivityForResult(Intent.createChooser(intent, "Choose ZIP file"), FILE_CHOOSER_REQUEST);
+                          return true;
+                      }
+                  });
                   webView.loadUrl("file:///android_asset/index.html");
+              }
+
+              @Override
+              protected void onActivityResult(int req, int res, Intent data) {
+                  if (req == FILE_CHOOSER_REQUEST) {
+                      Uri[] results = null;
+                      if (res == Activity.RESULT_OK && data != null) {
+                          Uri uri = data.getData();
+                          if (uri != null) results = new Uri[]{uri};
+                      }
+                      if (filePathCallback != null) {
+                          filePathCallback.onReceiveValue(results);
+                          filePathCallback = null;
+                      }
+                  }
               }
 
               @Override
@@ -208,21 +245,23 @@ jobs:
           done
 
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Cartoon-Studio-V1.0.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Cartoon-Studio-V1.1.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Cartoon-Studio-V1.0
-          path: Cartoon-Studio-V1.0.apk
+          name: Cartoon-Studio-V1.1
+          path: Cartoon-Studio-V1.1.apk
           retention-days: 90
 
       - name: Publish GitHub Release
         run: |
+          gh release delete v1.1 --yes 2>/dev/null || true
           gh release delete v1.0 --yes 2>/dev/null || true
+          git push origin :refs/tags/v1.1 2>/dev/null || true
           git push origin :refs/tags/v1.0 2>/dev/null || true
-          gh release create v1.0 Cartoon-Studio-V1.0.apk \
-            --title "Cartoon Studio V1.0" \
-            --notes "90s flat cel animation studio. Paste story, get AI prompt, upload ZIP, watch animation, export MP4. Download APK and install on Android."
+          gh release create v1.1 Cartoon-Studio-V1.1.apk \
+            --title "Cartoon Studio V1.1" \
+            --notes "v1.1: Fixed ZIP file picker — Android file browser now opens correctly. 90s flat cel animation studio. Paste story, get AI prompt, upload ZIP, watch animation, export MP4."
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
