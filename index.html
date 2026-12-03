@@ -87,7 +87,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
 <div class="page active" id="page-story">
   <div class="story-header">
     <h1>🎬 Cartoon Studio</h1>
-    <p>Paste your story → get an AI prompt → upload assets → watch animation</p>
+    <p>Paste your story → AI generates full episode → upload ZIP → watch 30-min cartoon</p>
   </div>
   <div class="story-body">
     <textarea id="storyInput">A boy named Leo walks into a magical forest and discovers a glowing golden fox. Leo stops and stares, amazed. The fox turns and looks at Leo, then suddenly sprints away into the trees. Leo chases after it, running as fast as he can through the forest path. He trips over a large root and falls flat on the ground. The fox stops, turns around, sits down and laughs at Leo. Then the fox sparkles and vanishes in a burst of light, leaving Leo sitting on the ground, rubbing his head and smiling.</textarea>
@@ -198,9 +198,12 @@ function generatePrompt() {
   const names = [...new Set((story.match(/\b[A-Z][a-z]{2,}\b/g) || ['Hero','Villain']))].slice(0,4);
   const charList = names.map(n => `  - ${n}`).join('\n');
 
-  const prompt = `You are generating a MODULAR ELEMENT-BASED asset pack for a 90s flat cel cartoon animation engine.
+  const prompt = `You are generating a complete 30-MINUTE EPISODE asset pack for a Tom & Jerry quality flat cel cartoon animation engine.
 Style: Tom & Jerry / Dexter's Lab — FLAT bold black outlines, solid fills, ZERO gradients, ZERO shading, ZERO drop shadows.
-Canvas: 1024×576px. Ground line: Y=430px (characters stand here, sky above, ground strip below).
+Canvas: 1024×576px. Ground line: Y=430px.
+
+THIS IS A FULL EPISODE — not a demo. Generate as many scenes as the story needs. Each scene can be 10–60 seconds long.
+Target total duration: 25–30 minutes (1500–1800 seconds). Generate 30–50 scenes minimum.
 
 ════════════════════════════════════════
 STORY TO ANIMATE:
@@ -209,12 +212,34 @@ ${story}
 Detected characters: ${names.join(', ')}
 ════════════════════════════════════════
 
-━━━ PART 1: SKY GRADIENT ━━━
-Do NOT generate a background image. The engine draws the sky as a CSS gradient.
-In scene.json, each scene has a "sky" field: { "top": "#hexcolor", "bottom": "#hexcolor" }
-Choose colors to match the scene mood (daytime=blue, forest=deep green-teal, night=dark navy, sunset=orange-pink).
+━━━ PART 1: PAINTED SCENE BACKGROUNDS (most important!) ━━━
+For EVERY scene, generate a FULL PAINTED BACKGROUND IMAGE — exactly like Tom & Jerry.
+Tom & Jerry backgrounds are hand-painted, richly detailed scenes: kitchen with tiles, patio with garden,
+living room with furniture, outdoor with trees/grass/dirt, hallway, basement with pipes, etc.
+These are NOT assembled from elements — they are complete painted illustrations.
 
-━━━ PART 2: WORLD ELEMENTS (transparent PNG, placed by coordinates) ━━━
+Background file naming: backgrounds/bg_s[N].png (e.g. backgrounds/bg_s1.png, backgrounds/bg_s2.png)
+Each background: 1024×576px, full painted scene, transparent-free (solid background color)
+The ground line sits at Y=430px — characters will stand on that line.
+
+Background styles to use (match to scene content):
+  - Outdoor daytime: green grass, distant hills, blue sky, trees, dirt path
+  - Kitchen interior: checkered floor tiles, countertops, stove, windows with curtains
+  - Living room: wooden floor, couch, bookshelves, fireplace, rug
+  - Forest: tall trees with roots, dappled light, undergrowth, fallen logs
+  - Alley/street: brick walls, fences, trash cans, distant buildings
+  - Backyard patio: stone tiles, garden, bushes, fence, sky backdrop
+  - Night scene: same locations but with moonlight, dark colors, stars visible
+
+CRITICAL: Background Y=430 must have a solid ground surface (grass/floor/dirt) — not sky.
+Characters composite ON TOP of the painted background.
+
+━━━ PART 2: SKY GRADIENT (used only when no background image) ━━━
+Still include a "sky" field in scene.json as fallback: { "top": "#hexcolor", "bottom": "#hexcolor" }
+Choose colors to match the scene mood.
+
+━━━ PART 3: WORLD ELEMENTS (transparent PNG overlay elements) ━━━
+These layer ON TOP of the painted background for characters' props, foreground objects, and animated elements.
 Generate individual scene elements — each is its own PNG with TRANSPARENT background.
 The engine places each element at exact pixel coordinates you specify in scene.json.
 
@@ -254,29 +279,80 @@ IMPORTANT for elements:
   - Ground elements (bush, rock, grass): flat bottom edge, sits ON the ground line
   - Every element is reusable — the same PNG can appear multiple times at different positions
 
-━━━ PART 3: CHARACTERS ━━━
+━━━ PART 4: CHARACTERS ━━━
+Style target: Tom & Jerry quality — fluid walk, big expressive eyes, squash & stretch body shapes.
 For EVERY character named in the story, generate ALL of these (transparent PNG):
-  characters/[name]/[name]_stand.png    — 200×400px facing RIGHT, feet at VERY BOTTOM of image
-  characters/[name]/[name]_walk_1.png   — 200×400px left foot forward
-  characters/[name]/[name]_walk_2.png   — 200×400px mid stride
-  characters/[name]/[name]_walk_3.png   — 200×400px right foot forward
-  characters/[name]/[name]_walk_4.png   — 200×400px mid stride return
-  characters/[name]/[name]_run_1.png    — 200×400px run frame 1 (lean forward)
-  characters/[name]/[name]_run_2.png    — 200×400px run frame 2
-  characters/[name]/[name]_idle.png     — 200×400px relaxed idle
-  characters/[name]/[name]_trip.png     — 200×400px stumbling pose
-  characters/[name]/mouth/[name]_rest.png — 60×30px mouth closed
-  characters/[name]/mouth/[name]_A.png    — 60×30px wide open
-  characters/[name]/mouth/[name]_O.png    — 60×30px round
-  characters/[name]/mouth/[name]_E.png    — 60×30px wide smile
 
-CRITICAL: Feet pixel row must be at the absolute bottom of the 400px height. ZERO empty pixels below feet.
+STAND / IDLE:
+  characters/[name]/[name]_stand.png    — 200×400px facing RIGHT, neutral pose
+  characters/[name]/[name]_idle.png     — 200×400px relaxed idle (slight slouch)
 
-━━━ PART 4: LIGHTING OVERLAY ━━━
+12-FRAME WALK CYCLE (smooth, Tom & Jerry quality — each pose is unique):
+  characters/[name]/[name]_walk_1.png   — left foot forward, body tall (up-step)
+  characters/[name]/[name]_walk_2.png   — weight shifting, body squashing down
+  characters/[name]/[name]_walk_3.png   — right foot forward, body tall (up-step)
+  characters/[name]/[name]_walk_4.png   — weight shifting, body squashing down
+  characters/[name]/[name]_walk_5.png   — mid stride, left arm swings forward
+  characters/[name]/[name]_walk_6.png   — contact pose, both feet near ground
+  characters/[name]/[name]_walk_7.png   — left foot forward AGAIN (cycle continues)
+  characters/[name]/[name]_walk_8.png   — weight shifting
+  characters/[name]/[name]_walk_9.png   — right foot forward AGAIN
+  characters/[name]/[name]_walk_10.png  — weight shifting
+  characters/[name]/[name]_walk_11.png  — mid stride, right arm swings forward
+  characters/[name]/[name]_walk_12.png  — contact pose completing cycle
+
+WALK CYCLE RULES (critical for fluidity):
+  - Frames 1,3,7,9: body stretched TALL (+8% height) — this is the UP position
+  - Frames 2,4,6,8,10,12: body squashed WIDE (+6% width) — this is the DOWN position
+  - Arms swing opposite to legs always
+  - Head bobs gently with each step
+  - Eyes stay forward and lively — NOT blank staring
+
+8-FRAME RUN CYCLE:
+  characters/[name]/[name]_run_1.png    — full stretch, airborne (Tom & Jerry run = both feet off ground)
+  characters/[name]/[name]_run_2.png    — left foot lands, body squashes
+  characters/[name]/[name]_run_3.png    — push off, full lean forward (15° tilt)
+  characters/[name]/[name]_run_4.png    — mid-air, body stretches horizontal
+  characters/[name]/[name]_run_5.png    — right foot lands, body squashes
+  characters/[name]/[name]_run_6.png    — push off again
+  characters/[name]/[name]_run_7.png    — full stretch airborne again
+  characters/[name]/[name]_run_8.png    — recovery, arms pumping hard
+
+SPECIAL POSES:
+  characters/[name]/[name]_trip.png     — 200×400px stumbling — weight far forward, arms flailing
+  characters/[name]/[name]_ground.png   — 200×200px lying flat — sprawled on ground
+  characters/[name]/[name]_laugh_1.png  — 200×400px laughing — mouth open, eyes closed, body curved
+  characters/[name]/[name]_laugh_2.png  — 200×400px laughing — slightly different pose (alternates)
+  characters/[name]/[name]_vanish.png   — 200×400px vanishing pose — sparkle/dissolving effect
+
+EXPRESSIONS (eyes matter most — Tom & Jerry = huge expressive eyes):
+  ANGRY:   eyebrows angled sharply inward in a V shape, pupils tiny
+  HAPPY:   eyes wide and round, big D-shaped smile
+  SHOCKED: eyes ENORMOUS (3x normal size) with white irises, mouth wide O
+  SMUG:    eyes 60% closed (sleepy look = sly), one eyebrow raised higher
+  LAUGHING:eyes closed as curved lines ◡◡, wide open mouth
+
+MOUTH SHAPES (60×30px each, transparent):
+  characters/[name]/mouth/[name]_rest.png — mouth closed, slight smile line
+  characters/[name]/mouth/[name]_A.png    — wide open (aaah)
+  characters/[name]/mouth/[name]_O.png    — round open (oh)
+  characters/[name]/mouth/[name]_E.png    — wide flat smile (eee)
+
+CRITICAL RULES FOR ALL CHARACTER PNGs:
+  - Feet pixel row at the ABSOLUTE BOTTOM of the image — ZERO transparent pixels below feet
+  - Transparent background — character only, no background color
+  - Bold black outline 3-4px thick — solid fills only, no gradients
+  - Each walk/run frame must look DIFFERENT from adjacent frames — not copy-paste with tiny shift
+
+━━━ PART 5: LIGHTING OVERLAY ━━━
   lights/light_s[N].png — 1024×576px transparent PNG — colored light wash matching scene mood
   (morning: warm golden rays from left; night: cool blue wash; magic: green/purple glow)
 
-━━━ PART 5: scene.json ━━━
+━━━ PART 6: scene.json ━━━
+GENERATE 30–50 SCENES to cover the full story at a natural pace.
+Each scene should feel like a real TV episode beat — not rushed.
+duration_seconds range: 10 (quick reaction) to 60 (action/chase sequence).
+
 {
   "fps": 24,
   "canvas_width": 1024,
@@ -285,30 +361,22 @@ CRITICAL: Feet pixel row must be at the absolute bottom of the 400px height. ZER
   "scenes": [
     {
       "id": "s1",
-      "duration_seconds": 7,
+      "duration_seconds": 20,
+      "background": "backgrounds/bg_s1.png",
       "camera": "eye-level",
-      "sky": { "top": "#87CEEB", "bottom": "#c8f0a0" },
+      "sky": { "top": "#87CEEB", "bottom": "#c8f0a0", "ground": "#5a8a3a" },
       "lighting": "lights/light_s1.png",
       "world": [
-        LAYER 0 — FAR BACKGROUND (parallax speed 0.1):
-        { "asset": "elements/mountain_far.png", "x": 200, "y": 230, "scale": 1.0, "layer": 0, "parallax": 0.1 },
-        { "asset": "elements/cloud_1.png",      "x": 100, "y":  60, "scale": 1.0, "layer": 0, "parallax": 0.05, "animate": "float" },
-        { "asset": "elements/cloud_2.png",      "x": 700, "y":  90, "scale": 0.9, "layer": 0, "parallax": 0.07, "animate": "float" },
+        NOTE: With a painted background, world elements are OPTIONAL overlays only.
+        Use them for animated elements (birds, clouds, sparkles) or foreground props
+        that need to move or layer IN FRONT of characters.
 
-        LAYER 1 — MID BACKGROUND (parallax speed 0.3):
-        { "asset": "elements/tree_tall.png",    "x":  80, "y": 430, "scale": 0.8, "layer": 1, "parallax": 0.3 },
-        { "asset": "elements/tree_round.png",   "x": 900, "y": 430, "scale": 0.85,"layer": 1, "parallax": 0.3 },
-        { "asset": "elements/mountain_near.png","x": 512, "y": 350, "scale": 1.0, "layer": 1, "parallax": 0.2 },
+        ANIMATED OVERLAYS (optional — only what adds life):
+        { "asset": "elements/cloud_1.png",   "x": 100, "y":  60, "scale": 1.0, "layer": 0, "parallax": 0.05, "animate": "float" },
+        { "asset": "elements/bird_1.png",    "x": 800, "y":  80, "scale": 1.0, "layer": 0, "parallax": 0.1,  "animate": "fly" },
 
-        LAYER 2 — GROUND LEVEL (parallax speed 0.6):
-        { "asset": "elements/path.png",         "x": 512, "y": 500, "scale": 1.0, "layer": 2, "parallax": 0.0 },
-        { "asset": "elements/bush_large.png",   "x": 200, "y": 430, "scale": 1.0, "layer": 2, "parallax": 0.6 },
-        { "asset": "elements/rock_small.png",   "x": 650, "y": 430, "scale": 1.0, "layer": 2, "parallax": 0.6 },
-        { "asset": "elements/grass_patch.png",  "x": 400, "y": 430, "scale": 1.0, "layer": 2, "parallax": 0.6 },
-
-        LAYER 3 — FOREGROUND (parallax speed 1.0, drawn in FRONT of characters):
-        { "asset": "elements/bush_small.png",   "x":  30, "y": 430, "scale": 1.2, "layer": 3, "parallax": 1.0 },
-        { "asset": "elements/grass_patch.png",  "x": 980, "y": 430, "scale": 1.1, "layer": 3, "parallax": 1.0 }
+        FOREGROUND LAYER (in front of characters):
+        { "asset": "elements/bush_small.png","x":  30, "y": 430, "scale": 1.2, "layer": 3, "parallax": 1.0 }
       ],
       "characters": [
         {
@@ -320,7 +388,25 @@ CRITICAL: Feet pixel row must be at the absolute bottom of the 400px height. ZER
           "face": "right"
         }
       ]
+    },
+    {
+      "id": "s2",
+      "duration_seconds": 15,
+      "background": "backgrounds/bg_s2.png",
+      "camera": "eye-level",
+      "sky": { "top": "#87CEEB", "bottom": "#c8f0a0", "ground": "#5a8a3a" },
+      "world": [],
+      "characters": [
+        {
+          "name": "leo",
+          "start_x": 300,
+          "depth": 1.0,
+          "action": "stand",
+          "face": "right"
+        }
+      ]
     }
+    ... (generate ALL scenes needed for the full story, 30+ scenes total)
   ]
 }
 
@@ -338,13 +424,25 @@ Action types: "walk", "run", "stand", "trip", "laugh", "vanish", "static"
 Characters depth: 1.0=foreground full-size, 0.75=mid, 0.5=far small
 
 ━━━ CRITICAL RULES ━━━
-1. ALL PNGs: TRANSPARENT background, flat cel style, bold black outlines
-2. Character feet: ZERO empty transparent pixels below the feet
-3. Ground elements: flat bottom edge sits flush against ground_y
-4. Generate ONLY assets needed for your story — omit irrelevant elements
-5. Pack into cartoon-assets.zip:
-   elements/, characters/[name]/, characters/[name]/mouth/, lights/, scene.json
-6. Use elements creatively — repeat same asset at different x/scale to fill the world naturally`;
+1. BACKGROUNDS: Generate a unique painted background for EVERY scene (backgrounds/bg_s[N].png)
+   — This is the most important part — rich painted scenes like actual Tom & Jerry
+2. ALL character/element PNGs: TRANSPARENT background, flat cel style, bold black outlines
+3. Character feet: ZERO empty transparent pixels below the feet
+4. Ground in background image must be solid at Y=430 — no sky below that line
+5. Generate ENOUGH SCENES to fill 25–30 minutes (1500–1800 seconds total)
+6. Pack into cartoon-assets.zip:
+   backgrounds/, elements/, characters/[name]/, characters/[name]/mouth/, lights/, scene.json
+7. scene.json "background" field MUST match the filename exactly (backgrounds/bg_s1.png etc.)
+8. Each scene should advance the story — not repeat the same beat
+
+EPISODE PACING GUIDE:
+  - Opening/establishing shot: 15–20s
+  - Dialogue/reaction scenes: 10–15s
+  - Action/chase sequences: 30–60s
+  - Comedic beat/impact: 8–12s
+  - Calm transition: 10–15s
+  - Climax sequence: 45–60s
+  - Resolution/ending: 20–30s`;
 
   document.getElementById('promptText').textContent = prompt;
   document.getElementById('promptBox').style.display = 'block';
@@ -403,11 +501,14 @@ async function handleZip(file) {
 
     // Show summary
     const totalSec = (_sceneData.scenes || []).reduce((s, sc) => s + (sc.duration_seconds || 5), 0);
+    const durStr = totalSec >= 60
+      ? `${Math.floor(totalSec/60)}m ${totalSec%60}s`
+      : `${totalSec}s`;
     document.getElementById('sumScenes').textContent = (_sceneData.scenes || []).length;
     document.getElementById('sumBgs').textContent = bgCount;
     document.getElementById('sumChars').textContent = [...charSet].join(', ') || '—';
     document.getElementById('sumTotal').textContent = totalAssets;
-    document.getElementById('sumDur').textContent = totalSec + 's';
+    document.getElementById('sumDur').textContent = durStr;
     document.getElementById('assetSummary').style.display = 'block';
     document.getElementById('startBtn').style.display = 'block';
 
@@ -616,27 +717,37 @@ function buildBgCache(scene, groundY) {
   }
   const bctx = _bgCacheCtx;
 
-  // Sky gradient
-  const skyTop = scene.sky?.top || '#4a90d9';
-  const skyBot = scene.sky?.bottom || '#a8d8a8';
-  const skyGrad = bctx.createLinearGradient(0, 0, 0, groundY);
-  skyGrad.addColorStop(0, skyTop);
-  skyGrad.addColorStop(1, skyBot);
-  bctx.fillStyle = skyGrad;
-  bctx.fillRect(0, 0, W, groundY);
+  // Check for painted scene background image (Tom & Jerry style)
+  const bgKey = scene.background || `backgrounds/bg_${scene.id}.png`;
+  const bgImg = getBitmap(bgKey);
 
-  // Ground strip
-  bctx.fillStyle = scene.sky?.ground || '#7a5c3a';
-  bctx.fillRect(0, groundY, W, H - groundY);
+  if (bgImg) {
+    // PAINTED BACKGROUND: draw full 1024×576 scene image
+    bctx.drawImage(bgImg, 0, 0, W, H);
+  } else {
+    // FALLBACK: procedural sky gradient + ground strip
+    const skyTop = scene.sky?.top || '#4a90d9';
+    const skyBot = scene.sky?.bottom || '#a8d8a8';
+    const skyGrad = bctx.createLinearGradient(0, 0, 0, groundY);
+    skyGrad.addColorStop(0, skyTop);
+    skyGrad.addColorStop(1, skyBot);
+    bctx.fillStyle = skyGrad;
+    bctx.fillRect(0, 0, W, groundY);
 
-  // Only cache TRULY static elements (layer 0-1, no animation, no parallax movement)
-  // Clouds / animated sky elements are drawn live each frame in drawScene()
-  const staticWorld = scene._world.filter(el =>
-    (el.layer||0) <= 1 && !el.animate && (el.parallax === 0 || el.parallax === undefined && (el.layer||0) === 0)
-  );
-  drawWorldLayersTo(bctx, staticWorld, 0, groundY, 0, 1, 0);
+    // Ground strip
+    bctx.fillStyle = scene.sky?.ground || '#7a5c3a';
+    bctx.fillRect(0, groundY, W, H - groundY);
+
+    // Only cache TRULY static world elements when using procedural bg
+    const staticWorld = scene._world.filter(el =>
+      (el.layer||0) <= 1 && !el.animate && (el.parallax === 0 || (el.parallax === undefined && (el.layer||0) === 0))
+    );
+    drawWorldLayersTo(bctx, staticWorld, 0, groundY, 0, 1, 0);
+  }
 
   _bgCacheScene = scene.id;
+  // Remember if this scene has a painted bg (affects what we draw live)
+  scene._hasPaintedBg = !!bgImg;
 }
 
 // ── DRAW ONE FRAME OF A SCENE ──────────────────────────────────
@@ -655,11 +766,17 @@ function drawScene(scene, frame) {
   const world = scene._world;
   const chars = scene._chars;
 
-  // Live sky elements: animated (clouds bobbing, birds flying) or parallax bg elements
-  drawWorldLayersTo(ctx, world, camPan, groundY, 0, 1, frame);
-
-  // Mid-ground layer 2 (ground elements with parallax — drawn fresh each frame)
-  drawWorldLayersTo(ctx, world, camPan, groundY, 2, 2, frame);
+  if (scene._hasPaintedBg) {
+    // With a painted background: only draw animated overlay elements (clouds, birds, sparkles)
+    // The background image already has the full scene painted in
+    const animatedOnly = world.filter(el => el.animate);
+    drawWorldLayersTo(ctx, animatedOnly, camPan, groundY, 0, 2, frame);
+  } else {
+    // Procedural bg: draw all live sky/mid elements (clouds bob, birds fly)
+    drawWorldLayersTo(ctx, world, camPan, groundY, 0, 1, frame);
+    // Mid-ground layer 2 (ground elements with parallax)
+    drawWorldLayersTo(ctx, world, camPan, groundY, 2, 2, frame);
+  }
 
   // Characters (sorted far→near by depth)
   for (const ch of chars) drawCharacter(scene, ch, frame, fps);
@@ -742,108 +859,136 @@ function drawCharacter(scene, ch, frame, fps) {
   const delay = Math.round((ch.delay_seconds || 0) * fps);
   const groundY = _sceneData.ground_y || 430;
 
-  if (frame < delay) return; // delayed character not visible yet
+  if (frame < delay) return;
   const localFrame = frame - delay;
 
-  // X position: interpolate walk_to_x
+  // X position with ease-in-out
   let x = ch.start_x || 300;
   if (ch.walk_to_x !== undefined && action !== 'static' && action !== 'trip') {
-    const progress = Math.min(localFrame / (scene.frames - delay), 1);
-    // Ease in-out
+    const progress = Math.min(localFrame / Math.max(scene.frames - delay, 1), 1);
     const eased = progress < 0.5 ? 2*progress*progress : -1+(4-2*progress)*progress;
     x = ch.start_x + (ch.walk_to_x - ch.start_x) * eased;
   }
 
-  // Pick pose image
   const poseImg = getPose(name, action, localFrame, fps);
   if (!poseImg) return;
 
-  // Scale by depth
-  const scale = 0.5 + depth * 0.5; // depth 1.0 = scale 1.0, depth 0.5 = scale 0.75
+  // Base scale from depth
+  const scale = 0.5 + depth * 0.5;
 
-  // Squash & stretch
+  // ── SQUASH & STRETCH (Tom & Jerry physics) ────────────────────
+  // Principle: volume is conserved — wider = shorter, taller = narrower
   let scaleX = scale, scaleY = scale;
-  if (action === 'trip') {
-    // Squash on impact
-    const impactFrame = Math.floor(scene.frames * 0.3);
-    if (localFrame >= impactFrame && localFrame < impactFrame + 6) {
-      scaleX = scale * 1.3;
-      scaleY = scale * 0.7;
+
+  // Walk bounce: stretch UP on up-step, squash WIDE on down-step
+  let bounce = 0;
+  let leanAngle = 0; // body tilt in radians
+
+  if (action === 'walk') {
+    const walkPhase = (localFrame / 6) * Math.PI; // full cycle every 12 frames
+    bounce = Math.abs(Math.sin(walkPhase)) * 7 * scale;
+    const stretchAmt = Math.abs(Math.sin(walkPhase)); // 0=down, 1=up
+    scaleY = scale * (1 + stretchAmt * 0.10); // +10% tall at peak
+    scaleX = scale * (1 - stretchAmt * 0.06); // -6% wide at peak (volume conserve)
+    // Lean forward slightly while walking
+    leanAngle = (ch.face === 'left' ? 1 : -1) * 0.08;
+
+  } else if (action === 'run') {
+    const runPhase = (localFrame / 3) * Math.PI;
+    bounce = Math.abs(Math.sin(runPhase)) * 14 * scale;
+    const stretchAmt = Math.abs(Math.sin(runPhase));
+    scaleY = scale * (1 + stretchAmt * 0.15); // bigger stretch for run
+    scaleX = scale * (1 - stretchAmt * 0.10);
+    leanAngle = (ch.face === 'left' ? 1 : -1) * 0.18; // lean more aggressively
+
+  } else if (action === 'trip') {
+    // Anticipation: lean forward HARD → then slam squash → then settle
+    const impactFrame = Math.floor((scene.frames - delay) * 0.35);
+    if (localFrame < 4) {
+      // Anticipation: pull back before fall
+      leanAngle = (ch.face === 'left' ? -1 : 1) * 0.15;
+      scaleY = scale * 1.08;
+    } else if (localFrame >= impactFrame && localFrame < impactFrame + 3) {
+      // SLAM — dramatic squash
+      scaleX = scale * 1.5;
+      scaleY = scale * 0.55;
+    } else if (localFrame >= impactFrame + 3 && localFrame < impactFrame + 8) {
+      // Slight recovery bounce
+      scaleX = scale * 1.15;
+      scaleY = scale * 0.85;
     }
+  } else if (action === 'laugh') {
+    // Laugh shake: bounce and squash rhythmically
+    bounce = Math.abs(Math.sin(localFrame / 4 * Math.PI)) * 5 * scale;
+    const laughPhase = Math.sin(localFrame / 4 * Math.PI);
+    scaleX = scale * (1 + Math.abs(laughPhase) * 0.08);
+    scaleY = scale * (1 - Math.abs(laughPhase) * 0.05);
   }
 
-  // Character dimensions (ImageBitmap uses .width, HTMLImageElement uses .naturalWidth)
+  // Character image dimensions
   const baseW = poseImg.width || poseImg.naturalWidth || 200;
   const baseH = poseImg.height || poseImg.naturalHeight || 400;
   const drawW = baseW * scaleX;
   const drawH = baseH * scaleY;
 
-  // Find real foot position in image (pixel-scanned at load time)
-  // footFrac = how far down the image the actual feet pixels are (0..1)
+  // Foot pixel-scan ground pinning
   const poseKey = Object.keys(_images).find(k => _images[k] === poseImg) || '';
   const footFrac = _footOffset[poseKey] || 1.0;
-  const topFrac  = _footOffset[poseKey + '_top'] || 0.0;
-
-  // Pin the actual foot pixel row to groundY
-  // drawY is where the top-left of the image goes
-  // actual foot row in screen space = drawY + drawH * footFrac
-  // we want that = groundY → drawY = groundY - drawH * footFrac
   const drawX = x - drawW / 2;
-
-  // Walk/run bounce: sine wave bob synced to step cycle
-  let bounce = 0;
-  if (action === 'walk') {
-    // 4-frame walk cycle at 6fps-of-frames → bob twice per full cycle
-    bounce = Math.abs(Math.sin(localFrame / 6 * Math.PI)) * 6 * scale;
-  } else if (action === 'run') {
-    bounce = Math.abs(Math.sin(localFrame / 3 * Math.PI)) * 10 * scale;
-  }
   const drawY = groundY - drawH * footFrac - bounce;
 
-  // Enforce minimum visible size (prevent tiny characters)
-  // Characters should be at least 25% of canvas height
-  const minH = H * 0.25;
-  const visibleH = drawH * (footFrac - topFrac); // only the opaque part height
-  // If too small, we don't rescale here — depth in scene.json controls size
+  // Shadow (squashes as character rises)
+  const shadowSquash = Math.max(0.4, 1 - bounce / (H * 0.08));
+  drawShadow(x, groundY + 5, drawW * 0.38 * shadowSquash, 6 * shadowSquash);
+
+  // ── ANTICIPATION: lean back 3 frames before walk/run starts ──
+  const anticipating = localFrame < 3 && (action === 'walk' || action === 'run');
+  if (anticipating) {
+    leanAngle = (ch.face === 'left' ? -1 : 1) * 0.12; // lean opposite direction first
+  }
 
   ctx.save();
 
-  // Flip for facing direction
+  // Apply lean/tilt around foot anchor point
+  if (leanAngle !== 0) {
+    const footY = groundY;
+    ctx.translate(x, footY);
+    ctx.rotate(leanAngle);
+    ctx.translate(-x, -footY);
+  }
+
+  // Flip for direction
   if (ch.face === 'left') {
-    ctx.translate(x, drawY + drawH / 2);
+    ctx.translate(x, 0);
     ctx.scale(-1, 1);
-    ctx.translate(-x, -(drawY + drawH / 2));
+    ctx.translate(-x, 0);
   }
 
-  // Vanish effect: fade out
+  // Vanish fade
   if (action === 'vanish') {
-    const vanishProgress = Math.min(localFrame / fps, 1);
-    ctx.globalAlpha = 1 - vanishProgress;
+    ctx.globalAlpha = Math.max(0, 1 - localFrame / fps);
   }
 
-  // Draw shadow under feet (stays on ground, squashes when character bounces up)
-  ctx.restore();
-  ctx.save();
-  const shadowSquash = 1 - (bounce / (H * 0.1)); // shrink shadow as char goes up
-  drawShadow(x, groundY + 4, drawW * 0.4 * Math.max(shadowSquash, 0.5), 7 * scaleY / scale * Math.max(shadowSquash, 0.5));
-
-  // Flip again for character
-  if (ch.face === 'left') {
-    ctx.translate(x, drawY + drawH / 2);
-    ctx.scale(-1, 1);
-    ctx.translate(-x, -(drawY + drawH / 2));
-  }
-  if (action === 'vanish') {
-    const vanishProgress = Math.min(localFrame / fps, 1);
-    ctx.globalAlpha = 1 - vanishProgress;
-  }
-
-  // FIX 2: Use getBitmap (returns ImageBitmap GPU texture when available)
+  // Draw character
   const drawImg = getBitmap(poseKey) || poseImg;
   ctx.drawImage(drawImg, drawX, drawY, drawW, drawH);
   ctx.restore();
 
-  // Mouth (lip sync based on frame rhythm — alternates mouth shapes)
+  // ── SPEED LINES for run ───────────────────────────────────────
+  if (action === 'run') {
+    drawSpeedLines(x, drawY + drawH * 0.4, drawW, ch.face);
+  }
+
+  // ── IMPACT FX for trip/vanish ─────────────────────────────────
+  const impactFrameStart = Math.floor((scene.frames - delay) * 0.35);
+  if (action === 'trip' && localFrame >= impactFrameStart && localFrame < impactFrameStart + 12) {
+    drawImpactFX(x, groundY - drawH * 0.2, localFrame - impactFrameStart, scale);
+  }
+  if (action === 'vanish' && localFrame < 12) {
+    drawImpactFX(x, groundY - drawH * 0.5, localFrame, scale * 1.3);
+  }
+
+  // Lip sync for laugh/talk actions
   if (action === 'laugh') {
     drawMouth(name, localFrame, fps, x, drawY, drawW, drawH, scaleX);
   }
@@ -857,6 +1002,77 @@ function drawShadow(cx, cy, rx, ry) {
   ctx.ellipse(cx, cy, Math.max(rx, 10), Math.max(ry, 4), 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
+}
+
+// ── SPEED LINES (Tom & Jerry run effect) ─────────────────────────
+function drawSpeedLines(charX, midY, charW, face) {
+  ctx.save();
+  ctx.globalAlpha = 0.55;
+  ctx.strokeStyle = '#fff';
+  ctx.lineCap = 'round';
+  const dir = (face === 'left') ? 1 : -1; // lines trail behind
+  const startX = charX + dir * charW * 0.6;
+  const lengths = [charW * 0.9, charW * 0.6, charW * 0.75, charW * 0.5, charW * 0.8];
+  const offsets = [-22, -10, 2, 14, 26]; // vertical spread
+  for (let i = 0; i < lengths.length; i++) {
+    const lw = (i % 2 === 0) ? 3 : 1.5;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(startX, midY + offsets[i]);
+    ctx.lineTo(startX + dir * lengths[i], midY + offsets[i]);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ── IMPACT FX (cartoon stars & radiating lines) ───────────────────
+function drawImpactFX(cx, cy, age, scale) {
+  if (age > 10) return;
+  const alpha = Math.max(0, 1 - age / 10);
+  const radius = (age + 1) * 14 * scale; // expands outward
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  // Radiating lines (like T&J impact burst)
+  const numLines = 8;
+  ctx.strokeStyle = '#FFE500'; // classic cartoon yellow
+  ctx.lineWidth = 3 * scale;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < numLines; i++) {
+    const angle = (i / numLines) * Math.PI * 2;
+    const inner = radius * 0.3;
+    const outer = radius * (0.7 + (i % 2) * 0.3); // alternating long/short
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
+    ctx.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer);
+    ctx.stroke();
+  }
+
+  // Stars at tips
+  const starColors = ['#FF4444', '#FFE500', '#fff', '#FF8800'];
+  for (let i = 0; i < 5; i++) {
+    const angle = (i / 5) * Math.PI * 2 + age * 0.3;
+    const sr = radius * 0.65;
+    const sx = cx + Math.cos(angle) * sr;
+    const sy = cy + Math.sin(angle) * sr;
+    const ss = 8 * scale * (1 - age / 12);
+    ctx.fillStyle = starColors[i % starColors.length];
+    drawStar(sx, sy, 4, ss, ss * 0.4);
+  }
+
+  ctx.restore();
+}
+
+function drawStar(cx, cy, points, outerR, innerR) {
+  ctx.beginPath();
+  for (let i = 0; i < points * 2; i++) {
+    const angle = (i / (points * 2)) * Math.PI * 2 - Math.PI / 2;
+    const r = i % 2 === 0 ? outerR : innerR;
+    if (i === 0) ctx.moveTo(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r);
+    else ctx.lineTo(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r);
+  }
+  ctx.closePath();
+  ctx.fill();
 }
 
 function drawMouth(name, localFrame, fps, charX, charDrawY, drawW, drawH, scale) {
@@ -874,27 +1090,51 @@ function drawMouth(name, localFrame, fps, charX, charDrawY, drawW, drawH, scale)
 }
 
 // ── POSE SELECTOR ───────────────────────────────────────────────
+// Count how many walk/run frames exist for this character (cached)
+const _poseCountCache = {};
+function countPoseFrames(name, prefix, max) {
+  const key = `${name}_${prefix}`;
+  if (_poseCountCache[key] !== undefined) return _poseCountCache[key];
+  let count = 0;
+  for (let i = 1; i <= max; i++) {
+    if (getImg(`characters/${name}/${name}_${prefix}_${i}.png`)) count = i;
+    else break;
+  }
+  _poseCountCache[key] = Math.max(count, 1);
+  return _poseCountCache[key];
+}
+
 function getPose(name, action, localFrame, fps) {
   switch (action) {
     case 'walk': {
-      const f = (Math.floor(localFrame / 6) % 4) + 1;
+      // Auto-detect: 4-frame or 8-frame or 12-frame walk cycle
+      const total = countPoseFrames(name, 'walk', 12);
+      // Hold each pose longer for fewer frames (12f=2 hold, 4f=6 hold, 8f=3 hold)
+      const hold = total >= 10 ? 2 : total >= 7 ? 3 : 6;
+      const f = (Math.floor(localFrame / hold) % total) + 1;
       return getImg(`characters/${name}/${name}_walk_${f}.png`)
           || getImg(`characters/${name}/${name}_stand.png`);
     }
     case 'run': {
-      const f = (Math.floor(localFrame / 3) % 2) + 1;
+      // Auto-detect run frames (up to 8)
+      const total = countPoseFrames(name, 'run', 8);
+      const hold = total >= 6 ? 2 : total >= 3 ? 3 : 4;
+      const f = (Math.floor(localFrame / hold) % total) + 1;
       return getImg(`characters/${name}/${name}_run_${f}.png`)
-          || getImg(`characters/${name}/${name}_walk_${f}.png`);
+          || getImg(`characters/${name}/${name}_walk_${(Math.floor(localFrame/4) % Math.min(countPoseFrames(name,'walk',12),4)) + 1}.png`)
+          || getImg(`characters/${name}/${name}_stand.png`);
     }
     case 'trip':
       return getImg(`characters/${name}/${name}_trip.png`)
+          || getImg(`characters/${name}/${name}_ground.png`)
           || getImg(`characters/${name}/${name}_stand.png`);
     case 'static':
     case 'stand':
       return getImg(`characters/${name}/${name}_stand.png`)
           || getImg(`characters/${name}/${name}_idle.png`);
     case 'laugh': {
-      const f = (Math.floor(localFrame / 8) % 2) + 1;
+      const total = countPoseFrames(name, 'laugh', 4);
+      const f = (Math.floor(localFrame / 6) % total) + 1;
       return getImg(`characters/${name}/${name}_laugh_${f}.png`)
           || getImg(`characters/${name}/${name}_stand.png`);
     }

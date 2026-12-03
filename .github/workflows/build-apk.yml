@@ -71,8 +71,8 @@ jobs:
                   applicationId "com.destro0007.cartoonstudio"
                   minSdk 21
                   targetSdk 34
-                  versionCode 103
-                  versionName "1.3"
+                  versionCode 104
+                  versionName "1.4"
               }
               buildTypes { debug { } }
               compileOptions {
@@ -251,27 +251,29 @@ jobs:
           done
 
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Cartoon-Studio-V1.3.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Cartoon-Studio-V1.4.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Cartoon-Studio-V1.3
-          path: Cartoon-Studio-V1.3.apk
+          name: Cartoon-Studio-V1.4
+          path: Cartoon-Studio-V1.4.apk
           retention-days: 90
 
       - name: Publish GitHub Release
         run: |
+          gh release delete v1.4 --yes 2>/dev/null || true
           gh release delete v1.3 --yes 2>/dev/null || true
           gh release delete v1.2 --yes 2>/dev/null || true
           gh release delete v1.1 --yes 2>/dev/null || true
           gh release delete v1.0 --yes 2>/dev/null || true
+          git push origin :refs/tags/v1.4 2>/dev/null || true
           git push origin :refs/tags/v1.3 2>/dev/null || true
           git push origin :refs/tags/v1.2 2>/dev/null || true
           git push origin :refs/tags/v1.1 2>/dev/null || true
           git push origin :refs/tags/v1.0 2>/dev/null || true
-          gh release create v1.3 Cartoon-Studio-V1.3.apk \
-            --title "Cartoon Studio V1.3 — Smooth Animation" \
-            --notes "v1.3: Studio-level animation performance fixes. Smooth 24fps canvas rendering: hardware GPU layer, ImageBitmap GPU textures, background layer cache (1 blit vs many), fixed-timestep accumulator loop, no devicePixelRatio multiply, pre-sorted draw arrays. Characters grounded with pixel-scan foot detection + walk bounce physics."
+          gh release create v1.4 Cartoon-Studio-V1.4.apk \
+            --title "Cartoon Studio V1.4 — 30-Minute Episode Engine" \
+            --notes "v1.4: Full 30-minute episode support with Tom & Jerry quality painted backgrounds.\n\n• Painted scene backgrounds (backgrounds/bg_sN.png) — full 1024×576 illustrated scenes per episode beat, like real T&J kitchen/outdoor/interior scenes\n• 30-min episode engine — no duration limit, supports 30–50 scenes per episode\n• AI prompt generates complete episode: backgrounds + characters + scene.json from one story paste\n• Physics: squash & stretch, anticipation, impact burst FX, speed lines, 12-frame walk cycles\n• Performance: GPU ImageBitmaps, background cache, fixed-timestep loop, hardware WebView layer\n• MP4 export with correct codec detection and file extension"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
