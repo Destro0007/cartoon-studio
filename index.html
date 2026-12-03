@@ -100,6 +100,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
     </div>
 
     <button class="btn-sec" onclick="goTo('page-upload')">📦 I have my ZIP → Upload Now</button>
+    <button class="btn-sec" style="border-color:#7c3aed44;color:#a78bfa" onclick="runBuiltinDemo()">▶ Test 30s Built-in Demo (no ZIP)</button>
   </div>
 </div>
 
@@ -1277,5 +1278,333 @@ document.addEventListener('backbutton', () => {
   if (_currentPage === 'page-player') exitPlayer();
   else if (_currentPage === 'page-upload') goTo('page-story');
 }, false);
+
+// ══════════════════════════════════════════════════════════════
+// BUILT-IN 30-SECOND DEMO  (pure canvas, no ZIP needed)
+// Tests engine: painted bg, walk, run, squash/stretch, impact FX
+// ══════════════════════════════════════════════════════════════
+function runBuiltinDemo() {
+  goTo('page-player');
+  document.getElementById('loadingScreen').style.display = 'none';
+
+  // Clear any old state
+  if (_engine.rafId) cancelAnimationFrame(_engine.rafId);
+  _images = {}; _imageBitmaps = {}; _footOffset = {};
+  _bgCache = null; _bgCacheScene = null;
+
+  // Build 5 pure-canvas demo scenes (no images needed)
+  const FPS = 24;
+  _sceneData = { fps: FPS, ground_y: 420, scenes: [] };
+  _engine.scenes = [
+    // Scene 1 — daytime park: Leo walks in
+    makeDemoScene('s1', 'Daytime Park', 6*FPS, '#5cb8ff','#b8f0a0','#4a7a2a', 'walk'),
+    // Scene 2 — forest: Leo runs
+    makeDemoScene('s2', 'Forest Chase', 6*FPS, '#1a3d1a','#2d6e2d','#1a2d0a', 'run'),
+    // Scene 3 — Leo trips and falls
+    makeDemoScene('s3', 'Leo Trips!',   5*FPS, '#5cb8ff','#b8f0a0','#4a7a2a', 'trip'),
+    // Scene 4 — Fox laughs
+    makeDemoScene('s4', 'Fox Laughs',   5*FPS, '#5cb8ff','#daf0b0','#4a7a2a', 'laugh'),
+    // Scene 5 — sunset: Fox vanishes
+    makeDemoScene('s5', 'Fox Vanishes', 8*FPS, '#ff8c42','#ffcc80','#5a3010', 'vanish'),
+  ];
+  _engine.totalFrames = _engine.scenes.reduce((s,sc) => s+sc.frames, 0);
+  _engine.sceneIdx = 0;
+  _engine.frame = 0;
+  _engine.elapsedFrames = 0;
+  _engine.playing = true;
+  document.getElementById('playBtn').textContent = '⏸ Pause';
+  document.getElementById('sceneLabel').textContent = 'Demo — Scene 1';
+  document.getElementById('progressFill').style.width = '0%';
+  startDemoLoop();
+}
+
+function makeDemoScene(id, label, frames, skyTop, skyBot, groundColor, action) {
+  return { id, label, frames, fps:24, sky:{top:skyTop,bottom:skyBot,ground:groundColor},
+    _world:[], _chars:[
+      { name:'leo',  action, start_x:120, walk_to_x:700, depth:1.0, face:'right', _demo:true },
+      { name:'fox',  action: action==='trip'?'laugh': action==='laugh'?'stand': action==='vanish'?'vanish':'stand',
+        start_x:750, depth:0.8, face:'left', _demo:true, delay_seconds: action==='trip'?0.5:0 }
+    ]
+  };
+}
+
+function startDemoLoop() {
+  if (_engine.rafId) cancelAnimationFrame(_engine.rafId);
+  const STEP = 1000/24, MAX_DELTA = 200;
+  let lastTs = null, acc = 0;
+  function loop(ts) {
+    _engine.rafId = requestAnimationFrame(loop);
+    if (!_engine.playing) return;
+    if (lastTs === null) { lastTs = ts; return; }
+    let dt = Math.min(ts-lastTs, MAX_DELTA); lastTs = ts;
+    acc += dt;
+    let ticks = 0;
+    while (acc >= STEP && ticks < 3) { demoTick(); acc -= STEP; ticks++; }
+  }
+  _engine.rafId = requestAnimationFrame(loop);
+}
+
+function demoTick() {
+  const scene = _engine.scenes[_engine.sceneIdx];
+  if (!scene) { _engine.playing = false; document.getElementById('playBtn').textContent = '↺ Replay'; return; }
+  drawDemoScene(scene, _engine.frame);
+  _engine.frame++; _engine.elapsedFrames++;
+  document.getElementById('progressFill').style.width = (_engine.elapsedFrames/_engine.totalFrames*100)+'%';
+  document.getElementById('sceneLabel').textContent = `Demo — ${scene.label}`;
+  if (_engine.frame >= scene.frames) {
+    _engine.sceneIdx++; _engine.frame = 0;
+    if (_engine.sceneIdx >= _engine.scenes.length) { _engine.playing = false; document.getElementById('playBtn').textContent = '↺ Replay'; }
+  }
+}
+
+function drawDemoScene(scene, frame) {
+  const groundY = 420;
+  // ── Sky gradient ──
+  const sg = ctx.createLinearGradient(0,0,0,groundY);
+  sg.addColorStop(0, scene.sky.top); sg.addColorStop(1, scene.sky.bottom);
+  ctx.fillStyle = sg; ctx.fillRect(0,0,W,groundY);
+  // ── Ground ──
+  ctx.fillStyle = scene.sky.ground; ctx.fillRect(0,groundY,W,H-groundY);
+  // ── Grass strip ──
+  ctx.fillStyle = adjustBrightness(scene.sky.ground, 1.3);
+  ctx.fillRect(0, groundY, W, 18);
+  // ── Clouds ──
+  drawDemoCloud(frame, 120, 80, 0.4);
+  drawDemoCloud(frame, 500, 55, 0.25);
+  drawDemoCloud(frame, 820, 95, 0.35);
+  // ── Background trees ──
+  drawDemoTree(150, groundY, 0.55, '#2d5e2d');
+  drawDemoTree(900, groundY, 0.5, '#255025');
+  drawDemoTree(50,  groundY, 0.45,'#2d5e2d');
+  drawDemoTree(970, groundY, 0.4, '#255025');
+  // ── Mid trees ──
+  drawDemoTree(300, groundY, 0.75, '#3a7a3a');
+  drawDemoTree(750, groundY, 0.7, '#347034');
+  // ── Path ──
+  ctx.fillStyle = '#c8a870';
+  ctx.beginPath(); ctx.ellipse(512, groundY+2, 320, 22, 0, 0, Math.PI*2); ctx.fill();
+  // ── Characters ──
+  for (const ch of scene._chars) drawDemoCharacter(scene, ch, frame);
+  // ── Scene name watermark ──
+  ctx.save(); ctx.globalAlpha=0.35; ctx.fillStyle='#fff';
+  ctx.font='bold 13px system-ui'; ctx.textAlign='right';
+  ctx.fillText('Cartoon Studio — Demo', W-16, H-14); ctx.restore();
+}
+
+function adjustBrightness(hex, factor) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgb(${Math.min(255,r*factor|0)},${Math.min(255,g*factor|0)},${Math.min(255,b*factor|0)})`;
+}
+
+function drawDemoCloud(frame, baseX, y, speed) {
+  const x = ((baseX - frame * speed * 0.4) % (W+200) + W+200) % (W+200) - 100;
+  const bob = Math.sin(frame*0.04 + baseX*0.01) * 4;
+  ctx.save(); ctx.fillStyle = '#ffffffcc';
+  ctx.beginPath(); ctx.arc(x,     y+bob,    38, 0, Math.PI*2);
+  ctx.arc(x+45,  y+bob-10, 28, 0, Math.PI*2);
+  ctx.arc(x+80,  y+bob,    32, 0, Math.PI*2);
+  ctx.arc(x+40,  y+bob+8,  25, 0, Math.PI*2);
+  ctx.fill(); ctx.restore();
+}
+
+function drawDemoTree(x, groundY, scale, color) {
+  const tw = 22*scale, th = 160*scale;
+  // Trunk
+  ctx.fillStyle = '#5a3a1a';
+  ctx.fillRect(x - tw*0.3, groundY - th*0.35, tw*0.6, th*0.35);
+  // Canopy layers
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(x, groundY-th*0.55, tw*2.2, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = adjustBrightness(color, 0.85);
+  ctx.beginPath(); ctx.arc(x-tw*0.5, groundY-th*0.72, tw*1.6, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x+tw*0.5, groundY-th*0.68, tw*1.5, 0, Math.PI*2); ctx.fill();
+  // Outline
+  ctx.strokeStyle = '#1a2d0a'; ctx.lineWidth = Math.max(1.5, 2.5*scale);
+  ctx.beginPath(); ctx.arc(x, groundY-th*0.55, tw*2.2, 0, Math.PI*2); ctx.stroke();
+}
+
+// ── Draw a character using pure shapes (no images) ──
+function drawDemoCharacter(scene, ch, frame) {
+  const groundY = 420;
+  const delay = Math.round((ch.delay_seconds||0)*24);
+  if (frame < delay) return;
+  const lf = frame - delay;
+  const action = ch.action || 'stand';
+  const depth = ch.depth || 1.0;
+  const scale = 0.5 + depth*0.5;
+  const isLeo = ch.name === 'leo';
+
+  // X position
+  let x = ch.start_x || 300;
+  if (ch.walk_to_x !== undefined && (action==='walk'||action==='run')) {
+    const prog = Math.min(lf / Math.max(scene.frames - delay - 1, 1), 1);
+    const eased = prog<0.5 ? 2*prog*prog : -1+(4-2*prog)*prog;
+    x = ch.start_x + (ch.walk_to_x - ch.start_x) * eased;
+  }
+
+  // Physics
+  let scaleX = scale, scaleY = scale, bounce = 0, leanAngle = 0;
+  if (action==='walk') {
+    const wp = (lf/6)*Math.PI;
+    bounce = Math.abs(Math.sin(wp))*8*scale;
+    scaleY = scale*(1+Math.abs(Math.sin(wp))*0.10);
+    scaleX = scale*(1-Math.abs(Math.sin(wp))*0.06);
+    leanAngle = (ch.face==='left'?1:-1)*0.08;
+  } else if (action==='run') {
+    const rp = (lf/3)*Math.PI;
+    bounce = Math.abs(Math.sin(rp))*15*scale;
+    scaleY = scale*(1+Math.abs(Math.sin(rp))*0.15);
+    scaleX = scale*(1-Math.abs(Math.sin(rp))*0.10);
+    leanAngle = (ch.face==='left'?1:-1)*0.18;
+    // Speed lines
+    drawSpeedLines(x, groundY - 80*scale, 60*scale, ch.face);
+  } else if (action==='trip') {
+    const imp = Math.floor(scene.frames*0.4);
+    if (lf < 4) { leanAngle=(ch.face==='left'?-1:1)*0.15; scaleY=scale*1.08; }
+    else if (lf>=imp && lf<imp+3) { scaleX=scale*1.5; scaleY=scale*0.55; }
+    else if (lf>=imp+3 && lf<imp+8) { scaleX=scale*1.15; scaleY=scale*0.85; }
+    if (lf>=imp && lf<imp+12) drawImpactFX(x, groundY-20*scale, lf-imp, scale);
+  } else if (action==='laugh') {
+    bounce = Math.abs(Math.sin(lf/4*Math.PI))*5*scale;
+    scaleX = scale*(1+Math.abs(Math.sin(lf/4*Math.PI))*0.1);
+    scaleY = scale*(1-Math.abs(Math.sin(lf/4*Math.PI))*0.06);
+  } else if (action==='vanish') {
+    if (lf < 12) drawImpactFX(x, groundY-100*scale, lf, scale*1.5);
+    if (lf > 10) return; // fade out
+  }
+
+  // Anticipation
+  if (lf < 3 && (action==='walk'||action==='run'))
+    leanAngle = (ch.face==='left'?-1:1)*0.12;
+
+  // Shadow
+  ctx.save(); ctx.globalAlpha = 0.18; ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.ellipse(x, groundY+6, 28*scaleX, 8*scaleX, 0, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  // Draw character
+  ctx.save();
+  ctx.translate(x, groundY - bounce);
+  ctx.rotate(leanAngle);
+  if (ch.face==='left') ctx.scale(-1,1);
+
+  // Body dimensions
+  const bw = 52*scaleX, bh = 80*scaleY;
+  const headR = 26*scale;
+  const legLen = 30*scaleY;
+
+  // Walk animation (leg swing)
+  const legSwing = (action==='walk'||action==='run')
+    ? Math.sin(lf/(action==='run'?3:6)*Math.PI)*18*scale : 0;
+  const armSwing = -legSwing * 0.7;
+
+  // Legs
+  ctx.strokeStyle = isLeo ? '#3a3a8a' : '#cc4400';
+  ctx.lineWidth = 9*scale;
+  ctx.lineCap = 'round';
+  // Left leg
+  ctx.beginPath();
+  ctx.moveTo(-bw*0.25, bh*0.1);
+  ctx.lineTo(-bw*0.25 + legSwing*0.5, bh*0.1 + legLen);
+  ctx.stroke();
+  // Right leg
+  ctx.beginPath();
+  ctx.moveTo(bw*0.25, bh*0.1);
+  ctx.lineTo(bw*0.25 - legSwing*0.5, bh*0.1 + legLen);
+  ctx.stroke();
+
+  // Body
+  ctx.fillStyle = isLeo ? '#ff7744' : '#ff5500';
+  ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2.5*scale;
+  ctx.beginPath();
+  ctx.roundRect(-bw/2, -bh, bw, bh, [bw*0.3, bw*0.3, bw*0.1, bw*0.1]);
+  ctx.fill(); ctx.stroke();
+
+  // Arms
+  ctx.strokeStyle = isLeo ? '#ff7744' : '#ff5500';
+  ctx.lineWidth = 8*scale; ctx.lineCap = 'round';
+  // Left arm
+  ctx.beginPath();
+  ctx.moveTo(-bw*0.45, -bh*0.7);
+  ctx.lineTo(-bw*0.45 - 18*scale + armSwing, -bh*0.7 + 20*scale + Math.abs(armSwing)*0.3);
+  ctx.stroke();
+  // Right arm
+  ctx.beginPath();
+  ctx.moveTo(bw*0.45, -bh*0.7);
+  ctx.lineTo(bw*0.45 + 18*scale - armSwing, -bh*0.7 + 20*scale + Math.abs(armSwing)*0.3);
+  ctx.stroke();
+
+  // Shirt stripe (Phineas & Ferb style)
+  ctx.fillStyle = isLeo ? '#5555cc' : '#aa2200';
+  ctx.fillRect(-bw*0.4, -bh*0.45, bw*0.8, bh*0.1);
+
+  // Head
+  ctx.fillStyle = isLeo ? '#ffcc88' : '#ff8844';
+  ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2.5*scale;
+  ctx.beginPath(); ctx.arc(0, -bh - headR*0.6, headR, 0, Math.PI*2);
+  ctx.fill(); ctx.stroke();
+
+  // Eyes (big cartoon eyes)
+  const eyeX = headR*0.3, eyeY = -bh - headR*0.65;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.ellipse(eyeX, eyeY, headR*0.38, headR*0.42, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#111';
+  const pupilShift = (action==='run') ? headR*0.08 : 0;
+  ctx.beginPath(); ctx.arc(eyeX + headR*0.1 + pupilShift, eyeY, headR*0.18, 0, Math.PI*2); ctx.fill();
+  // Shine
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(eyeX + headR*0.14 + pupilShift, eyeY - headR*0.07, headR*0.06, 0, Math.PI*2); ctx.fill();
+
+  // Mouth
+  ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2*scale; ctx.lineCap = 'round';
+  if (action==='laugh') {
+    // Big open laugh mouth
+    ctx.fillStyle = '#cc2200';
+    ctx.beginPath(); ctx.arc(0, -bh - headR*0.1, headR*0.45, 0, Math.PI); ctx.fill();
+  } else if (action==='trip' && lf > scene.frames*0.3) {
+    // Shocked O mouth
+    ctx.fillStyle = '#cc2200';
+    ctx.beginPath(); ctx.arc(0, -bh - headR*0.1, headR*0.28, 0, Math.PI*2); ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(-headR*0.3, -bh - headR*0.1);
+    ctx.quadraticCurveTo(0, -bh - headR*0.1 + headR*0.2, headR*0.3, -bh - headR*0.1);
+    ctx.stroke();
+  }
+
+  // Hair / ears
+  if (isLeo) {
+    ctx.fillStyle = '#5533aa';
+    ctx.beginPath();
+    ctx.arc(-headR*0.1, -bh - headR*1.5, headR*0.5, 0, Math.PI*2); ctx.fill();
+    ctx.arc(headR*0.3,  -bh - headR*1.4, headR*0.4, 0, Math.PI*2); ctx.fill();
+  } else {
+    // Fox ears
+    ctx.fillStyle = '#ff5500';
+    ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2*scale;
+    ctx.beginPath();
+    ctx.moveTo(-headR*0.3, -bh - headR*1.1);
+    ctx.lineTo(-headR*0.7, -bh - headR*1.9);
+    ctx.lineTo(headR*0.1, -bh - headR*1.1);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Tail
+    ctx.strokeStyle = '#ff8800'; ctx.lineWidth = 10*scale; ctx.lineCap = 'round';
+    const tailWag = Math.sin(lf*0.2)*0.3;
+    ctx.beginPath();
+    ctx.moveTo(bw*0.4, -bh*0.2);
+    ctx.quadraticCurveTo(bw*0.9 + Math.cos(tailWag)*20*scale, -bh*0.5 + Math.sin(tailWag)*20*scale,
+                         bw*0.6 + Math.cos(tailWag+0.5)*30*scale, -bh*0.9 + Math.sin(tailWag+0.5)*15*scale);
+    ctx.stroke();
+    // White tail tip
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 5*scale;
+    ctx.beginPath();
+    ctx.moveTo(bw*0.5 + Math.cos(tailWag+0.3)*25*scale, -bh*0.75 + Math.sin(tailWag+0.3)*18*scale);
+    ctx.lineTo(bw*0.6 + Math.cos(tailWag+0.5)*30*scale, -bh*0.9 + Math.sin(tailWag+0.5)*15*scale);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
 </script>
 </body></html>
