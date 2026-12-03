@@ -71,8 +71,8 @@ jobs:
                   applicationId "com.destro0007.cartoonstudio"
                   minSdk 21
                   targetSdk 34
-                  versionCode 101
-                  versionName "1.1"
+                  versionCode 102
+                  versionName "1.2"
               }
               buildTypes { debug { } }
               compileOptions {
@@ -245,23 +245,24 @@ jobs:
           done
 
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Cartoon-Studio-V1.1.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Cartoon-Studio-V1.2.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Cartoon-Studio-V1.1
-          path: Cartoon-Studio-V1.1.apk
+          name: Cartoon-Studio-V1.2
+          path: Cartoon-Studio-V1.2.apk
           retention-days: 90
 
       - name: Publish GitHub Release
         run: |
-          gh release delete v1.1 --yes 2>/dev/null || true
+          gh release delete v1.2 --yes 2>/dev/null || true
           gh release delete v1.0 --yes 2>/dev/null || true
+          git push origin :refs/tags/v1.2
           git push origin :refs/tags/v1.1 2>/dev/null || true
           git push origin :refs/tags/v1.0 2>/dev/null || true
-          gh release create v1.1 Cartoon-Studio-V1.1.apk \
-            --title "Cartoon Studio V1.1" \
-            --notes "v1.1: Fixed ZIP file picker — Android file browser now opens correctly. 90s flat cel animation studio. Paste story, get AI prompt, upload ZIP, watch animation, export MP4."
+          gh release create v1.2 Cartoon-Studio-V1.2.apk \
+            --title "Cartoon Studio V1.2" \
+            --notes "v1.2: Fixed ZIP file picker — Android file browser now opens correctly. 90s flat cel animation studio. Paste story, get AI prompt, upload ZIP, watch animation, export MP4."
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

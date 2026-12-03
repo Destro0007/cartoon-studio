@@ -198,43 +198,85 @@ function generatePrompt() {
   const names = [...new Set((story.match(/\b[A-Z][a-z]{2,}\b/g) || ['Hero','Villain']))].slice(0,4);
   const charList = names.map(n => `  - ${n}`).join('\n');
 
-  const prompt = `Generate a complete asset pack for a 90s flat cel-style cartoon animation.
-Flat bold outlines, solid colors, NO gradients, NO shading. Tom & Jerry / Dexter's Lab aesthetic.
+  const prompt = `You are generating a MODULAR ELEMENT-BASED asset pack for a 90s flat cel cartoon animation engine.
+Style: Tom & Jerry / Dexter's Lab — FLAT bold black outlines, solid fills, ZERO gradients, ZERO shading, ZERO drop shadows.
+Canvas: 1024×576px. Ground line: Y=430px (characters stand here, sky above, ground strip below).
 
-STORY:
+════════════════════════════════════════
+STORY TO ANIMATE:
 ${story}
 
-━━━ INSTRUCTIONS ━━━
-Identify all scenes from the story and all named characters.
-For EVERY scene generate:
+Detected characters: ${names.join(', ')}
+════════════════════════════════════════
 
-BACKGROUND (1024x576px PNG, transparent nothing — full painted scene):
-  bg_s[N].png — with correct camera angle (eye-level/low/high) and lighting direction (left/right/top)
+━━━ PART 1: SKY GRADIENT ━━━
+Do NOT generate a background image. The engine draws the sky as a CSS gradient.
+In scene.json, each scene has a "sky" field: { "top": "#hexcolor", "bottom": "#hexcolor" }
+Choose colors to match the scene mood (daytime=blue, forest=deep green-teal, night=dark navy, sunset=orange-pink).
 
-LIGHTING OVERLAY (1024x576px PNG with transparency):
-  lights/light_s[N].png — colored light matching scene mood, 30-40% opacity
+━━━ PART 2: WORLD ELEMENTS (transparent PNG, placed by coordinates) ━━━
+Generate individual scene elements — each is its own PNG with TRANSPARENT background.
+The engine places each element at exact pixel coordinates you specify in scene.json.
 
-For EVERY CHARACTER named in the story:
-  characters/[name]/[name]_stand.png       — 200x400px transparent PNG, facing right
-  characters/[name]/[name]_walk_1.png      — walk frame 1 (left foot forward)
-  characters/[name]/[name]_walk_2.png      — walk frame 2 (mid stride)
-  characters/[name]/[name]_walk_3.png      — walk frame 3 (right foot forward)
-  characters/[name]/[name]_walk_4.png      — walk frame 4 (mid stride return)
-  characters/[name]/[name]_run_1.png       — running frame 1
-  characters/[name]/[name]_run_2.png       — running frame 2
-  characters/[name]/[name]_idle.png        — relaxed idle pose
-  characters/[name]/[name]_trip.png        — tripping/falling pose (if relevant)
-  characters/[name]/[name]_ground.png      — sitting/on ground pose (if relevant)
-  characters/[name]/mouth/[name]_rest.png  — 60x30px mouth closed
-  characters/[name]/mouth/[name]_A.png     — 60x30px mouth wide open (AH)
-  characters/[name]/mouth/[name]_O.png     — 60x30px mouth round open (OH)
-  characters/[name]/mouth/[name]_E.png     — 60x30px mouth wide smile (EE)
+ELEMENT TYPES and their pixel sizes:
+  elements/sun.png              — 120×120px  — bright yellow circle with rays
+  elements/moon.png             — 100×100px  — white crescent
+  elements/cloud_1.png          — 220×90px   — fluffy white cloud
+  elements/cloud_2.png          — 180×70px   — smaller cloud
+  elements/cloud_3.png          — 150×60px   — small puff
+  elements/mountain_far.png     — 400×200px  — distant purple/blue mountains
+  elements/mountain_near.png    — 350×220px  — closer green hills
+  elements/tree_tall.png        — 160×380px  — tall oak/pine, trunk at bottom center
+  elements/tree_round.png       — 200×300px  — round leafy tree, trunk at bottom center
+  elements/tree_palm.png        — 140×320px  — palm tree
+  elements/bush_large.png       — 180×100px  — large green bush, flat bottom edge
+  elements/bush_small.png       — 120×70px   — small bush
+  elements/grass_patch.png      — 300×60px   — wide grass tuft strip, flat bottom
+  elements/rock_large.png       — 140×100px  — big boulder
+  elements/rock_small.png       — 80×60px    — small rock
+  elements/flower_patch.png     — 160×80px   — group of colorful flowers
+  elements/fence.png            — 300×120px  — wooden fence segment
+  elements/lamp_post.png        — 60×280px   — street lamp, base at bottom center
+  elements/sign_post.png        — 80×180px   — wooden signpost
+  elements/pond.png             — 280×80px   — oval blue pond, top-down view
+  elements/path.png             — 1024×140px — dirt/stone path strip (full width)
+  elements/bird_1.png           — 60×30px    — flying bird silhouette (M shape), frame 1
+  elements/bird_2.png           — 60×30px    — flying bird silhouette, frame 2 (wings down)
+  elements/butterfly_1.png      — 50×40px    — butterfly wings open
+  elements/butterfly_2.png      — 50×40px    — butterfly wings closed
+  elements/magic_sparkle.png    — 80×80px    — star sparkle / magic glow
+  elements/footprint.png        — 40×25px    — single footprint
 
-Characters detected in this story:
-${charList}
+IMPORTANT for elements:
+  - Each PNG has a TRANSPARENT background
+  - Trees/lamp/sign: trunk/base is at the VERY BOTTOM CENTER of the image — no empty space below
+  - Clouds: no empty space — cloud fills the PNG bounds
+  - Ground elements (bush, rock, grass): flat bottom edge, sits ON the ground line
+  - Every element is reusable — the same PNG can appear multiple times at different positions
 
-━━━ SCENE JSON ━━━
-Create scene.json with this exact structure:
+━━━ PART 3: CHARACTERS ━━━
+For EVERY character named in the story, generate ALL of these (transparent PNG):
+  characters/[name]/[name]_stand.png    — 200×400px facing RIGHT, feet at VERY BOTTOM of image
+  characters/[name]/[name]_walk_1.png   — 200×400px left foot forward
+  characters/[name]/[name]_walk_2.png   — 200×400px mid stride
+  characters/[name]/[name]_walk_3.png   — 200×400px right foot forward
+  characters/[name]/[name]_walk_4.png   — 200×400px mid stride return
+  characters/[name]/[name]_run_1.png    — 200×400px run frame 1 (lean forward)
+  characters/[name]/[name]_run_2.png    — 200×400px run frame 2
+  characters/[name]/[name]_idle.png     — 200×400px relaxed idle
+  characters/[name]/[name]_trip.png     — 200×400px stumbling pose
+  characters/[name]/mouth/[name]_rest.png — 60×30px mouth closed
+  characters/[name]/mouth/[name]_A.png    — 60×30px wide open
+  characters/[name]/mouth/[name]_O.png    — 60×30px round
+  characters/[name]/mouth/[name]_E.png    — 60×30px wide smile
+
+CRITICAL: Feet pixel row must be at the absolute bottom of the 400px height. ZERO empty pixels below feet.
+
+━━━ PART 4: LIGHTING OVERLAY ━━━
+  lights/light_s[N].png — 1024×576px transparent PNG — colored light wash matching scene mood
+  (morning: warm golden rays from left; night: cool blue wash; magic: green/purple glow)
+
+━━━ PART 5: scene.json ━━━
 {
   "fps": 24,
   "canvas_width": 1024,
@@ -243,35 +285,66 @@ Create scene.json with this exact structure:
   "scenes": [
     {
       "id": "s1",
-      "background": "backgrounds/bg_s1.png",
-      "lighting": "lights/light_s1.png",
       "duration_seconds": 7,
       "camera": "eye-level",
+      "sky": { "top": "#87CEEB", "bottom": "#c8f0a0" },
+      "lighting": "lights/light_s1.png",
+      "world": [
+        LAYER 0 — FAR BACKGROUND (parallax speed 0.1):
+        { "asset": "elements/mountain_far.png", "x": 200, "y": 230, "scale": 1.0, "layer": 0, "parallax": 0.1 },
+        { "asset": "elements/cloud_1.png",      "x": 100, "y":  60, "scale": 1.0, "layer": 0, "parallax": 0.05, "animate": "float" },
+        { "asset": "elements/cloud_2.png",      "x": 700, "y":  90, "scale": 0.9, "layer": 0, "parallax": 0.07, "animate": "float" },
+
+        LAYER 1 — MID BACKGROUND (parallax speed 0.3):
+        { "asset": "elements/tree_tall.png",    "x":  80, "y": 430, "scale": 0.8, "layer": 1, "parallax": 0.3 },
+        { "asset": "elements/tree_round.png",   "x": 900, "y": 430, "scale": 0.85,"layer": 1, "parallax": 0.3 },
+        { "asset": "elements/mountain_near.png","x": 512, "y": 350, "scale": 1.0, "layer": 1, "parallax": 0.2 },
+
+        LAYER 2 — GROUND LEVEL (parallax speed 0.6):
+        { "asset": "elements/path.png",         "x": 512, "y": 500, "scale": 1.0, "layer": 2, "parallax": 0.0 },
+        { "asset": "elements/bush_large.png",   "x": 200, "y": 430, "scale": 1.0, "layer": 2, "parallax": 0.6 },
+        { "asset": "elements/rock_small.png",   "x": 650, "y": 430, "scale": 1.0, "layer": 2, "parallax": 0.6 },
+        { "asset": "elements/grass_patch.png",  "x": 400, "y": 430, "scale": 1.0, "layer": 2, "parallax": 0.6 },
+
+        LAYER 3 — FOREGROUND (parallax speed 1.0, drawn in FRONT of characters):
+        { "asset": "elements/bush_small.png",   "x":  30, "y": 430, "scale": 1.2, "layer": 3, "parallax": 1.0 },
+        { "asset": "elements/grass_patch.png",  "x": 980, "y": 430, "scale": 1.1, "layer": 3, "parallax": 1.0 }
+      ],
       "characters": [
         {
-          "name": "charactername",
-          "start_x": 100,
+          "name": "leo",
+          "start_x": 150,
           "depth": 1.0,
           "action": "walk",
-          "walk_to_x": 500,
-          "face": "right",
-          "pose": "walk"
+          "walk_to_x": 600,
+          "face": "right"
         }
       ]
     }
   ]
 }
 
-Action types: "walk", "run", "stand", "trip", "static", "laugh", "vanish"
-Depth: 1.0 = full size foreground, 0.7 = medium depth, 0.5 = far background
+COORDINATE RULES:
+- x,y = CENTER of the element horizontally, BOTTOM of the element vertically
+- Trees/lamp/sign: x=trunk center, y=430 (ground line) — the engine draws them so bottom aligns to y
+- Clouds/sun/moon/birds: y = actual vertical position (they float, not ground-pinned)
+- Animated elements: "animate":"float" = gentle up-down sine bob; "animate":"fly" = moves left across screen; "animate":"flap" = alternates bird_1/bird_2 frames
+- Layer 0 is drawn first (furthest), layer 3 last (closest, in front of characters if layer>=3)
+- Parallax: how fast element scrolls relative to camera (0=fixed, 1=normal speed)
+- Use REAL coordinates that make a believable scene layout — trees at screen edges, path centered, rocks scattered naturally
+- Scale 1.0 = full size, use 0.6-0.8 for distant duplicates of same asset
+
+Action types: "walk", "run", "stand", "trip", "laugh", "vanish", "static"
+Characters depth: 1.0=foreground full-size, 0.75=mid, 0.5=far small
 
 ━━━ CRITICAL RULES ━━━
-- ALL images must have TRANSPARENT backgrounds (PNG)
-- Flat cel style ONLY — bold black outlines, solid fills, NO gradients
-- Characters lit from LEFT in all images
-- Feet must be at the BOTTOM of the image so they touch ground_y when placed
-- Pack everything into cartoon-assets.zip maintaining folder structure:
-  backgrounds/, characters/[name]/, characters/[name]/mouth/, lights/, scene.json`;
+1. ALL PNGs: TRANSPARENT background, flat cel style, bold black outlines
+2. Character feet: ZERO empty transparent pixels below the feet
+3. Ground elements: flat bottom edge sits flush against ground_y
+4. Generate ONLY assets needed for your story — omit irrelevant elements
+5. Pack into cartoon-assets.zip:
+   elements/, characters/[name]/, characters/[name]/mouth/, lights/, scene.json
+6. Use elements creatively — repeat same asset at different x/scale to fill the world naturally`;
 
   document.getElementById('promptText').textContent = prompt;
   document.getElementById('promptBox').style.display = 'block';
@@ -487,39 +560,108 @@ function tick() {
 // ── DRAW ONE FRAME OF A SCENE ──────────────────────────────────
 function drawScene(scene, frame) {
   const fps = scene.fps || 24;
+  const groundY = _sceneData.ground_y || 430;
   ctx.clearRect(0, 0, W, H);
 
-  // 1. BACKGROUND with subtle parallax
-  const bgImg = getImg(scene.background || `backgrounds/bg_${scene.id}.png`);
-  if (bgImg) {
-    // Slow ken-burns + tiny parallax
-    const panX = (frame / scene.frames) * 20; // pan 20px over scene
-    ctx.drawImage(bgImg, -panX * 0.3, 0, W + 20, H);
-  } else {
-    // Fallback gradient
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#1a2a4a');
-    grad.addColorStop(1, '#0a1a2a');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-  }
+  // 1. SKY GRADIENT (top → bottom, scene-specific colors)
+  const skyTop = scene.sky?.top || '#4a90d9';
+  const skyBot = scene.sky?.bottom || '#a8d8a8';
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+  skyGrad.addColorStop(0, skyTop);
+  skyGrad.addColorStop(1, skyBot);
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, groundY);
 
-  // 2. Sort characters by depth (far first)
+  // 2. GROUND STRIP (dirt/grass color below ground_y)
+  const groundGrad = ctx.createLinearGradient(0, groundY, 0, H);
+  groundGrad.addColorStop(0, '#7a5c3a');
+  groundGrad.addColorStop(1, '#5a3c1a');
+  ctx.fillStyle = groundGrad;
+  ctx.fillRect(0, groundY, W, H - groundY);
+
+  // Camera pan: slow horizontal drift over scene duration
+  const camPan = (frame / (scene.frames || 1)) * 60; // pan up to 60px over scene
+
+  // Collect world elements, sort by layer
+  const world = [...(scene.world || [])].sort((a, b) => (a.layer || 0) - (b.layer || 0));
   const chars = [...(scene.characters || [])].sort((a, b) => (a.depth || 1) - (b.depth || 1));
 
-  // 3. Draw each character
+  // 3. Draw layers 0,1,2 (behind characters), then characters, then layer 3+ (foreground)
+  drawWorldLayers(world, frame, fps, camPan, groundY, 0, 2);
+
+  // 4. Characters
   for (const ch of chars) {
     drawCharacter(scene, ch, frame, fps);
   }
 
-  // 4. LIGHTING OVERLAY (multiply-ish: draw at low opacity with 'multiply')
+  // 5. Foreground world elements (layer 3+) drawn IN FRONT of characters
+  drawWorldLayers(world, frame, fps, camPan, groundY, 3, 99);
+
+  // 6. LIGHTING OVERLAY
   const lightImg = getImg(scene.lighting || `lights/light_${scene.id}.png`);
   if (lightImg) {
     ctx.save();
-    ctx.globalAlpha = 0.35;
+    ctx.globalAlpha = 0.3;
     ctx.globalCompositeOperation = 'multiply';
     ctx.drawImage(lightImg, 0, 0, W, H);
     ctx.restore();
+  }
+}
+
+function drawWorldLayers(world, frame, fps, camPan, groundY, minLayer, maxLayer) {
+  for (const el of world) {
+    const layer = el.layer || 0;
+    if (layer < minLayer || layer > maxLayer) continue;
+
+    const img = getImg(el.asset);
+    if (!img || !img.naturalWidth) continue;
+
+    const sc = el.scale || 1.0;
+    const iw = img.naturalWidth * sc;
+    const ih = img.naturalHeight * sc;
+
+    // Parallax offset: closer layers (higher parallax) move faster with camera
+    const parallax = el.parallax !== undefined ? el.parallax : 0.5;
+    const px = (el.x || 0) - camPan * parallax;
+
+    // Animation
+    let animOffsetY = 0;
+    let animFrame = 0;
+    const anim = el.animate || '';
+    if (anim === 'float') {
+      // Gentle bobbing
+      animOffsetY = Math.sin(frame / fps * 1.2 + (el.x || 0) * 0.01) * 5;
+    } else if (anim === 'fly') {
+      // Flies left across screen, wraps around
+      const flyOffset = (frame * 1.5 * (el.parallax || 0.5)) % (W + iw);
+      const drawPx = el.x - flyOffset;
+      // Draw bird with wing flap
+      const birdKey = Math.floor(frame / 6) % 2 === 0 ? el.asset : el.asset.replace('_1', '_2').replace('bird_2', 'bird_1');
+      const birdImg = getImg(birdKey) || img;
+      ctx.drawImage(birdImg, drawPx - iw / 2, (el.y || 100) - ih / 2, iw, ih);
+      continue;
+    } else if (anim === 'flap') {
+      // Stationary flap (butterfly)
+      const alt = el.asset.includes('_1') ? el.asset.replace('_1','_2') : el.asset.replace('_2','_1');
+      const flapImg = Math.floor(frame / 8) % 2 === 0 ? img : (getImg(alt) || img);
+      ctx.drawImage(flapImg, px - iw/2, (el.y || 200) - ih, iw, ih);
+      continue;
+    }
+
+    // Position: x=center horizontal, y=bottom of element (ground-pinned for ground elements)
+    // For sky elements (clouds, sun, birds) y is the center vertical position
+    const isGroundEl = layer >= 1 && !['cloud_1','cloud_2','cloud_3','sun','moon','bird_1','bird_2','butterfly_1','butterfly_2','magic_sparkle'].some(n => (el.asset||'').includes(n));
+
+    let drawY;
+    if (isGroundEl) {
+      // Bottom of image aligns to el.y (ground line or specified y)
+      drawY = (el.y || groundY) - ih + animOffsetY;
+    } else {
+      // Sky/floating elements: y is center
+      drawY = (el.y || 100) - ih / 2 + animOffsetY;
+    }
+
+    ctx.drawImage(img, px - iw / 2, drawY, iw, ih);
   }
 }
 
