@@ -752,16 +752,70 @@ function buildBgCache(scene, groundY) {
 }
 
 // ── DRAW ONE FRAME OF A SCENE ──────────────────────────────────
+// ── CAMERA: follow the lead walking character ─────────────────────
+function getLeadCharX(scene, frame, fps) {
+  const chars = scene._chars || [];
+  for (const ch of chars) {
+    const action = ch.action || 'stand';
+    if ((action === 'walk' || action === 'run') && ch.walk_to_x !== undefined) {
+      const delay = Math.round((ch.delay_seconds || 0) * fps);
+      const localFrame = Math.max(0, frame - delay);
+      // Same expansion logic as drawCharacter
+      let startX = ch.start_x !== undefined ? ch.start_x : 150;
+      let endX   = ch.walk_to_x;
+      const dist = Math.abs(endX - startX);
+      if (dist < W * 0.5) {
+        const dir = (endX >= startX) ? 1 : -1;
+        startX = dir > 0 ? -100 : W + 100;
+        endX   = dir > 0 ? W + 100 : -100;
+      }
+      const progress = Math.min(localFrame / Math.max(scene.frames - delay, 1), 1);
+      const eased = progress < 0.5 ? 2*progress*progress : -1+(4-2*progress)*progress;
+      return startX + (endX - startX) * eased;
+    }
+  }
+  return null;
+}
+
 function drawScene(scene, frame) {
   const fps = scene.fps || 24;
   const groundY = _sceneData.ground_y || 430;
 
   // FIX 4: Blit pre-rendered background in one GPU call
   if (_bgCacheScene !== scene.id) buildBgCache(scene, groundY);
-  ctx.drawImage(_bgCache, 0, 0);
 
-  // Camera pan: slow horizontal drift
-  const camPan = (frame / (scene.frames || 1)) * 60;
+  // ── CAMERA FOLLOW ──────────────────────────────────────────────
+  // If a character is walking, scroll the world so the character
+  // stays near screen center — giving a proper "walking through world" feel.
+  const leadX = getLeadCharX(scene, frame, fps);
+  let camOffset = 0;
+  if (leadX !== null) {
+    // Target: keep lead char at 40% from left (slightly left-of-center for forward momentum feel)
+    const targetScreenX = W * 0.40;
+    camOffset = targetScreenX - leadX;
+    // Clamp so we don't scroll past world edges (assume world is W wide for painted bg)
+    // For painted bg the world is exactly W, so clamp tight
+    // For procedural world elements, allow ±W*0.5 scroll
+    const maxScroll = scene._hasPaintedBg ? 0 : W * 0.4;
+    camOffset = Math.max(-maxScroll, Math.min(maxScroll, camOffset));
+  }
+
+  // For painted backgrounds: draw bg with parallax shift (bg moves at 60% of cam speed)
+  if (scene._hasPaintedBg) {
+    const bgShift = camOffset * 0.5; // parallax: bg moves slower than foreground
+    ctx.drawImage(_bgCache, bgShift, 0);
+    // Fill gaps at edges if shifted
+    if (bgShift > 0) {
+      ctx.drawImage(_bgCache, bgShift - W, 0); // fill left gap
+    } else if (bgShift < 0) {
+      ctx.drawImage(_bgCache, bgShift + W, 0); // fill right gap
+    }
+  } else {
+    ctx.drawImage(_bgCache, 0, 0);
+  }
+
+  // Camera pan for world elements (slow drift + camera follow offset)
+  const camPan = camOffset;
 
   // FIX 3: Use pre-sorted arrays from buildScenes()
   const world = scene._world;
@@ -769,7 +823,6 @@ function drawScene(scene, frame) {
 
   if (scene._hasPaintedBg) {
     // With a painted background: only draw animated overlay elements (clouds, birds, sparkles)
-    // The background image already has the full scene painted in
     const animatedOnly = world.filter(el => el.animate);
     drawWorldLayersTo(ctx, animatedOnly, camPan, groundY, 0, 2, frame);
   } else {
@@ -779,13 +832,15 @@ function drawScene(scene, frame) {
     drawWorldLayersTo(ctx, world, camPan, groundY, 2, 2, frame);
   }
 
-  // Characters (sorted far→near by depth)
+  // Characters drawn in world space (camera offset applied)
+  ctx.save();
+  ctx.translate(camOffset, 0);
   for (const ch of chars) drawCharacter(scene, ch, frame, fps);
-
-  // Foreground layer 3+ drawn IN FRONT of characters
+  // Foreground world elements (layer 3+) also in world space
   drawWorldLayersTo(ctx, world, camPan, groundY, 3, 99, frame);
+  ctx.restore();
 
-  // Lighting overlay (additive glow over everything)
+  // Lighting overlay — screen space (no camera offset, full screen glow)
   const lightImg = getBitmap(scene.lighting || `lights/light_${scene.id}.png`);
   if (lightImg) {
     ctx.save();
@@ -864,11 +919,24 @@ function drawCharacter(scene, ch, frame, fps) {
   const localFrame = frame - delay;
 
   // X position with ease-in-out
-  let x = ch.start_x || 300;
+  // Auto-expand short walk ranges so characters actually traverse the scene.
+  // If walk distance is < 40% of canvas width, extend it to fill the scene properly.
+  let startX = ch.start_x !== undefined ? ch.start_x : 150;
+  let endX   = ch.walk_to_x !== undefined ? ch.walk_to_x : startX;
+  if (ch.walk_to_x !== undefined && (action === 'walk' || action === 'run')) {
+    const dist = Math.abs(endX - startX);
+    if (dist < W * 0.5) {
+      // Expand: start just off screen edge, end just off other screen edge
+      const dir = (endX >= startX) ? 1 : -1;
+      startX = dir > 0 ? -100 : W + 100;
+      endX   = dir > 0 ? W + 100 : -100;
+    }
+  }
+  let x = startX;
   if (ch.walk_to_x !== undefined && action !== 'static' && action !== 'trip') {
     const progress = Math.min(localFrame / Math.max(scene.frames - delay, 1), 1);
     const eased = progress < 0.5 ? 2*progress*progress : -1+(4-2*progress)*progress;
-    x = ch.start_x + (ch.walk_to_x - ch.start_x) * eased;
+    x = startX + (endX - startX) * eased;
   }
 
   const poseImg = getPose(name, action, localFrame, fps);
