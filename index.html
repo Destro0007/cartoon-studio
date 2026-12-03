@@ -352,6 +352,7 @@ const ctx = canvas.getContext('2d');
 const W = 1024, H = 576;
 
 let _images = {}; // key -> HTMLImageElement
+let _footOffset = {}; // key -> fraction 0..1: how far from top the actual feet pixel row is
 let _engine = {
   scenes: [],
   sceneIdx: 0,
@@ -383,6 +384,43 @@ async function startAnimation() {
     img.src = _zipData[k];
   })));
 
+  document.getElementById('loadingText').textContent = 'Analysing character feet…';
+  // Scan each character image to find real foot position (bottom opaque pixel row)
+  _footOffset = {};
+  const offscreen = document.createElement('canvas');
+  const offCtx = offscreen.getContext('2d');
+  for (const [key, img] of Object.entries(_images)) {
+    if (!key.match(/characters\/.*\/((?!mouth)[^/]+\.png)$/i)) continue;
+    if (!img.naturalWidth || !img.naturalHeight) continue;
+    try {
+      offscreen.width = img.naturalWidth;
+      offscreen.height = img.naturalHeight;
+      offCtx.clearRect(0, 0, offscreen.width, offscreen.height);
+      offCtx.drawImage(img, 0, 0);
+      const data = offCtx.getImageData(0, 0, offscreen.width, offscreen.height).data;
+      // Scan from bottom up to find last row with any opaque pixel (alpha > 20)
+      let bottomRow = img.naturalHeight - 1;
+      outer: for (let y = img.naturalHeight - 1; y >= 0; y--) {
+        for (let x = 0; x < img.naturalWidth; x++) {
+          const alpha = data[(y * img.naturalWidth + x) * 4 + 3];
+          if (alpha > 20) { bottomRow = y; break outer; }
+        }
+      }
+      // Also find topmost opaque row
+      let topRow = 0;
+      outer2: for (let y = 0; y < img.naturalHeight; y++) {
+        for (let x = 0; x < img.naturalWidth; x++) {
+          const alpha = data[(y * img.naturalWidth + x) * 4 + 3];
+          if (alpha > 20) { topRow = y; break outer2; }
+        }
+      }
+      // footOffset = fraction from image top to actual feet pixel
+      _footOffset[key] = (bottomRow + 1) / img.naturalHeight;
+      // Also store top trim for centering
+      _footOffset[key + '_top'] = topRow / img.naturalHeight;
+    } catch(e) { /* cross-origin or tainted canvas — skip */ }
+  }
+
   document.getElementById('loadingText').textContent = 'Building scenes…';
   buildScenes();
 
@@ -412,7 +450,9 @@ function startLoop() {
   function loop(ts) {
     _engine.rafId = requestAnimationFrame(loop);
     if (!_engine.playing) return;
-    if (ts - last < interval - 2) return;
+    const delta = ts - last;
+    if (delta < interval * 0.75) return; // allow up to 25% early for smooth mobile
+    // If device was lagging, don't skip — just catch up one frame at a time
     last = ts;
     tick();
   }
@@ -527,9 +567,33 @@ function drawCharacter(scene, ch, frame, fps) {
   const drawW = baseW * scaleX;
   const drawH = baseH * scaleY;
 
-  // Pin feet to ground
+  // Find real foot position in image (pixel-scanned at load time)
+  // footFrac = how far down the image the actual feet pixels are (0..1)
+  const poseKey = Object.keys(_images).find(k => _images[k] === poseImg) || '';
+  const footFrac = _footOffset[poseKey] || 1.0; // default: feet at very bottom
+  const topFrac  = _footOffset[poseKey + '_top'] || 0.0;
+
+  // Pin the actual foot pixel row to groundY
+  // drawY is where the top-left of the image goes
+  // actual foot row in screen space = drawY + drawH * footFrac
+  // we want that = groundY → drawY = groundY - drawH * footFrac
   const drawX = x - drawW / 2;
-  const drawY = groundY - drawH;
+
+  // Walk/run bounce: sine wave bob synced to step cycle
+  let bounce = 0;
+  if (action === 'walk') {
+    // 4-frame walk cycle at 6fps-of-frames → bob twice per full cycle
+    bounce = Math.abs(Math.sin(localFrame / 6 * Math.PI)) * 6 * scale;
+  } else if (action === 'run') {
+    bounce = Math.abs(Math.sin(localFrame / 3 * Math.PI)) * 10 * scale;
+  }
+  const drawY = groundY - drawH * footFrac - bounce;
+
+  // Enforce minimum visible size (prevent tiny characters)
+  // Characters should be at least 25% of canvas height
+  const minH = H * 0.25;
+  const visibleH = drawH * (footFrac - topFrac); // only the opaque part height
+  // If too small, we don't rescale here — depth in scene.json controls size
 
   ctx.save();
 
@@ -546,10 +610,11 @@ function drawCharacter(scene, ch, frame, fps) {
     ctx.globalAlpha = 1 - vanishProgress;
   }
 
-  // Draw shadow under feet (before character, so it's behind)
+  // Draw shadow under feet (stays on ground, squashes when character bounces up)
   ctx.restore();
   ctx.save();
-  drawShadow(x, groundY + 4, drawW * 0.4, 8 * scaleY / scale);
+  const shadowSquash = 1 - (bounce / (H * 0.1)); // shrink shadow as char goes up
+  drawShadow(x, groundY + 4, drawW * 0.4 * Math.max(shadowSquash, 0.5), 7 * scaleY / scale * Math.max(shadowSquash, 0.5));
 
   // Flip again for character
   if (ch.face === 'left') {
