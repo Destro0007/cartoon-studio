@@ -794,9 +794,8 @@ function drawScene(scene, frame) {
     const targetScreenX = W * 0.40;
     camOffset = targetScreenX - leadX;
     // Clamp so we don't scroll past world edges (assume world is W wide for painted bg)
-    // For painted bg the world is exactly W, so clamp tight
-    // For procedural world elements, allow ±W*0.5 scroll
-    const maxScroll = scene._hasPaintedBg ? 0 : W * 0.4;
+    // Allow generous scroll — character walks off both edges
+    const maxScroll = W * 0.7;
     camOffset = Math.max(-maxScroll, Math.min(maxScroll, camOffset));
   }
 
@@ -921,9 +920,17 @@ function drawCharacter(scene, ch, frame, fps) {
   // X position with ease-in-out
   // Auto-expand short walk ranges so characters actually traverse the scene.
   // If walk distance is < 40% of canvas width, extend it to fill the scene properly.
-  let startX = ch.start_x !== undefined ? ch.start_x : 150;
+  let startX = ch.start_x !== undefined ? ch.start_x : 300;
   let endX   = ch.walk_to_x !== undefined ? ch.walk_to_x : startX;
-  if (ch.walk_to_x !== undefined && (action === 'walk' || action === 'run')) {
+
+  // For non-walking actions, clamp start_x to visible screen area
+  const isWalking = (action === 'walk' || action === 'run') && ch.walk_to_x !== undefined;
+  if (!isWalking) {
+    // If start_x is off-screen (from walk setup), snap to center area
+    if (startX < 0 || startX > W) startX = W * 0.4;
+  }
+
+  if (isWalking) {
     const dist = Math.abs(endX - startX);
     if (dist < W * 0.5) {
       // Expand: start just off screen edge, end just off other screen edge
