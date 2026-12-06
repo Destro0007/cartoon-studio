@@ -96,6 +96,16 @@
   C.save = (i, blob) => tx('readwrite', o => o.put(blob, key(i)));
   C.drop = i => tx('readwrite', o => o.delete(key(i)));
   C.restore = async () => { const e = E(); if (!e) return 0; let n = 0; for (let i = 0; i < e.scenes.length; i++) { const b = await tx('readonly', o => o.get(key(i))); if (b) { try { await C.set(i, URL.createObjectURL(b)); n++; } catch (x) {} } } return n; };
+  C.art = async () => {
+    const st2 = t => { const o = document.getElementById('artSt'); if (o) o.textContent = t; }, pr = (document.getElementById('artPrompt') || {}).value || '';
+    if (!C.server) return st2('⚠ Paste your server link above first'); if (!pr.trim()) return st2('⚠ Type a description');
+    st2('Generating…');
+    try {
+      const r = await fetch(C.server.replace(/\/+$/, '') + '/txt2img', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: pr }) });
+      if (!r.ok) throw new Error('Server error ' + r.status); const u = URL.createObjectURL(await r.blob());
+      document.getElementById('artOut').innerHTML = '<img src="' + u + '" style="max-width:100%;border-radius:8px"><br><a download="art.png" href="' + u + '" style="color:#a78bfa">⬇ Save image</a>'; st2('Done ✔');
+    } catch (e) { st2('⚠ ' + (e.message || e)); }
+  };
   // ---- UI ----
   C.open = () => {
     const e = E(); if (!e || !e.scenes.length) { alert('Make or load a cartoon first.'); return; } e.playing = false;
@@ -108,6 +118,9 @@
       '<button onclick="ToonClips.ping()" style="background:#2a2a44;color:#fff;border:0;border-radius:8px;padding:6px 10px;margin-bottom:4px">Test my server</button> <span id="clipPing"></span>' +
       '<label style="display:block;margin:6px 0"><input type="checkbox" id="clipTest" ' + (C.test ? 'checked' : '') + ' onchange="ToonClips.test=this.checked"> Test mode (sample clip, no credits)</label>' +
       '<label style="display:block;margin:6px 0">Model <select id="clipModel" onchange="ToonClips.model=this.value" style="background:#222;color:#fff;padding:6px;border-radius:6px"><option value="wan-ai/wan2.7-i2v">Wan 2.7 image-to-video</option><option value="kling-4.0">Kling 4.0</option><option value="seedance-2-0-mini">Seedance 2.0 mini</option></select></label>';
+    h += '<div style="background:#16162a;border-radius:12px;padding:10px;margin:10px 0"><b>🖼 Make art from text</b> <span style="opacity:.7">(uses My server, needs the image notebook)</span>' +
+      '<textarea id="artPrompt" rows="2" placeholder="e.g. anime fighter, white hair, black jacket, full body, flat colours, white background" style="width:100%;background:#0d0d1c;color:#ddd;border:1px solid #333;border-radius:8px;padding:6px;margin-top:6px"></textarea>' +
+      '<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button onclick="ToonClips.art()" style="background:#7c3aed;color:#fff;border:0;border-radius:8px;padding:8px 12px">✨ Generate image</button><span id="artSt" style="opacity:.85"></span></div><div id="artOut" style="margin-top:8px"></div></div>';
     e.scenes.forEach((sc, i) => {
       h += '<div style="background:#16162a;border-radius:12px;padding:10px;margin:10px 0"><b>Shot ' + (i + 1) + '</b> · ' + (sc.act || '') + ' · ' + (sc.frames / 24).toFixed(1) + 's<div style="opacity:.8;margin:4px 0">' + (sc.caption || '') + '</div>' +
         '<textarea id="clipPrompt' + i + '" rows="3" style="width:100%;background:#0d0d1c;color:#ddd;border:1px solid #333;border-radius:8px;padding:6px">' + C.motionPrompt(sc).replace(/</g, '&lt;') + '</textarea>' +
