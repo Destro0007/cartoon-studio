@@ -41,7 +41,7 @@ jobs:
           mkdir -p android/app/src/main/res/mipmap-xxxhdpi
           mkdir -p android/gradle/wrapper
 
-          cp index.html manifest.webmanifest icon.svg service-worker.js \
+          cp index.html manifest.webmanifest icon.svg service-worker.js toonmaker.js sfx-library.js music-engine.js jszip.min.js \
              android/app/src/main/assets/ 2>/dev/null || true
 
       - name: Write Gradle files
@@ -75,8 +75,8 @@ jobs:
                   applicationId "com.destro0007.cartoonstudio"
                   minSdk 21
                   targetSdk 34
-                  versionCode 107
-                  versionName "1.5-final"
+                  versionCode 200
+                  versionName "2.0"
               }
               buildTypes { debug { } }
               compileOptions {
@@ -264,31 +264,20 @@ jobs:
           done
 
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Cartoon-Studio-V1.5-final.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Cartoon-Studio-V2.0.apk
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Cartoon-Studio-V1.5-final
-          path: Cartoon-Studio-V1.5-final.apk
+          name: Cartoon-Studio-V2.0
+          path: Cartoon-Studio-V2.0.apk
           retention-days: 90
 
       - name: Publish GitHub Release
         run: |
-          gh release delete v1.5-final --yes 2>/dev/null || true
-          gh release delete v1.4 --yes 2>/dev/null || true
-          gh release delete v1.3 --yes 2>/dev/null || true
-          gh release delete v1.2 --yes 2>/dev/null || true
-          gh release delete v1.1 --yes 2>/dev/null || true
-          gh release delete v1.0 --yes 2>/dev/null || true
-          git push origin :refs/tags/v1.5-final 2>/dev/null || true
-          git push origin :refs/tags/v1.4 2>/dev/null || true
-          git push origin :refs/tags/v1.3 2>/dev/null || true
-          git push origin :refs/tags/v1.2 2>/dev/null || true
-          git push origin :refs/tags/v1.1 2>/dev/null || true
-          git push origin :refs/tags/v1.0 2>/dev/null || true
-          gh release create v1.5-final Cartoon-Studio-V1.5-final.apk \
-            --title "Cartoon Studio V1.4.1 — Fix: app now shows on all Android devices" \
-            --notes "v1.4: Full 30-minute episode support with Tom & Jerry quality painted backgrounds.\n\n• Painted scene backgrounds (backgrounds/bg_sN.png) — full 1024×576 illustrated scenes per episode beat, like real T&J kitchen/outdoor/interior scenes\n• 30-min episode engine — no duration limit, supports 30–50 scenes per episode\n• AI prompt generates complete episode: backgrounds + characters + scene.json from one story paste\n• Physics: squash & stretch, anticipation, impact burst FX, speed lines, 12-frame walk cycles\n• Performance: GPU ImageBitmaps, background cache, fixed-timestep loop, hardware WebView layer\n• MP4 export with correct codec detection and file extension"
+          printf '%s\n' "Cartoon Studio 2.0 (now with AI Anime Studio's sound and music built in)." "" "- Type a story, tap Make my cartoon. Your phone draws original characters and backgrounds and plays the scenes. No AI, no internet, no key." "- Cartoon or Anime style, sound effects, music, read-aloud captions." "- Drop a ZIP of your own pictures (characters/<name>/<name>_stand.png) with a story.txt and they are used for your characters." "- Save any cartoon as a ZIP and play it again later." > notes.md
+          gh release delete v2.0 --yes 2>/dev/null || true
+          git push origin :refs/tags/v2.0 2>/dev/null || true
+          gh release create v2.0 Cartoon-Studio-V2.0.apk --title "Cartoon Studio 2.0 - make cartoons from a prompt, no AI" --notes-file notes.md
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

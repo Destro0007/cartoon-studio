@@ -31,6 +31,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
   padding:14px;border:2px solid #334155;border-radius:16px;font-size:14px;font-weight:700;
   color:#94a3b8;cursor:pointer;background:transparent;width:100%;
 }
+.tm-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:#cbd5e1;font-size:13px;margin:6px 0}.tm-row select{background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px}
 .prompt-box{background:#0f172a;border:1px solid #7c3aed44;border-radius:12px;padding:14px;display:none}
 .prompt-box pre{font-size:11px;color:#a78bfa;white-space:pre-wrap;word-break:break-word;max-height:160px;overflow-y:auto}
 .prompt-copy-btn{margin-top:10px;padding:10px;width:100%;background:#7c3aed22;border:1px solid #7c3aed66;border-radius:10px;color:#a78bfa;font-weight:800;font-size:13px;cursor:pointer}
@@ -87,19 +88,32 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
 <div class="page active" id="page-story">
   <div class="story-header">
     <h1>🎬 Cartoon Studio</h1>
-    <p>Paste your story → AI generates full episode → upload ZIP → watch 30-min cartoon</p>
+    <p>Type a story → your phone draws and plays the cartoon or anime. No AI, no internet, free.</p>
   </div>
   <div class="story-body">
     <textarea id="storyInput">A boy named Leo walks into a magical forest and discovers a glowing golden fox. Leo stops and stares, amazed. The fox turns and looks at Leo, then suddenly sprints away into the trees. Leo chases after it, running as fast as he can through the forest path. He trips over a large root and falls flat on the ground. The fox stops, turns around, sits down and laughs at Leo. Then the fox sparkles and vanishes in a burst of light, leaving Leo sitting on the ground, rubbing his head and smiling.</textarea>
 
-    <button class="btn-main" onclick="generatePrompt()">✨ Generate AI Prompt</button>
+    <div class="tm-row">
+      <label>Style <select id="tmStyle"><option value="cartoon">Cartoon</option><option value="anime">Anime</option></select></label>
+      <label>Length <select id="tmLen"><option value="0">Story only</option><option value="60">About 1 min</option><option value="180">About 3 min</option><option value="600">About 10 min</option></select></label>
+    </div>
+    <div class="tm-row">
+      <label><input type="checkbox" id="tmSfx" checked> Sound effects</label>
+      <label><input type="checkbox" id="tmMusic" checked> Music</label>
+      <label><input type="checkbox" id="tmVoice"> Read aloud</label>
+    </div>
+    <button class="btn-main" id="tmMake" onclick="makeFromPrompt()">🎬 Make my cartoon (no AI)</button>
+    <div class="error-msg" id="tmError" style="display:none"></div>
+    <button class="btn-sec" id="tmSave" style="display:none" onclick="savePackZip()">⬇ Save this cartoon as a ZIP</button>
+    <details style="margin-top:6px"><summary style="color:#94a3b8;font-size:13px;cursor:pointer">Advanced: make the pictures with an outside AI instead</summary>
+    <button class="btn-main" style="margin-top:8px" onclick="generatePrompt()">✨ Generate AI Prompt</button></details>
 
     <div class="prompt-box" id="promptBox">
       <pre id="promptText"></pre>
       <button class="prompt-copy-btn" onclick="copyPrompt()">📋 Copy Prompt</button>
     </div>
 
-    <button class="btn-sec" onclick="goTo('page-upload')">📦 I have my ZIP → Upload Now</button>
+    <button class="btn-sec" onclick="goTo('page-upload')">📦 I have a ZIP (my own pictures or a saved cartoon)</button>
     <button class="btn-sec" style="border-color:#7c3aed44;color:#a78bfa" onclick="runBuiltinDemo()">▶ Test 30s Built-in Demo (no ZIP)</button>
   </div>
 </div>
@@ -164,7 +178,10 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
 </div>
 
 <!-- JSZip -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="jszip.min.js"></script>
+<script src="sfx-library.js"></script>
+<script src="music-engine.js"></script>
+<script src="toonmaker.js"></script>
 <script>
 'use strict';
 
@@ -496,9 +513,18 @@ async function handleZip(file) {
 
     // Parse scene.json
     const sceneEntry = zip.file('scene.json') || zip.file(/scene\.json$/i)[0];
-    if (!sceneEntry) throw new Error('scene.json not found in ZIP');
-    const sceneText = await sceneEntry.async('string');
-    _sceneData = JSON.parse(sceneText);
+    if (sceneEntry) {
+      const sceneText = await sceneEntry.async('string');
+      _sceneData = JSON.parse(sceneText);
+    } else {
+      // No scene.json: this is a dump of pictures. Build the story from story.txt / prompt.txt, or from the story box.
+      const txtEntry = zip.file(/(^|\/)(story|prompt)\.txt$/i)[0];
+      const storyText = txtEntry ? await txtEntry.async('string') : document.getElementById('storyInput').value;
+      const built = await ToonMaker.build(storyText, tmOptions(), _zipData);
+      _zipData = built.files; _sceneData = built.sceneData; _lastBuild = built;
+      for (const n of built.plan.chars) charSet.add(n.name);
+      bgCount = built.sceneData.scenes.length;
+    }
 
     // Show summary
     const totalSec = (_sceneData.scenes || []).reduce((s, sc) => s + (sc.duration_seconds || 5), 0);
@@ -552,6 +578,7 @@ let _engine = {
 };
 
 async function startAnimation() {
+  _tmAudio = { sfx: document.getElementById('tmSfx').checked, music: document.getElementById('tmMusic').checked, voice: document.getElementById('tmVoice').checked };
   goTo('page-player');
   document.getElementById('loadingScreen').style.display = 'flex';
   document.getElementById('loadingText').textContent = 'Loading images…';
@@ -689,6 +716,8 @@ function tick() {
   if (!scene) { _engine.playing = false; return; }
 
   drawScene(scene, _engine.frame);
+  if (_engine.frame === 0) ToonMaker.onScene(scene, _tmAudio);
+  if (scene.caption) drawCaption(scene.caption);
   _engine.frame++;
   _engine.elapsedFrames++;
 
@@ -1253,6 +1282,47 @@ function upgradeToBitmap(key, img) {
 // ══════════════════════════════════════════════════════════════
 // PLAYER CONTROLS
 // ══════════════════════════════════════════════════════════════
+
+// ═══ TOON MAKER (no-AI generator) ═══
+let _lastBuild = null, _tmAudio = { sfx: true, music: true, voice: false };
+function tmOptions() {
+  return { style: document.getElementById('tmStyle').value, seconds: parseInt(document.getElementById('tmLen').value, 10) || 0 };
+}
+function drawCaption(text) {
+  ctx.save();
+  ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
+  const words = String(text).split(' '); const lines = []; let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > 900 && line) { lines.push(line); line = w; } else line = t; }
+  lines.push(line); const shown = lines.slice(0, 2);
+  const h = shown.length * 34 + 14, top = 84; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(40, top, 944, h);
+  ctx.fillStyle = '#fff'; shown.forEach((l, i) => ctx.fillText(l, 512, top + 28 + i * 34));
+  ctx.restore();
+}
+async function makeFromPrompt() {
+  const btn = document.getElementById('tmMake'), err = document.getElementById('tmError');
+  err.style.display = 'none';
+  try {
+    btn.disabled = true; btn.textContent = '🎨 Drawing your cartoon…';
+    _tmAudio = { sfx: document.getElementById('tmSfx').checked, music: document.getElementById('tmMusic').checked, voice: document.getElementById('tmVoice').checked };
+    const built = await ToonMaker.build(document.getElementById('storyInput').value, tmOptions(), {});
+    _lastBuild = built; _zipData = built.files; _sceneData = built.sceneData;
+    document.getElementById('tmSave').style.display = 'block';
+    await startAnimation();
+  } catch (e) {
+    err.textContent = '⚠ ' + (e && e.message || e); err.style.display = 'block';
+  } finally { btn.disabled = false; btn.textContent = '🎬 Make my cartoon (no AI)'; }
+}
+async function savePackZip() {
+  if (!_lastBuild) return;
+  if (typeof JSZip === 'undefined') { alert('Saving a ZIP needs the ZIP helper to load once. Connect to the internet and try again.'); return; }
+  const z = new JSZip();
+  z.file('scene.json', JSON.stringify(_lastBuild.sceneData, null, 1));
+  z.file('story.txt', document.getElementById('storyInput').value);
+  Object.keys(_lastBuild.blobs).forEach(k => z.file(k, _lastBuild.blobs[k]));
+  const blob = await z.generateAsync({ type: 'blob' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cartoon-pack.zip'; a.click();
+}
+
 function togglePlay() {
   if (_engine.sceneIdx >= _engine.scenes.length) {
     // Replay
@@ -1268,6 +1338,7 @@ function togglePlay() {
 }
 
 function exitPlayer() {
+  ToonMaker.stopAudio();
   _engine.playing = false;
   cancelAnimationFrame(_engine.rafId);
   goTo('page-upload');
