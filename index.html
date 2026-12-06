@@ -217,258 +217,42 @@ dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over
 // ══════════════════════════════════════════════════════════════
 function generatePrompt() {
   const story = document.getElementById('storyInput').value.trim();
-  if (!story) { alert('Please paste your story first!'); return; }
+  let names = [];
+  try { names = ToonMaker.parse(story, {}).chars.map(c => c.name + ' (' + c.species + ')'); } catch (e) {}
+  const prompt = `You are the asset maker for an offline cartoon app called Cartoon Studio. Make ONE ZIP file named cartoon-pack.zip for the story below. Use ORIGINAL characters (do not copy any existing cartoon, anime or game character).
 
-  // Extract character names (simple heuristic — capitalised words)
-  const names = [...new Set((story.match(/\b[A-Z][a-z]{2,}\b/g) || ['Hero','Villain']))].slice(0,4);
-  const charList = names.map(n => `  - ${n}`).join('\n');
-
-  const prompt = `You are generating a complete 30-MINUTE EPISODE asset pack for a Tom & Jerry quality flat cel cartoon animation engine.
-Style: Tom & Jerry / Dexter's Lab — FLAT bold black outlines, solid fills, ZERO gradients, ZERO shading, ZERO drop shadows.
-Canvas: 1024×576px. Ground line: Y=430px.
-
-THIS IS A FULL EPISODE — not a demo. Generate as many scenes as the story needs. Each scene can be 10–60 seconds long.
-Target total duration: 25–30 minutes (1500–1800 seconds). Generate 30–50 scenes minimum.
-
-════════════════════════════════════════
-STORY TO ANIMATE:
+STORY:
 ${story}
 
-Detected characters: ${names.join(', ')}
-════════════════════════════════════════
+CHARACTERS TO DRAW: ${names.join(', ') || 'the characters in the story (max 4)'}
 
-━━━ PART 1: PAINTED SCENE BACKGROUNDS (most important!) ━━━
-For EVERY scene, generate a FULL PAINTED BACKGROUND IMAGE — exactly like Tom & Jerry.
-Tom & Jerry backgrounds are hand-painted, richly detailed scenes: kitchen with tiles, patio with garden,
-living room with furniture, outdoor with trees/grass/dirt, hallway, basement with pipes, etc.
-These are NOT assembled from elements — they are complete painted illustrations.
+ZIP LAYOUT (exact names, all lowercase, all PNG):
+story.txt                      <- put the story above inside
+characters/NAME/NAME_stand.png
+characters/NAME/NAME_idle.png
+characters/NAME/NAME_walk_1.png ... NAME_walk_4.png
+characters/NAME/NAME_run_1.png, NAME_run_2.png
+characters/NAME/NAME_trip.png, NAME_ground.png
+characters/NAME/NAME_laugh_1.png, NAME_laugh_2.png
+characters/NAME/NAME_vanish.png
+characters/NAME/NAME_angry.png, NAME_sad.png, NAME_shock.png, NAME_talk.png
+backgrounds/bg_s1.png, bg_s2.png ... (one per place in the story, in story order)
+Do NOT add scene.json. The app builds the scenes itself from story.txt.
 
-Background file naming: backgrounds/bg_s[N].png (e.g. backgrounds/bg_s1.png, backgrounds/bg_s2.png)
-Each background: 1024×576px, full painted scene, transparent-free (solid background color)
-The ground line sits at Y=430px — characters will stand on that line.
+CHARACTER RULES
+- 256x256 transparent PNG, side view, facing RIGHT, feet touching the bottom edge.
+- Same size, colours and outline in every pose of one character. Thick dark outline, flat cartoon colours.
+- walk = 4-frame leg-swing cycle. run = leaning forward, wide stride. trip = falling forward. ground = lying flat.
+- laugh = mouth open, head tilted back. vanish = ghostly, about 40% see-through.
+- angry = frown with angled brows. sad = droopy brows and a tear. shock = huge round eyes, round mouth. talk = mouth open.
 
-Background styles to use (match to scene content):
-  - Outdoor daytime: green grass, distant hills, blue sky, trees, dirt path
-  - Kitchen interior: checkered floor tiles, countertops, stove, windows with curtains
-  - Living room: wooden floor, couch, bookshelves, fireplace, rug
-  - Forest: tall trees with roots, dappled light, undergrowth, fallen logs
-  - Alley/street: brick walls, fences, trash cans, distant buildings
-  - Backyard patio: stone tiles, garden, bushes, fence, sky backdrop
-  - Night scene: same locations but with moonlight, dark colors, stars visible
+BACKGROUND RULES
+- 1024x576 PNG, no characters. The left and right edges must match so the picture tiles sideways without a seam.
+- Ground band starts at y=430. Flat painted cartoon style. Match the place, time of day and weather of each scene.
 
-CRITICAL: Background Y=430 must have a solid ground surface (grass/floor/dirt) — not sky.
-Characters composite ON TOP of the painted background.
-
-━━━ PART 2: SKY GRADIENT (used only when no background image) ━━━
-Still include a "sky" field in scene.json as fallback: { "top": "#hexcolor", "bottom": "#hexcolor" }
-Choose colors to match the scene mood.
-
-━━━ PART 3: WORLD ELEMENTS (transparent PNG overlay elements) ━━━
-These layer ON TOP of the painted background for characters' props, foreground objects, and animated elements.
-Generate individual scene elements — each is its own PNG with TRANSPARENT background.
-The engine places each element at exact pixel coordinates you specify in scene.json.
-
-ELEMENT TYPES and their pixel sizes:
-  elements/sun.png              — 120×120px  — bright yellow circle with rays
-  elements/moon.png             — 100×100px  — white crescent
-  elements/cloud_1.png          — 220×90px   — fluffy white cloud
-  elements/cloud_2.png          — 180×70px   — smaller cloud
-  elements/cloud_3.png          — 150×60px   — small puff
-  elements/mountain_far.png     — 400×200px  — distant purple/blue mountains
-  elements/mountain_near.png    — 350×220px  — closer green hills
-  elements/tree_tall.png        — 160×380px  — tall oak/pine, trunk at bottom center
-  elements/tree_round.png       — 200×300px  — round leafy tree, trunk at bottom center
-  elements/tree_palm.png        — 140×320px  — palm tree
-  elements/bush_large.png       — 180×100px  — large green bush, flat bottom edge
-  elements/bush_small.png       — 120×70px   — small bush
-  elements/grass_patch.png      — 300×60px   — wide grass tuft strip, flat bottom
-  elements/rock_large.png       — 140×100px  — big boulder
-  elements/rock_small.png       — 80×60px    — small rock
-  elements/flower_patch.png     — 160×80px   — group of colorful flowers
-  elements/fence.png            — 300×120px  — wooden fence segment
-  elements/lamp_post.png        — 60×280px   — street lamp, base at bottom center
-  elements/sign_post.png        — 80×180px   — wooden signpost
-  elements/pond.png             — 280×80px   — oval blue pond, top-down view
-  elements/path.png             — 1024×140px — dirt/stone path strip (full width)
-  elements/bird_1.png           — 60×30px    — flying bird silhouette (M shape), frame 1
-  elements/bird_2.png           — 60×30px    — flying bird silhouette, frame 2 (wings down)
-  elements/butterfly_1.png      — 50×40px    — butterfly wings open
-  elements/butterfly_2.png      — 50×40px    — butterfly wings closed
-  elements/magic_sparkle.png    — 80×80px    — star sparkle / magic glow
-  elements/footprint.png        — 40×25px    — single footprint
-
-IMPORTANT for elements:
-  - Each PNG has a TRANSPARENT background
-  - Trees/lamp/sign: trunk/base is at the VERY BOTTOM CENTER of the image — no empty space below
-  - Clouds: no empty space — cloud fills the PNG bounds
-  - Ground elements (bush, rock, grass): flat bottom edge, sits ON the ground line
-  - Every element is reusable — the same PNG can appear multiple times at different positions
-
-━━━ PART 4: CHARACTERS ━━━
-Style target: Tom & Jerry quality — fluid walk, big expressive eyes, squash & stretch body shapes.
-For EVERY character named in the story, generate ALL of these (transparent PNG):
-
-STAND / IDLE:
-  characters/[name]/[name]_stand.png    — 200×400px facing RIGHT, neutral pose
-  characters/[name]/[name]_idle.png     — 200×400px relaxed idle (slight slouch)
-
-12-FRAME WALK CYCLE (smooth, Tom & Jerry quality — each pose is unique):
-  characters/[name]/[name]_walk_1.png   — left foot forward, body tall (up-step)
-  characters/[name]/[name]_walk_2.png   — weight shifting, body squashing down
-  characters/[name]/[name]_walk_3.png   — right foot forward, body tall (up-step)
-  characters/[name]/[name]_walk_4.png   — weight shifting, body squashing down
-  characters/[name]/[name]_walk_5.png   — mid stride, left arm swings forward
-  characters/[name]/[name]_walk_6.png   — contact pose, both feet near ground
-  characters/[name]/[name]_walk_7.png   — left foot forward AGAIN (cycle continues)
-  characters/[name]/[name]_walk_8.png   — weight shifting
-  characters/[name]/[name]_walk_9.png   — right foot forward AGAIN
-  characters/[name]/[name]_walk_10.png  — weight shifting
-  characters/[name]/[name]_walk_11.png  — mid stride, right arm swings forward
-  characters/[name]/[name]_walk_12.png  — contact pose completing cycle
-
-WALK CYCLE RULES (critical for fluidity):
-  - Frames 1,3,7,9: body stretched TALL (+8% height) — this is the UP position
-  - Frames 2,4,6,8,10,12: body squashed WIDE (+6% width) — this is the DOWN position
-  - Arms swing opposite to legs always
-  - Head bobs gently with each step
-  - Eyes stay forward and lively — NOT blank staring
-
-8-FRAME RUN CYCLE:
-  characters/[name]/[name]_run_1.png    — full stretch, airborne (Tom & Jerry run = both feet off ground)
-  characters/[name]/[name]_run_2.png    — left foot lands, body squashes
-  characters/[name]/[name]_run_3.png    — push off, full lean forward (15° tilt)
-  characters/[name]/[name]_run_4.png    — mid-air, body stretches horizontal
-  characters/[name]/[name]_run_5.png    — right foot lands, body squashes
-  characters/[name]/[name]_run_6.png    — push off again
-  characters/[name]/[name]_run_7.png    — full stretch airborne again
-  characters/[name]/[name]_run_8.png    — recovery, arms pumping hard
-
-SPECIAL POSES:
-  characters/[name]/[name]_trip.png     — 200×400px stumbling — weight far forward, arms flailing
-  characters/[name]/[name]_ground.png   — 200×200px lying flat — sprawled on ground
-  characters/[name]/[name]_laugh_1.png  — 200×400px laughing — mouth open, eyes closed, body curved
-  characters/[name]/[name]_laugh_2.png  — 200×400px laughing — slightly different pose (alternates)
-  characters/[name]/[name]_vanish.png   — 200×400px vanishing pose — sparkle/dissolving effect
-
-EXPRESSIONS (eyes matter most — Tom & Jerry = huge expressive eyes):
-  ANGRY:   eyebrows angled sharply inward in a V shape, pupils tiny
-  HAPPY:   eyes wide and round, big D-shaped smile
-  SHOCKED: eyes ENORMOUS (3x normal size) with white irises, mouth wide O
-  SMUG:    eyes 60% closed (sleepy look = sly), one eyebrow raised higher
-  LAUGHING:eyes closed as curved lines ◡◡, wide open mouth
-
-MOUTH SHAPES (60×30px each, transparent):
-  characters/[name]/mouth/[name]_rest.png — mouth closed, slight smile line
-  characters/[name]/mouth/[name]_A.png    — wide open (aaah)
-  characters/[name]/mouth/[name]_O.png    — round open (oh)
-  characters/[name]/mouth/[name]_E.png    — wide flat smile (eee)
-
-CRITICAL RULES FOR ALL CHARACTER PNGs:
-  - Feet pixel row at the ABSOLUTE BOTTOM of the image — ZERO transparent pixels below feet
-  - Transparent background — character only, no background color
-  - Bold black outline 3-4px thick — solid fills only, no gradients
-  - Each walk/run frame must look DIFFERENT from adjacent frames — not copy-paste with tiny shift
-
-━━━ PART 5: LIGHTING OVERLAY ━━━
-  lights/light_s[N].png — 1024×576px transparent PNG — colored light wash matching scene mood
-  (morning: warm golden rays from left; night: cool blue wash; magic: green/purple glow)
-
-━━━ PART 6: scene.json ━━━
-GENERATE 30–50 SCENES to cover the full story at a natural pace.
-Each scene should feel like a real TV episode beat — not rushed.
-duration_seconds range: 10 (quick reaction) to 60 (action/chase sequence).
-
-{
-  "fps": 24,
-  "canvas_width": 1024,
-  "canvas_height": 576,
-  "ground_y": 430,
-  "scenes": [
-    {
-      "id": "s1",
-      "duration_seconds": 20,
-      "background": "backgrounds/bg_s1.png",
-      "camera": "eye-level",
-      "sky": { "top": "#87CEEB", "bottom": "#c8f0a0", "ground": "#5a8a3a" },
-      "lighting": "lights/light_s1.png",
-      "world": [
-        NOTE: With a painted background, world elements are OPTIONAL overlays only.
-        Use them for animated elements (birds, clouds, sparkles) or foreground props
-        that need to move or layer IN FRONT of characters.
-
-        ANIMATED OVERLAYS (optional — only what adds life):
-        { "asset": "elements/cloud_1.png",   "x": 100, "y":  60, "scale": 1.0, "layer": 0, "parallax": 0.05, "animate": "float" },
-        { "asset": "elements/bird_1.png",    "x": 800, "y":  80, "scale": 1.0, "layer": 0, "parallax": 0.1,  "animate": "fly" },
-
-        FOREGROUND LAYER (in front of characters):
-        { "asset": "elements/bush_small.png","x":  30, "y": 430, "scale": 1.2, "layer": 3, "parallax": 1.0 }
-      ],
-      "characters": [
-        {
-          "name": "leo",
-          "start_x": 150,
-          "depth": 1.0,
-          "action": "walk",
-          "walk_to_x": 600,
-          "face": "right"
-        }
-      ]
-    },
-    {
-      "id": "s2",
-      "duration_seconds": 15,
-      "background": "backgrounds/bg_s2.png",
-      "camera": "eye-level",
-      "sky": { "top": "#87CEEB", "bottom": "#c8f0a0", "ground": "#5a8a3a" },
-      "world": [],
-      "characters": [
-        {
-          "name": "leo",
-          "start_x": 300,
-          "depth": 1.0,
-          "action": "stand",
-          "face": "right"
-        }
-      ]
-    }
-    ... (generate ALL scenes needed for the full story, 30+ scenes total)
-  ]
-}
-
-COORDINATE RULES:
-- x,y = CENTER of the element horizontally, BOTTOM of the element vertically
-- Trees/lamp/sign: x=trunk center, y=430 (ground line) — the engine draws them so bottom aligns to y
-- Clouds/sun/moon/birds: y = actual vertical position (they float, not ground-pinned)
-- Animated elements: "animate":"float" = gentle up-down sine bob; "animate":"fly" = moves left across screen; "animate":"flap" = alternates bird_1/bird_2 frames
-- Layer 0 is drawn first (furthest), layer 3 last (closest, in front of characters if layer>=3)
-- Parallax: how fast element scrolls relative to camera (0=fixed, 1=normal speed)
-- Use REAL coordinates that make a believable scene layout — trees at screen edges, path centered, rocks scattered naturally
-- Scale 1.0 = full size, use 0.6-0.8 for distant duplicates of same asset
-
-Action types: "walk", "run", "stand", "trip", "laugh", "vanish", "static"
-Characters depth: 1.0=foreground full-size, 0.75=mid, 0.5=far small
-
-━━━ CRITICAL RULES ━━━
-1. BACKGROUNDS: Generate a unique painted background for EVERY scene (backgrounds/bg_s[N].png)
-   — This is the most important part — rich painted scenes like actual Tom & Jerry
-2. ALL character/element PNGs: TRANSPARENT background, flat cel style, bold black outlines
-3. Character feet: ZERO empty transparent pixels below the feet
-4. Ground in background image must be solid at Y=430 — no sky below that line
-5. Generate ENOUGH SCENES to fill 25–30 minutes (1500–1800 seconds total)
-6. Pack into cartoon-assets.zip:
-   backgrounds/, elements/, characters/[name]/, characters/[name]/mouth/, lights/, scene.json
-7. scene.json "background" field MUST match the filename exactly (backgrounds/bg_s1.png etc.)
-8. Each scene should advance the story — not repeat the same beat
-
-EPISODE PACING GUIDE:
-  - Opening/establishing shot: 15–20s
-  - Dialogue/reaction scenes: 10–15s
-  - Action/chase sequences: 30–60s
-  - Comedic beat/impact: 8–12s
-  - Calm transition: 10–15s
-  - Climax sequence: 45–60s
-  - Resolution/ending: 20–30s`;
-
+HOW TO DELIVER
+- If you can run Python: write a Pillow script that draws every file above, zips them, run it, and give me cartoon-pack.zip.
+- If you cannot run code: make each image one at a time with the exact file names above and list them so I can zip them myself.`;
   document.getElementById('promptText').textContent = prompt;
   document.getElementById('promptBox').style.display = 'block';
 }

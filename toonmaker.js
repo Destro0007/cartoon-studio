@@ -298,10 +298,9 @@ function parse(text, opts) {
   if (parts.length === 1) parts = parts[0].split(/,\s+(?:and\s+)?|\s+and then\s+/i).filter(s => s.length > 2);
   const global = findSetting(raw, 'forest');
   const night = /\b(night|moon|midnight|dark|evening|stars)\b/i.test(raw);
-  const gWeather = (WEATHER.find(w => w[1].test(raw)) || [null])[0], gSunset = SUNSET_RE.test(raw);
-  let setting = global;
+  let curW = null, curS = false, setting = global;
   const beats = parts.map((p, idx) => {
-    setting = findSetting(p, setting);
+    const prevSetting = setting; setting = findSetting(p, setting);
     const act = (ACTIONS.find(a => a[1].test(p)) || [idx === 0 ? 'walk' : 'stand'])[0];
     let actors = chars.filter(c => new RegExp('\\b' + c.label + '\\b|\\b(' + (WORDS[c.species] || c.species) + ')s?\\b', 'i').test(p));
     if (/\b(everyone|all|friends|team|crowd)\b/i.test(p)) actors = chars.slice();
@@ -309,7 +308,10 @@ function parse(text, opts) {
     if (actors.length === 1 && chars.length > 1) actors = actors.concat(chars.filter(c => c !== actors[0]).slice(0, 1));
     const quote = (p.match(/["“]([^"”]{2,90})["”]/) || [])[1];
     const mood = (MOODS.find(x => x[1].test(p)) || [null, null])[0] || (night ? 'tense' : 'peaceful');
-    const weather = (WEATHER.find(w => w[1].test(p)) || [null])[0] || (setting === 'snow' ? 'snow' : gWeather), sunset = SUNSET_RE.test(p) || gSunset;
+    const wNow = (WEATHER.find(w => w[1].test(p)) || [null])[0];
+    if (wNow) curW = wNow; else if (setting !== prevSetting) curW = null;
+    if (SUNSET_RE.test(p)) curS = true; else if (setting !== prevSetting) curS = false;
+    const weather = curW || (setting === 'snow' ? 'snow' : null), sunset = curS;
     return { text: p, act, actors, setting, night, mood, quote, weather, sunset };
   });
   while (beats.length < 3) beats.push({ text: beats.length === 2 ? 'The end.' : 'They go on an adventure.', act: beats.length === 2 ? 'laugh' : 'walk', actors: chars.slice(0, 2), setting: global, night, mood: 'happy' });
