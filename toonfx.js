@@ -257,7 +257,15 @@ TF.render = function (scene, frame) {
   const roll = (scene.spin ? Math.sin(t * 1.2) * 0.03 : 0) + (scene.tilt ? Math.sin(t * 2.2) * 0.035 : 0);
   if (roll) s = Math.max(s, 1 + Math.abs(roll) * 3.6 + 0.02);
   s += zoomKick; zoomKick *= 0.84; if (zoomKick < 0.004) zoomKick = 0;
-  c_render(scene, frame, fps, g, s, fxScreen, fy, roll, blur, cam);
+  // studio team plan: anticipation push-in, close-up cutaways on hits, colour grade
+  let fxS = fxScreen, plan = null;
+  if (root.ToonStudio && (scene.act === 'fight' || scene.hits) && scene.events && scene.events.length) {
+    plan = scene._plan || (scene._plan = ToonStudio.plan(scene));
+    plan.camera.forEach(c => { if (c.move === 'push-in' && frame >= c.from && frame <= c.to) s += (c.scale - 1) * ((frame - c.from + 1) / (c.to - c.from + 1)); });
+    plan.cuts.forEach(c => { if (c.to === 'close-up' && frame >= c.frame && frame < c.frame + Math.min(8, c.holdFrames)) { const k = Math.min(1, (frame - c.frame + 1) / 3); s = Math.max(s, 1 + 0.45 * k); const tgt = (scene._chars || [])[1]; if (tgt) fxS = Math.max(120, Math.min(W - 120, chX(scene, tgt, frame, fps) + cam)); fy = g - 190; } });
+  }
+  c_render(scene, frame, fps, g, s, fxS, fy, roll, blur, cam);
+  if (plan && plan.grade) { const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 0.95); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,10,' + plan.grade.vignette + ')'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H); }
   if (scene.act === 'fight' || scene.hits) edgeSpeedLines(ctx, frame);
   if (impactN > 0) { impactFrame(ctx, Math.max(120, Math.min(W - 120, impactWX + cam))); impactN--; }
   if (shot.type === 'eyes') drawEyes(scene, shot.who, (scene.expr || 'neutral'), t - shot.t0);
