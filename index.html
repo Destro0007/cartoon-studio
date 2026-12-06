@@ -182,6 +182,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
 <script src="sfx-library.js"></script>
 <script src="music-engine.js"></script>
 <script src="toonmaker.js"></script>
+<script src="toonfx.js"></script>
 <script>
 'use strict';
 
@@ -659,6 +660,7 @@ async function startAnimation() {
   _bgCache = null; _bgCacheScene = null;
 
   document.getElementById('loadingScreen').style.display = 'none';
+  ToonFX.reset();
   _engine.playing = true;
   _engine.sceneIdx = 0;
   _engine.frame = 0;
@@ -715,7 +717,7 @@ function tick() {
   const scene = _engine.scenes[_engine.sceneIdx];
   if (!scene) { _engine.playing = false; return; }
 
-  drawScene(scene, _engine.frame);
+  ToonFX.render(scene, _engine.frame);
   if (_engine.frame === 0) ToonMaker.onScene(scene, _tmAudio);
   if (scene.caption) drawCaption(scene.caption);
   _engine.frame++;
@@ -830,14 +832,11 @@ function drawScene(scene, frame) {
 
   // For painted backgrounds: draw bg with parallax shift (bg moves at 60% of cam speed)
   if (scene._hasPaintedBg) {
-    const bgShift = camOffset * 0.5; // parallax: bg moves slower than foreground
+    // parallax: bg moves slower than foreground; _tmPan adds the 360-degree spin (the picture wraps every W pixels)
+    let bgShift = camOffset * 0.5 + (window._tmPan || 0);
+    bgShift = ((bgShift % W) + W) % W;
     ctx.drawImage(_bgCache, bgShift, 0);
-    // Fill gaps at edges if shifted
-    if (bgShift > 0) {
-      ctx.drawImage(_bgCache, bgShift - W, 0); // fill left gap
-    } else if (bgShift < 0) {
-      ctx.drawImage(_bgCache, bgShift + W, 0); // fill right gap
-    }
+    ctx.drawImage(_bgCache, bgShift - W, 0);
   } else {
     ctx.drawImage(_bgCache, 0, 0);
   }

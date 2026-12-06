@@ -58,6 +58,7 @@ function drawChar(c, sp, pose, f, style) {
     case 'laugh': mouth = true; bob = f % 2 ? -9 : -2; lean = -0.12; armA = 0.5; break;
     case 'vanish': alpha = 0.4; bob = -10; break;
     case 'idle': bob = -3; break;
+    case 'talk': mouth = true; break;
     case 'angry': lean = 0.1; bob = -2; break;
     case 'sad': lean = 0.12; bob = 2; break;
     case 'shock': bob = -8; armA = 0.9; break;
@@ -287,7 +288,7 @@ function parse(text, opts) {
     return { text: p, act, actors, setting, night, mood, quote };
   });
   while (beats.length < 3) beats.push({ text: beats.length === 2 ? 'The end.' : 'They go on an adventure.', act: beats.length === 2 ? 'laugh' : 'walk', actors: chars.slice(0, 2), setting: global, night, mood: 'happy' });
-  return { chars, beats, style, night, title: raw.slice(0, 40) };
+  return { chars, beats, style, night, title: (function () { const f = raw.split(/(?<=[.!?])\s/)[0]; return f.length > 64 ? f.slice(0, 61).replace(/\s+\S*$/, '') + '...' : f; })() };
 }
 
 // ---------- beats -> scene.json ----------
@@ -316,7 +317,7 @@ function buildScenes(plan, targetSeconds, seed) {
         case 'chase': put(other || lead, { start_x: x0 + (flip ? -170 : 170), action: 'run', walk_to_x: x1, pose: 'run' }); put(lead, { start_x: x0, action: 'run', walk_to_x: x1 - (flip ? -170 : 170), pose: 'run' }); break;
         case 'run': a.forEach(ch => put(ch, { start_x: x0 + chs.length * (flip ? -110 : 110), action: 'run', walk_to_x: x1 - chs.length * (flip ? -110 : 110), pose: 'run' })); break;
         case 'walk': a.forEach(ch => put(ch, { start_x: x0 + chs.length * (flip ? -120 : 120), action: 'walk', walk_to_x: x1 - 200 - chs.length * (flip ? -120 : 120), pose: 'walk' })); break;
-        case 'fight': put(lead, { start_x: 150, action: 'run', walk_to_x: 470, face: 'right', pose: 'run' }); if (other) put(other, { start_x: 880, action: 'run', walk_to_x: 540, face: 'left', pose: 'run' }); break;
+        case 'fight': put(lead, { start_x: 60, action: 'run', walk_to_x: 600, face: 'right', pose: 'run' }); if (other) put(other, { start_x: 690, action: 'angry', face: 'left', pose: 'angry' }); break;
         case 'trip': put(lead, { start_x: 300, action: 'trip', face, pose: 'trip' }); if (other) put(other, { start_x: 700, action: 'laugh', face: 'left', pose: 'laugh' }); break;
         case 'vanish': put(lead, { start_x: 420, action: 'vanish', face, pose: 'vanish' }); if (other) put(other, { start_x: 700, action: 'stand', face: 'left', pose: 'stand' }); break;
         case 'laugh': a.forEach(ch => put(ch, { start_x: 330 + chs.length * 190, action: 'laugh', face: chs.length ? 'left' : 'right', pose: 'laugh' })); break;
@@ -335,6 +336,30 @@ function buildScenes(plan, targetSeconds, seed) {
     round++;
     if (round > 40) break;
   }
+  return decorate(scenes, plan);
+}
+
+function decorate(scenes, plan) {
+  scenes.forEach((sc, i) => {
+    const names = sc.characters.map(c => c.name), d = sc.duration_seconds, prev = scenes[i - 1];
+    sc.focus = names[0];
+    if (prev && prev.setting !== sc.setting) sc.whip = true;
+    sc.expr = { angry: 'angry', shock: 'shock', sad: 'sad', laugh: 'laugh' }[sc.act] || 'neutral';
+    if (sc.quote && names[0]) { sc.speaker = names[0]; sc.speakSecs = Math.max(1.5, sc.caption.length * 0.065); }
+    switch (sc.act) {
+      case 'angry': sc.shots = d <= 3.5 ? [[0, 'wide'], [1, 'eyes', 'lead'], [2, 'eyes', 'other']] : [[0, 'push'], [1.5, 'eyes', 'lead']]; break;
+      case 'shock': sc.shots = [[0, 'wide'], [Math.min(1, d - 1), 'eyes', 'lead']]; break;
+      case 'sad': sc.shots = [[0, 'push']]; break;
+      case 'fight': sc.shots = [[0, 'wide'], [d * 0.4, 'feet'], [d * 0.7, 'wide']]; sc.dust = true; sc.events = [{ t: Math.max(1, d - 0.5), type: 'impact', who: names[1] || names[0] }]; break;
+      case 'run': case 'chase': sc.shots = [[0, 'wide'], [d * 0.45, 'feet'], [d * 0.8, 'wide']]; sc.dust = true; break;
+      case 'trip': { const tr = sc.characters.find(c => c.action === 'trip'); sc.shots = [[0, 'wide'], [1.3, 'push']]; sc.events = [{ t: 0.8, type: 'impact', who: tr ? tr.name : names[0] }]; break; }
+      case 'laugh': case 'stand': case 'vanish': sc.spin = 0.3; break;
+      default: break;
+    }
+  });
+  scenes.forEach(sc => { const nm = sc.characters.map(c => c.name); (sc.shots || []).forEach(sh => { if (sh[1] === 'eyes') sh[2] = sh[2] === 'other' ? (nm[1] || nm[0]) : nm[0]; }); });
+  if (scenes.length) scenes.unshift({ id: 's0', background: '', lighting: 'lights/light_' + (scenes[0].night ? 'night' : 'day') + '.png', duration_seconds: 4, camera: 'eye-level', characters: [], caption: plan.title, quote: null, sfx: null, mood: scenes[0].mood, setting: scenes[0].setting, night: scenes[0].night, act: 'intro', spin: 1, shots: [[0, 'wide']], expr: 'neutral' });
+  scenes.forEach((sc, i) => { sc.id = 's' + (i + 1); sc.background = 'backgrounds/bg_s' + (i + 1) + '.png'; });
   return scenes;
 }
 
@@ -348,7 +373,7 @@ async function build(text, opts, userFiles) {
   const files = {}, blobs = {};
   const add = async (key, canvas) => { const r = await toBlobURL(canvas); files[key] = r.url; blobs[key] = r.blob; };
   // characters
-  const POSES = [['stand', 0], ['idle', 0], ['walk', 1], ['walk', 2], ['walk', 3], ['walk', 4], ['run', 1], ['run', 2], ['trip', 0], ['ground', 0], ['laugh', 1], ['laugh', 2], ['vanish', 0], ['angry', 0], ['sad', 0], ['shock', 0]];
+  const POSES = [['stand', 0], ['idle', 0], ['walk', 1], ['walk', 2], ['walk', 3], ['walk', 4], ['run', 1], ['run', 2], ['trip', 0], ['ground', 0], ['laugh', 1], ['laugh', 2], ['vanish', 0], ['angry', 0], ['sad', 0], ['shock', 0], ['talk', 0]];
   for (const ch of plan.chars) {
     const hasOwn = Object.keys(userFiles).some(k => k.indexOf('characters/' + ch.name + '/') === 0);
     if (hasOwn) continue;
@@ -370,7 +395,8 @@ async function build(text, opts, userFiles) {
   }
   await add('lights/light_day.png', drawLight(false)); await add('lights/light_night.png', drawLight(true));
   Object.keys(userFiles).forEach(k => { files[k] = userFiles[k]; });
-  const sceneData = { fps: 24, canvas_width: 1024, canvas_height: 576, ground_y: 430, title: plan.title, style: plan.style, scenes };
+  const faces = {}; plan.chars.forEach(ch => { faces[ch.name] = { skin: ch.sp.skin || ch.sp.col, iris: ch.sp.human ? ch.sp.shirt : (ch.species === 'cat' || ch.species === 'fox' ? '#ffb703' : '#2b2b3a') }; });
+  const sceneData = { faces, fps: 24, canvas_width: 1024, canvas_height: 576, ground_y: 430, title: plan.title, style: plan.style, scenes };
   return { sceneData, files, blobs, plan };
 }
 
