@@ -358,7 +358,7 @@ function buildScenes(plan, targetSeconds, seed) {
       if (b.act === 'fight' && other) {
         scenes.push({ id: 's' + (scenes.length + 1), background: 'backgrounds/bg_s' + (scenes.length + 1) + '.png', lighting: 'lights/light_' + (b.night ? 'night' : 'day') + '.png', duration_seconds: 4, camera: 'eye-level',
           characters: [{ name: lead.name, depth: 1, start_x: 420, action: 'laugh', face: 'right', pose: 'laugh' }, { name: other.name, depth: 0.92, start_x: 600, action: 'trip', face: 'left', pose: 'trip' }],
-          caption: lead.label + ' wins the fight!', quote: null, sfx: 'impact', mood: 'action', setting: b.setting, night: b.night, weather: b.weather, sunset: b.sunset, act: 'trip' });
+          caption: other.label + ' is knocked down!', quote: null, sfx: 'impact', mood: 'action', setting: b.setting, night: b.night, weather: b.weather, sunset: b.sunset, act: 'trip' });
         total += 4;
       }
     });
@@ -396,6 +396,7 @@ function decorate(scenes, plan) {
   if (scenes.length > 1) { const last = scenes[scenes.length - 1]; scenes.push({ id: '', background: '', lighting: last.lighting, duration_seconds: 4, camera: 'eye-level', characters: plan.chars.slice(0, 3).map((c, k) => ({ name: c.name, depth: 1 - k * 0.06, start_x: 330 + k * 170, action: 'laugh', face: k ? 'left' : 'right', pose: 'laugh' })), caption: 'THE END', quote: null, sfx: 'bell', mood: 'happy', setting: last.setting, night: last.night, weather: last.weather, sunset: last.sunset, act: 'end', iris: true, shots: [[0, 'pull']], expr: 'laugh', emote: 'note' }); }
   const seenNames = {}; scenes.forEach(sc => { sc.tags = sc.characters.map(c => c.name).filter(n => !seenNames[n] && (seenNames[n] = 1)).map(n => ({ n: n, label: (plan.chars.find(c => c.name === n) || {}).label || n })); });
   scenes.forEach((sc, i) => { sc.id = 's' + (i + 1); sc.background = 'backgrounds/bg_s' + (i + 1) + '.png'; });
+  if (scenes.length > 1 && scenes[0].act === 'intro') { const first = scenes[1]; scenes[0].setting = first.setting; scenes[0].night = first.night; scenes[0].weather = first.weather; scenes[0].lighting = first.lighting; scenes[0].characters = (function () { const named = plan.chars.filter(c => new RegExp('\\b' + c.label + '\\b', 'i').test(plan.title)); return (named.length ? named : plan.chars).slice(0, /\balone\b/i.test(plan.title) ? 1 : 2); })().map((c, k) => ({ name: c.name, depth: 1 - k * 0.05, start_x: 420 + k * 220, action: 'stand', face: k ? 'left' : 'right', pose: 'stand' })); scenes[0].shots = [[0, 'push']]; }
   return scenes;
 }
 
