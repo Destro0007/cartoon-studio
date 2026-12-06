@@ -175,7 +175,6 @@ function draw(c, name, getImg, o) {
   const body = fn => { c.save(); c.translate(hipC[0], hipC[1]); c.rotate(pz.rot); c.scale(1, pz.sq); c.translate(-hipC[0], -hipC[1]); fn(); c.restore(); };
   const leg = (h, a, dark, col) => { c.save(); c.translate(h[0], h[1]); limb(c, P.leg_upper, legLo, a[0], a[1], k, KL, dark, dbg, col); c.restore(); };
   const arm = (sh, a, dark, col) => { c.save(); c.translate(sh[0], sh[1]); limb(c, P.arm_upper, armLo, a[0], a[1], k, KA, dark, dbg, col); c.restore(); };
-  body(() => arm(sB, pz.ab, true, '#ff5252'));
   leg(hB, pz.b, true, '#ff5252');
   body(() => {
     if (P.tail) { c.save(); c.translate(-tw * 0.3, -th * 0.15); c.rotate(pz.tail); const w = P.tail.w * k, h = P.tail.h * k; c.drawImage(P.tail.cv, -w * 0.9, -h * 0.5, w, h); c.restore(); }
@@ -186,6 +185,7 @@ function draw(c, name, getImg, o) {
     c.restore();
     if (dbg) { c.strokeStyle = '#00e5ff'; c.lineWidth = 4; c.beginPath(); c.moveTo(sB[0], sB[1]); c.lineTo(nk[0], nk[1]); c.lineTo(sF[0], sF[1]); c.moveTo(nk[0], nk[1]); c.lineTo(hipC[0], hipC[1]); c.stroke(); c.beginPath(); c.moveTo(hB[0], hB[1]); c.lineTo(hF[0], hF[1]); c.stroke(); [sB, sF, nk, hB, hF].forEach(q => dot(c, q[0], q[1], '#00e5ff')); }
   });
+  body(() => arm(sB, pz.ab, true, '#ff5252'));
   leg(hF, pz.f, false, '#69f0ae');
   body(() => arm(sF, pz.af, false, '#69f0ae'));
   c.restore();

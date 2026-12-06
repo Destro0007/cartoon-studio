@@ -159,7 +159,7 @@ function emoteAt(c, kind, x, y, t) {
   if (kind === 'vein') { c.strokeStyle = '#d90429'; c.lineWidth = 7; c.lineCap = 'round'; [[-12, -12, -2, -2], [12, -12, 2, -2], [-12, 12, -2, 2], [12, 12, 2, 2]].forEach(a => { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(a[2], a[3]); c.stroke(); }); }
   else if (kind === 'shock') { c.font = '900 56px Impact, "Arial Black", sans-serif'; c.textAlign = 'center'; c.lineWidth = 8; c.strokeStyle = '#1d1d2b'; c.strokeText('!', 0, 18); c.fillStyle = '#ffd400'; c.fillText('!', 0, 18); }
   else if (kind === 'note') { c.font = '900 44px sans-serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = '#1d1d2b'; c.strokeText('♪', 0, 14); c.fillStyle = '#ff4d8d'; c.fillText('♪', 0, 14); }
-  else if (kind === 'drops') { c.fillStyle = '#8d99ae'; c.strokeStyle = '#1d1d2b'; c.lineWidth = 4; [[0, 0, 22], [-20, 6, 16], [20, 6, 16]].forEach(a => { c.beginPath(); c.arc(a[0], a[1], a[2], 0, 7); c.fill(); c.stroke(); }); }
+  else if (kind === 'drops') { c.fillStyle = '#6ec6ff'; c.strokeStyle = '#1d1d2b'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, -22); c.quadraticCurveTo(20, 4, 0, 14); c.quadraticCurveTo(-20, 4, 0, -22); c.fill(); c.stroke(); }
   c.restore();
 }
 function bubble(c, text, x, y) {
