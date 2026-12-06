@@ -36,6 +36,15 @@ function get(name, getImg) {
   if (!ok && Object.keys(p).length < 4) return null; // images may still be loading: do not cache
   cache[name] = ok ? p : null; return cache[name];
 }
+// ---- SKELETON: joint positions as fractions of each cut-out (x, y from top-left) ----
+// torso: neck, shoulderF/B (front = the side the character faces), hipF/B.  head: neck.  limbs: top (joint) and end (next joint).
+const SKEL_DEFAULT = { torso: { neck: [0.52, 0.08], shoulderF: [0.86, 0.24], shoulderB: [0.14, 0.24], hipF: [0.56, 0.9], hipB: [0.44, 0.9] }, head: { neck: [0.45, 0.9] }, arm_upper: { top: [0.5, 0.06], end: [0.5, 0.92] }, arm_lower: { top: [0.5, 0.06], end: [0.5, 0.9] }, leg_upper: { top: [0.5, 0.06], end: [0.5, 0.92] }, leg_lower: { top: [0.5, 0.06], end: [0.4, 0.9] } };
+const SKELS = {
+  kaito: { torso: { neck: [0.53, 0.14], shoulderF: [0.86, 0.27], shoulderB: [0.15, 0.3], hipF: [0.58, 0.88], hipB: [0.44, 0.88] } },
+  vorn: { torso: { neck: [0.5, 0.06], shoulderF: [0.88, 0.2], shoulderB: [0.12, 0.2], hipF: [0.58, 0.86], hipB: [0.42, 0.86] } },
+  mio: { torso: { neck: [0.58, 0.12], shoulderF: [0.86, 0.2], shoulderB: [0.14, 0.2], hipF: [0.6, 0.88], hipB: [0.44, 0.88] } }
+};
+function skel(name) { const u = SKELS[name] || {}; const o = {}; for (const k in SKEL_DEFAULT) o[k] = Object.assign({}, SKEL_DEFAULT[k], u[k] || {}); return o; }
 const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
 const seg = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
 const ease = t => t * t * (3 - 2 * t);
@@ -88,21 +97,25 @@ function pose(action, s, talking) {
   return P;
 }
 
-// draw a limb chain: upper then lower. joint at top-centre of each part.
-function limb(c, up, lo, a1, a2, k, alpha, dark) {
+// draw a limb chain: the part's joint point sits on the origin; the child joint is the part's end point.
+function limb(c, up, lo, a1, a2, k, K, dark, dbg, col) {
   c.save();
   c.rotate(-a1);
   if (dark) c.filter = 'brightness(0.72)';
-  const uw = up.w * k, uh = up.h * k;
-  c.drawImage(up.cv, -uw / 2, -uh * 0.06, uw, uh);
-  if (lo) { c.translate(0, uh * 0.9); c.rotate(a2 * (lo.knee ? 1 : -1)); const lw = lo.w * k, lh = lo.h * k; c.drawImage(lo.cv, -lw / 2, -lh * 0.06, lw, lh); }
+  const uw = up.w * k, uh = up.h * k, ut = K.arm_t || [0.5, 0.06], ue = K.arm_e || [0.5, 0.92];
+  c.drawImage(up.cv, -uw * ut[0], -uh * ut[1], uw, uh);
+  c.filter = 'none';
+  const ex = uw * (ue[0] - ut[0]), ey = uh * (ue[1] - ut[1]);
+  if (dbg) { c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(ex, ey); c.stroke(); dot(c, 0, 0, col); }
+  if (lo) { c.translate(ex, ey); c.rotate(a2 * (lo.knee ? 1 : -1)); if (dark) c.filter = 'brightness(0.72)'; const lw = lo.w * k, lh = lo.h * k, lt = K.lo_t || [0.5, 0.06], le = K.lo_e || [0.5, 0.9]; c.drawImage(lo.cv, -lw * lt[0], -lh * lt[1], lw, lh); c.filter = 'none'; if (dbg) { c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(lw * (le[0] - lt[0]), lh * (le[1] - lt[1])); c.stroke(); dot(c, 0, 0, col); dot(c, lw * (le[0] - lt[0]), lh * (le[1] - lt[1]), col); } }
   c.restore();
 }
+function dot(c, x, y, col) { c.save(); c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); c.stroke(); c.restore(); }
 
 // Draw the character. x = ground centre, g = ground y, H = wanted standing height in px.
-function draw(c, name, getImg, o) {
+function drawQuad(c, name, getImg, o) {
   const P = get(name, getImg); if (!P) return null;
-  const quad = P.torso.w > P.torso.h * 1.25;
+  const quad = true;
   const legH = (P.leg_upper.h + (P.leg_lower ? P.leg_lower.h * 0.9 : 0)) * 0.9;
   const total = legH + P.torso.h * (quad ? 1 : 0.94) + P.head.h * (quad ? 0.5 : 0.85);
   const k = o.H / total, pz = pose(o.action, o.f, o.talking);
@@ -136,6 +149,45 @@ function draw(c, name, getImg, o) {
   c.save(); c.translate(0, 0);
   // arms follow the torso lean
   c.translate(hipJ[0], hipJ[1]); c.rotate(pz.rot); c.translate(-hipJ[0], -hipJ[1]); arms('f', false); c.restore();
+  c.restore();
+  return { k, h: total * k, w: tw };
+}
+function draw(c, name, getImg, o) {
+  const P = get(name, getImg); if (!P) return null;
+  if (P.torso.w > P.torso.h * 1.25) return drawQuad(c, name, getImg, o);
+  const S = skel(name), dbg = !!o.debug;
+  const legH = (P.leg_upper.h + (P.leg_lower ? P.leg_lower.h * 0.9 : 0)) * 0.9;
+  const total = legH + P.torso.h * 0.94 + P.head.h * 0.85;
+  const k = o.H / total, pz = pose(o.action, o.f, o.talking);
+  const hipY = o.g - legH * k, unit = o.H;
+  const legLo = P.leg_lower ? { cv: P.leg_lower.cv, w: P.leg_lower.w, h: P.leg_lower.h, knee: true } : null;
+  const armLo = P.arm_lower ? { cv: P.arm_lower.cv, w: P.arm_lower.w, h: P.arm_lower.h, knee: false } : null;
+  const KA = { arm_t: S.arm_upper.top, arm_e: S.arm_upper.end, lo_t: S.arm_lower.top, lo_e: S.arm_lower.end };
+  const KL = { arm_t: S.leg_upper.top, arm_e: S.leg_upper.end, lo_t: S.leg_lower.top, lo_e: S.leg_lower.end };
+  c.save(); c.globalAlpha *= pz.alpha;
+  let hx = o.x + pz.x * unit, hy = hipY + pz.y * unit;
+  if (o.action === 'trip' || o.action === 'ground') hy = Math.min(o.g - P.torso.w * k * 0.4, hipY + pz.y * unit);
+  c.translate(hx, hy);
+  const tw = P.torso.w * k, th = P.torso.h * k, T = S.torso;
+  const pt = f => [(f[0] - 0.5) * tw, (f[1] - 0.94) * th];
+  const sF = pt(T.shoulderF), sB = pt(T.shoulderB), hF = pt(T.hipF), hB = pt(T.hipB), nk = pt(T.neck);
+  const hipC = [(hF[0] + hB[0]) / 2, (hF[1] + hB[1]) / 2];
+  const body = fn => { c.save(); c.translate(hipC[0], hipC[1]); c.rotate(pz.rot); c.scale(1, pz.sq); c.translate(-hipC[0], -hipC[1]); fn(); c.restore(); };
+  const leg = (h, a, dark, col) => { c.save(); c.translate(h[0], h[1]); limb(c, P.leg_upper, legLo, a[0], a[1], k, KL, dark, dbg, col); c.restore(); };
+  const arm = (sh, a, dark, col) => { c.save(); c.translate(sh[0], sh[1]); limb(c, P.arm_upper, armLo, a[0], a[1], k, KA, dark, dbg, col); c.restore(); };
+  body(() => arm(sB, pz.ab, true, '#ff5252'));
+  leg(hB, pz.b, true, '#ff5252');
+  body(() => {
+    if (P.tail) { c.save(); c.translate(-tw * 0.3, -th * 0.15); c.rotate(pz.tail); const w = P.tail.w * k, h = P.tail.h * k; c.drawImage(P.tail.cv, -w * 0.9, -h * 0.5, w, h); c.restore(); }
+    c.drawImage(P.torso.cv, -tw / 2, -th * 0.94, tw, th);
+    const hv = (pz.hv && P[pz.hv]) ? P[pz.hv] : P.head, hn = S.head.neck, hw = hv.w * k, hh = hv.h * k;
+    c.save(); c.translate(nk[0], nk[1]); c.rotate(pz.head); c.drawImage(hv.cv, -hw * hn[0], -hh * hn[1], hw, hh);
+    if (dbg) { c.strokeStyle = '#ffd400'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -hh * 0.45); c.stroke(); dot(c, 0, 0, '#ffd400'); }
+    c.restore();
+    if (dbg) { c.strokeStyle = '#00e5ff'; c.lineWidth = 4; c.beginPath(); c.moveTo(sB[0], sB[1]); c.lineTo(nk[0], nk[1]); c.lineTo(sF[0], sF[1]); c.moveTo(nk[0], nk[1]); c.lineTo(hipC[0], hipC[1]); c.stroke(); c.beginPath(); c.moveTo(hB[0], hB[1]); c.lineTo(hF[0], hF[1]); c.stroke(); [sB, sF, nk, hB, hF].forEach(q => dot(c, q[0], q[1], '#00e5ff')); }
+  });
+  leg(hF, pz.f, false, '#69f0ae');
+  body(() => arm(sF, pz.af, false, '#69f0ae'));
   c.restore();
   return { k, h: total * k, w: tw };
 }
