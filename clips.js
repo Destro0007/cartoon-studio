@@ -1,6 +1,6 @@
 /* Studio Clips: image-to-video per shot (Puter.js, free credits) or imported MP4. Clips replace the drawn shot. */
 (function (root) {
-  const C = { clips: {}, busy: {}, model: 'wan-ai/wan2.7-i2v', test: false };
+  const C = { clips: {}, busy: {}, model: 'wan-ai/wan2.7-i2v', test: false, server: (function () { try { return localStorage.getItem('clipServer') || ''; } catch (e) { return ''; } })() };
   root.ToonClips = C;
   const E = () => (typeof _engine !== 'undefined' ? _engine : null), cv = () => document.getElementById('animCanvas');
 
@@ -36,6 +36,13 @@
   C.generate = async (i, onStatus) => {
     const e = E(), sc = e.scenes[i]; onStatus('Preparing frames…');
     const first = C.frameImage(i, 2), last = C.frameImage(i, Math.max(3, sc.frames - 3));
+    if (C.server) {
+      const base = C.server.replace(/\/+$/, ''), prompt0 = (document.getElementById('clipPrompt' + i) || {}).value || C.motionPrompt(sc), t1 = Date.now(), tm1 = setInterval(() => onStatus('Your server is generating… ' + Math.round((Date.now() - t1) / 1000) + 's'), 1000);
+      try {
+        const r = await fetch(base + '/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ first, last, prompt: prompt0, seconds: Math.round(sc.frames / 24) }) });
+        if (!r.ok) throw new Error('Server error ' + r.status); await C.set(i, URL.createObjectURL(await r.blob())); onStatus('Clip ready ✔');
+      } finally { clearInterval(tm1); } return;
+    }
     await loadPuter(); onStatus(C.test ? 'Test mode (no credits)…' : 'Generating… this can take a few minutes');
     const opt = { model: C.model, input_reference: first, last_frame: last, seconds: Math.min(8, Math.max(2, Math.round(sc.frames / 24))), resolution: '720p' };
     const t0 = Date.now(), tm = setInterval(() => onStatus('Generating… ' + Math.round((Date.now() - t0) / 1000) + 's'), 1000);
@@ -54,6 +61,8 @@
     o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0b0b14f2;overflow:auto;padding:14px;color:#eee;font:14px system-ui';
     let h = '<div style="max-width:720px;margin:auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🎞 Studio clips (image → video)</b><button onclick="document.getElementById(\'clipPanel\').remove()" style="background:#333;color:#fff;border:0;border-radius:8px;padding:8px 14px">✕</button></div>' +
       '<p style="opacity:.75">Each shot uses its first and last frame to make a short AI video (free Puter credits, internet needed, sign in once). Or import your own MP4. Generated clips replace the drawn shot.</p>' +
+      '<label style="display:block;margin:6px 0">My server (Colab) link <input id="clipServer" value="' + (C.server || '') + '" placeholder="https://xxxx.trycloudflare.com  (empty = Puter)" onchange="ToonClips.server=this.value.trim();try{localStorage.setItem(\'clipServer\',ToonClips.server)}catch(e){}" style="width:100%;background:#222;color:#fff;border:1px solid #444;border-radius:6px;padding:8px"></label>' +
+      '<button onclick="ToonClips.ping()" style="background:#2a2a44;color:#fff;border:0;border-radius:8px;padding:6px 10px;margin-bottom:4px">Test my server</button> <span id="clipPing"></span>' +
       '<label style="display:block;margin:6px 0"><input type="checkbox" id="clipTest" ' + (C.test ? 'checked' : '') + ' onchange="ToonClips.test=this.checked"> Test mode (sample clip, no credits)</label>' +
       '<label style="display:block;margin:6px 0">Model <select id="clipModel" onchange="ToonClips.model=this.value" style="background:#222;color:#fff;padding:6px;border-radius:6px"><option value="wan-ai/wan2.7-i2v">Wan 2.7 image-to-video</option><option value="kling-4.0">Kling 4.0</option><option value="seedance-2-0-mini">Seedance 2.0 mini</option></select></label>';
     e.scenes.forEach((sc, i) => {
@@ -68,6 +77,7 @@
     o.innerHTML = h + '<button onclick="document.getElementById(\'clipPanel\').remove();togglePlay&&0" style="width:100%;padding:12px;border-radius:10px;border:0;background:#22c55e;color:#000;font-weight:700">Done</button></div>'; document.body.appendChild(o);
     document.getElementById('clipModel').value = C.model;
   };
+  C.ping = async () => { const o = document.getElementById('clipPing'), b = (C.server || '').replace(/\/+$/, ''); o.textContent = 'Checking…'; try { const r = await fetch(b + '/ping'); o.textContent = r.ok ? '✔ Server is ready' : '⚠ Server answered ' + r.status; } catch (e) { o.textContent = '⚠ Cannot reach the server'; } };
   const st = (i, t) => { const s = document.getElementById('clipSt' + i); if (s) s.textContent = t; };
   C.gen = async i => { if (C.busy[i]) return; C.busy[i] = 1; try { await C.generate(i, t => st(i, t)); } catch (e) { st(i, '⚠ ' + (e && (e.message || e.code) || e)); } C.busy[i] = 0; };
   C.imp = async (i, f) => { if (!f) return; try { await C.set(i, URL.createObjectURL(f)); st(i, 'Clip attached ✔'); } catch (e) { st(i, '⚠ ' + e.message); } };
