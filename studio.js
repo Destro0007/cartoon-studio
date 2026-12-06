@@ -47,15 +47,66 @@
       inbox('Lighting', 'impact').forEach(m => say('Lighting', 'Director', 'flash', { frame: m.data.frame, strength: m.data.strength, frames: 3 }));
     }
   };
+  const Effects = {
+    name: 'Effects',
+    run() {
+      inbox('Effects', 'beat').forEach(m => { const b = m.data, h = b.weight === 'heavy'; say('Effects', 'Director', 'fx', { frame: b.frame, items: h ? ['impact-frame', 'shockwave', 'debris', 'ground-crack', 'speed-lines', 'text:BAM'] : ['shockwave', 'dust', 'speed-lines'] }); });
+    }
+  };
+  const Faces = {
+    name: 'Faces',
+    run() {
+      inbox('Faces', 'beat').forEach(m => { const b = m.data; say('Faces', 'Director', 'face', { who: 'attacker', from: b.frame - 8, to: b.frame + 6, expr: 'angry' }); say('Faces', 'Director', 'face', { who: 'defender', from: b.frame, to: b.frame + 10, expr: b.weight === 'heavy' ? 'shock' : 'hurt' }); });
+    }
+  };
+  const Atmosphere = {
+    name: 'Atmosphere',
+    run() {
+      const sh = inbox('Atmosphere', 'shot')[0]; if (!sh) return; say('Atmosphere', 'Director', 'weather', { rain: true, wind: sh.data.fight ? 1.4 : 0.6, fog: 0.15, lightning: sh.data.fight ? [Math.round(sh.data.frames * 0.5)] : [] });
+    }
+  };
+  const Layout = {
+    name: 'Layout',
+    run() {
+      const sh = inbox('Layout', 'shot')[0]; if (!sh) return;
+      say('Layout', 'all', 'stage', { groundY: 420, fightGapPx: 260, attackerX: 390, defenderX: 650, rule: 'fighters never overlap: keep reach distance, step in before a hit' });
+      say('Layout', 'Director', 'contact', { target: 'defender', point: 'face', maxReachPx: 200, solver: 'two-bone-IK' });
+    }
+  };
+  const Editor = {
+    name: 'Editor',
+    run() {
+      const hits = inbox('Editor', 'beat'); if (!hits.length) return;
+      hits.forEach(m => say('Editor', 'Director', 'cut', { frame: m.data.frame + 1, to: m.data.index % 2 ? 'close-up' : 'wide', holdFrames: m.data.weight === 'heavy' ? 14 : 6 }));
+    }
+  };
+  const Grading = {
+    name: 'Grading',
+    run() {
+      const sh = inbox('Grading', 'shot')[0]; if (!sh) return;
+      say('Grading', 'Director', 'grade', { look: sh.data.fight ? 'high-contrast night' : 'soft night', vignette: 0.35, grain: 0.06, bloom: sh.data.fight ? 0.25 : 0.1 });
+    }
+  };
+  const Continuity = {                      // QA: checks the finished plan against the rules
+    name: 'Continuity',
+    check(plan) {
+      const issues = [];
+      plan.timing.forEach(t => { if (t.frame - t.windup < 0) issues.push('windup before frame 0 at hit ' + t.frame); });
+      plan.camera.forEach(c => { if (c.to < c.from) issues.push('camera move ends before it starts at ' + c.from); });
+      const f = plan.cuts.map(c => c.frame).sort((a, b) => a - b); for (let i = 1; i < f.length; i++) if (f[i] - f[i - 1] < 6) issues.push('cuts too close at ' + f[i - 1] + ' and ' + f[i]);
+      say('Continuity', 'Director', 'report', { ok: !issues.length, issues }); return issues;
+    }
+  };
   // run one shot through the whole team and return a merged shot plan
+  S.team = ['Director', 'Layout', 'Physics', 'Anatomy', 'Camera', 'Lighting', 'Effects', 'Faces', 'Atmosphere', 'Editor', 'Grading', 'Continuity'];
   S.plan = sc => {
     board.msgs = []; S.log = [];
-    Director.plan(sc); [Physics, Anatomy, Camera, Lighting].forEach(d => d.run());
-    const plan = { cuts: [], timing: [], hands: [], camera: [], lights: [], rules: {} };
+    Director.plan(sc); [Layout, Physics, Anatomy, Camera, Lighting, Effects, Faces, Atmosphere, Editor, Grading].forEach(d => d.run());
+    const plan = { cuts: [], timing: [], hands: [], camera: [], lights: [], fx: [], faces: [], weather: null, grade: null, contact: null, rules: {} };
     board.msgs.forEach(m => { if (m.to !== 'Director' && m.to !== 'all') return; const t = m.type;
-      if (t === 'timing') plan.timing.push(m.data); else if (t === 'hands') plan.hands.push(m.data); else if (t === 'move') plan.camera.push(m.data); else if (t === 'flash') plan.lights.push(m.data); else if (t === 'rules' || t === 'limits' || t === 'key') plan.rules[t] = m.data; });
+      if (t === 'timing') plan.timing.push(m.data); else if (t === 'hands') plan.hands.push(m.data); else if (t === 'move') plan.camera.push(m.data); else if (t === 'flash') plan.lights.push(m.data); else if (t === 'fx') plan.fx.push(m.data); else if (t === 'face') plan.faces.push(m.data); else if (t === 'weather') plan.weather = m.data; else if (t === 'grade') plan.grade = m.data; else if (t === 'contact') plan.contact = m.data; else if (t === 'cut') plan.cuts.push(m.data); else if (t === 'stage') plan.rules.stage = m.data; else if (t === 'rules' || t === 'limits' || t === 'key') plan.rules[t] = m.data; });
     // conflict rule: camera moves must not overlap, later beat wins
     plan.camera.sort((a, b) => a.from - b.from).forEach((c, i, a) => { if (i && c.from < a[i - 1].to) a[i - 1].to = c.from - 1; });
-    plan.log = S.log.slice(); return plan;
+    plan.issues = Continuity.check(plan); plan.log = S.log.slice(); return plan;
   };
 })(typeof window !== 'undefined' ? window : this);
