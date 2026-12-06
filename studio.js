@@ -87,6 +87,38 @@
       say('Grading', 'Director', 'grade', { look: sh.data.fight ? 'high-contrast night' : 'soft night', vignette: 0.35, grain: 0.06, bloom: sh.data.fight ? 0.25 : 0.1 });
     }
   };
+  const Sound = {
+    name: 'Sound',
+    run() { inbox('Sound', 'beat').forEach(m => { const b = m.data, h = b.weight === 'heavy'; say('Sound', 'Director', 'sfx', { frame: b.frame - 3, name: 'whoosh' }); say('Sound', 'Director', 'sfx', { frame: b.frame, name: h ? 'heavy-impact' : 'punch', duck: h ? 'music -6dB for 12 frames' : null }); }); const sh = inbox('Sound', 'shot')[0]; if (sh) say('Sound', 'Director', 'bed', { loop: 'rain', level: sh.data.fight ? 0.35 : 0.5 }); }
+  };
+  const Music = {
+    name: 'Music',
+    run() { const sh = inbox('Music', 'shot')[0]; if (!sh) return; say('Music', 'Director', 'score', { mood: sh.data.fight ? 'tense-drums' : 'calm-pad', bpm: sh.data.fight ? 140 : 70, hits: sh.data.hits, rule: 'accent drums on hit frames, drop out on the heavy hit' }); }
+  };
+  const Pose = {
+    name: 'Pose',
+    run() { inbox('Pose', 'beat').forEach(m => { const b = m.data; say('Pose', 'Director', 'pose', { frame: b.frame - 6, key: 'windup' }); say('Pose', 'Director', 'pose', { frame: b.frame, key: b.weight === 'heavy' ? 'extreme-hit' : 'hit', holdFrames: b.weight === 'heavy' ? 4 : 2, smear: true }); say('Pose', 'Director', 'pose', { frame: b.frame + 8, key: 'recover' }); }); say('Pose', 'all', 'poseRule', { source: 'drawn key poses if available, else rig pose', inbetween: 'RIFE or pure-code' }); }
+  };
+  const Cloth = {
+    name: 'Cloth',
+    run() { inbox('Cloth', 'beat').forEach(m => say('Cloth', 'Director', 'sway', { from: m.data.frame, to: m.data.frame + 18, parts: ['hair', 'scarf', 'coat'], lag: 3, amp: m.data.weight === 'heavy' ? 1 : 0.5 })); }
+  };
+  const Motion = {
+    name: 'Motion',
+    run() { inbox('Motion', 'beat').forEach(m => say('Motion', 'Director', 'blur', { from: m.data.frame - 3, to: m.data.frame + 1, afterimages: 2, stretch: 1.25, limb: 'striking' })); }
+  };
+  const Dialogue = {
+    name: 'Dialogue',
+    run() { const sh = inbox('Dialogue', 'shot')[0]; if (!sh) return; say('Dialogue', 'Director', 'text', { mode: 'speech-bubbles', fight: sh.data.fight, maxChars: 40, rule: 'one bubble at a time, above the speaker, never over a hit frame' }); }
+  };
+  const Props = {
+    name: 'Props',
+    run() { const sh = inbox('Props', 'shot')[0]; if (!sh) return; say('Props', 'Director', 'props', { ground: ['puddles', 'rubble'], sky: ['moon', 'clouds'], rule: 'props stay behind characters, never block faces' }); }
+  };
+  const Performance = {
+    name: 'Performance',
+    run() { const sh = inbox('Performance', 'shot')[0]; if (!sh) return; say('Performance', 'Director', 'budget', { maxParticles: 120, afterimages: 2, resolution: sh.data.frames > 200 ? '720p' : '1080p', rule: 'drop effects before dropping frame rate' }); }
+  };
   const Continuity = {                      // QA: checks the finished plan against the rules
     name: 'Continuity',
     check(plan) {
@@ -98,13 +130,13 @@
     }
   };
   // run one shot through the whole team and return a merged shot plan
-  S.team = ['Director', 'Layout', 'Physics', 'Anatomy', 'Camera', 'Lighting', 'Effects', 'Faces', 'Atmosphere', 'Editor', 'Grading', 'Continuity'];
+  S.team = ['Director', 'Layout', 'Physics', 'Anatomy', 'Camera', 'Lighting', 'Effects', 'Faces', 'Atmosphere', 'Editor', 'Grading', 'Sound', 'Music', 'Pose', 'Cloth', 'Motion', 'Dialogue', 'Props', 'Performance', 'Continuity'];
   S.plan = sc => {
     board.msgs = []; S.log = [];
-    Director.plan(sc); [Layout, Physics, Anatomy, Camera, Lighting, Effects, Faces, Atmosphere, Editor, Grading].forEach(d => d.run());
-    const plan = { cuts: [], timing: [], hands: [], camera: [], lights: [], fx: [], faces: [], weather: null, grade: null, contact: null, rules: {} };
+    Director.plan(sc); [Layout, Physics, Anatomy, Camera, Lighting, Effects, Faces, Atmosphere, Editor, Grading, Sound, Music, Pose, Cloth, Motion, Dialogue, Props, Performance].forEach(d => d.run());
+    const plan = { cuts: [], timing: [], hands: [], camera: [], lights: [], fx: [], faces: [], weather: null, grade: null, sfx: [], poses: [], sway: [], blur: [], extras: {}, contact: null, rules: {} };
     board.msgs.forEach(m => { if (m.to !== 'Director' && m.to !== 'all') return; const t = m.type;
-      if (t === 'timing') plan.timing.push(m.data); else if (t === 'hands') plan.hands.push(m.data); else if (t === 'move') plan.camera.push(m.data); else if (t === 'flash') plan.lights.push(m.data); else if (t === 'fx') plan.fx.push(m.data); else if (t === 'face') plan.faces.push(m.data); else if (t === 'weather') plan.weather = m.data; else if (t === 'grade') plan.grade = m.data; else if (t === 'contact') plan.contact = m.data; else if (t === 'cut') plan.cuts.push(m.data); else if (t === 'stage') plan.rules.stage = m.data; else if (t === 'rules' || t === 'limits' || t === 'key') plan.rules[t] = m.data; });
+      if (t === 'timing') plan.timing.push(m.data); else if (t === 'hands') plan.hands.push(m.data); else if (t === 'move') plan.camera.push(m.data); else if (t === 'flash') plan.lights.push(m.data); else if (t === 'fx') plan.fx.push(m.data); else if (t === 'face') plan.faces.push(m.data); else if (t === 'weather') plan.weather = m.data; else if (t === 'grade') plan.grade = m.data; else if (t === 'contact') plan.contact = m.data; else if (t === 'cut') plan.cuts.push(m.data); else if (t === 'sfx') plan.sfx.push(m.data); else if (t === 'pose') plan.poses.push(m.data); else if (t === 'sway') plan.sway.push(m.data); else if (t === 'blur') plan.blur.push(m.data); else if (['bed', 'score', 'text', 'props', 'budget'].includes(t)) plan.extras[t] = m.data; else if (t === 'stage') plan.rules.stage = m.data; else if (t === 'rules' || t === 'limits' || t === 'key') plan.rules[t] = m.data; });
     // conflict rule: camera moves must not overlap, later beat wins
     plan.camera.sort((a, b) => a.from - b.from).forEach((c, i, a) => { if (i && c.from < a[i - 1].to) a[i - 1].to = c.from - 1; });
     plan.issues = Continuity.check(plan); plan.log = S.log.slice(); return plan;
