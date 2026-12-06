@@ -217,8 +217,18 @@ dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over
 // ══════════════════════════════════════════════════════════════
 function generatePrompt() {
   const story = document.getElementById('storyInput').value.trim();
-  let names = [];
-  try { names = ToonMaker.parse(story, {}).chars.map(c => c.name + ' (' + c.species + ')'); } catch (e) {}
+  let names = [], bgLines = '';
+  try {
+    const plan = ToonMaker.parse(story, {});
+    names = plan.chars.map(c => c.name + ' (' + c.species + ')');
+    const list = [{ setting: plan.beats[0].setting, night: plan.beats[0].night, extra: 'opening title' }];
+    plan.beats.forEach(b => {
+      const one = { setting: b.setting, night: b.night, weather: b.weather, sunset: b.sunset };
+      if (b.act === 'fight' && b.actors[1]) { list.push(one, one, one); } else list.push(one);
+    });
+    const lst = plan.beats[plan.beats.length - 1]; list.push({ setting: lst.setting, night: lst.night, extra: 'THE END card' });
+    bgLines = list.map((x, i) => 'backgrounds/bg_s' + (i + 1) + '.png  = ' + x.setting + (x.night ? ', night' : '') + (x.sunset ? ', sunset' : '') + (x.weather ? ', ' + x.weather : '') + (x.extra ? ' (' + x.extra + ')' : '')).join('\n');
+  } catch (e) {}
   const prompt = `You are the asset maker for an offline cartoon app called Cartoon Studio. Make ONE ZIP file named cartoon-pack.zip for the story below. Use ORIGINAL characters (do not copy any existing cartoon, anime or game character).
 
 STORY:
@@ -236,7 +246,8 @@ characters/NAME/NAME_trip.png, NAME_ground.png
 characters/NAME/NAME_laugh_1.png, NAME_laugh_2.png
 characters/NAME/NAME_vanish.png
 characters/NAME/NAME_angry.png, NAME_sad.png, NAME_shock.png, NAME_talk.png
-backgrounds/bg_s1.png, bg_s2.png ... (one per place in the story, in story order)
+BACKGROUNDS (optional, skip them if you like, the app draws its own). If you make them, make EVERY one in this list, because the number is the scene number:
+${bgLines}
 Do NOT add scene.json. The app builds the scenes itself from story.txt.
 
 CHARACTER RULES
