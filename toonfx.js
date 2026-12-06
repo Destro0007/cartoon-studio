@@ -6,6 +6,7 @@ const TF = {};
 let fx = [], shake = 0, flash = 0, popText = null, fired = {}, sceneKey = null, holdN = 0, wx = [], bolt = 0;
 root._tmPan = 0;
 
+function topOf(ch, g, dflt) { return (root.Rig && Rig.has(ch.name, getImg)) ? g - 330 * (0.5 + (ch.depth || 1) * 0.5) - 24 : g - dflt; }
 function chX(scene, ch, frame, fps) {
   const action = ch.action || 'stand';
   const delay = Math.round((ch.delay_seconds || 0) * fps);
@@ -223,7 +224,7 @@ TF.render = function (scene, frame) {
   let s = 1, fy = g - 150;
   if (shot.type === 'push') s = 1 + Math.min(1, (t - shot.t0) / 2.5) * 0.4;
   else if (shot.type === 'pull') s = 1.5 - Math.min(1, (t - shot.t0) / 1.2) * 0.5;
-  else if (shot.type === 'feet') { s = 1.6; fy = g - 40; }
+  else if (shot.type === 'feet') { if ((scene._chars || []).some(c => root.Rig && Rig.has(c.name, getImg))) { s = 1.15; fy = g - 170; } else { s = 1.6; fy = g - 40; } }
   const roll = (scene.spin ? Math.sin(t * 1.2) * 0.03 : 0) + (scene.tilt ? Math.sin(t * 2.2) * 0.035 : 0);
   c_render(scene, frame, fps, g, s, fxScreen, fy, roll, blur, cam);
   if (shot.type === 'eyes') drawEyes(scene, shot.who, (scene.expr || 'neutral'), t - shot.t0);
@@ -255,10 +256,10 @@ function c_render(scene, frame, fps, g, s, fx0, fy0, roll, blur, cam) {
   drawScene(scene, frame);
   ctx.save(); ctx.translate(cam, 0); drawFx(ctx); drawPop(ctx);
   const chs = scene.characters || [];
-  if (scene.tags && t < 2.2) scene.tags.forEach(tg => { const ch = chs.find(c2 => c2.name === tg.n); if (ch && frame >= Math.round((ch.delay_seconds || 0) * fps)) tag(ctx, tg.label, chX(scene, ch, frame, fps), g - 215); });
-  if (scene.emote && t > 0.3) chs.forEach((ch, k) => { if (scene.act === 'angry' || scene.act === 'end' || k === 0 || scene.emote === 'note') emoteAt(ctx, scene.emote, chX(scene, ch, frame, fps) + 42, g - 215, t); });
+  if (scene.tags && t < 2.2) scene.tags.forEach(tg => { const ch = chs.find(c2 => c2.name === tg.n); if (ch && frame >= Math.round((ch.delay_seconds || 0) * fps)) tag(ctx, tg.label, chX(scene, ch, frame, fps), topOf(ch, g, 215)); });
+  if (scene.emote && t > 0.3) chs.forEach((ch, k) => { if (scene.act === 'angry' || scene.act === 'end' || k === 0 || scene.emote === 'note') emoteAt(ctx, scene.emote, chX(scene, ch, frame, fps) + 42, topOf(ch, g, 215) + 40, t); });
   if (scene.emote === 'drops' && frame % 7 === 0 && chs[0]) fx.push({ k: 'drop', x: chX(scene, chs[0], frame, fps) + 28, y: g - 150, vx: 1, vy: -1, r: 7, life: 0, max: 40 });
-  if (scene.speaker && scene.say && t < (scene.speakSecs || 2) + 0.6) { const sp = chs.find(c2 => c2.name === scene.speaker); if (sp) bubble(ctx, scene.say, chX(scene, sp, frame, fps) + 20, g - 190); }
+  if (scene.speaker && scene.say && t < (scene.speakSecs || 2) + 0.6) { const sp = chs.find(c2 => c2.name === scene.speaker); if (sp) bubble(ctx, scene.say, chX(scene, sp, frame, fps) + 20, topOf(sp, g, 190)); }
   ctx.restore();
   weatherStep(scene, frame); weatherDraw(ctx, scene);
   ctx.restore(); ctx.filter = 'none';
