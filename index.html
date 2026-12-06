@@ -783,6 +783,7 @@ function drawCharacter(scene, ch, frame, fps) {
     ctx.save();
     if (ch.face === 'left') { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
     if (action === 'vanish') ctx.globalAlpha = Math.max(0, 1 - localFrame / fps);
+    if (action === 'punch' || action === 'kick' || action === 'run') [[3, 0.22], [6, 0.11]].forEach(gh => { ctx.save(); ctx.globalAlpha *= gh[1]; Rig.draw(ctx, name, getImg, { x: x - (ch.face === 'left' ? -1 : 1) * gh[0] * 4, g: groundY, H: Hh, action, f: Math.max(0, localFrame - gh[0]) }); ctx.restore(); });
     Rig.draw(ctx, name, getImg, { x, g: groundY, H: Hh, action, f: localFrame, talking: !!ch._talk });
     ctx.restore();
     if (action === 'run') drawSpeedLines(x, groundY - Hh * 0.45, Hh * 0.5, ch.face);

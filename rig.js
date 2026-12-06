@@ -64,18 +64,18 @@ function pose(action, s, talking) {
       P.y = -Math.abs(Math.sin(ph)) * 0.035; P.rot = 0.24; P.head = -0.12; break; }
     case 'punch': { const p = (s % 18) / 18;
       const wind = seg(p, 0, 0.25), thr = seg(p, 0.25, 0.4), ret = seg(p, 0.62, 0.95);
-      const a = p < 0.25 ? lerp(0.1, -0.7, ease(wind)) : p < 0.62 ? lerp(-0.7, 1.5, ease(thr)) : lerp(1.5, 0.2, ease(ret));
+      const a = p < 0.25 ? lerp(0.1, -0.7, ease(wind)) : p < 0.62 ? lerp(-0.7, 1.22, ease(thr)) : lerp(1.22, 0.2, ease(ret));
       const e = p < 0.25 ? lerp(0.3, 2.1, ease(wind)) : p < 0.62 ? lerp(2.1, 0.05, ease(thr)) : lerp(0.05, 1.9, ease(ret));
       P.af = [a, e]; P.ab = [0.6, 1.9];
       P.rot = p < 0.25 ? lerp(0, -0.12, wind) : p < 0.62 ? lerp(-0.12, 0.28, ease(thr)) : lerp(0.28, 0.05, ease(ret));
       P.x = (p < 0.25 ? 0 : p < 0.62 ? lerp(0, 0.1, ease(thr)) : lerp(0.1, 0, ease(ret)));
       P.f = [0.35, 0.3]; P.b = [-0.4, 0.25]; P.head = -0.05; P.hv = (p > 0.25 && p < 0.62) ? 'head_angry' : ''; break; }
-    case 'kick': { const p = (s % 22) / 22;
+    case 'kick': { const p = (s % 18) / 18;
       const up = p < 0.2 ? lerp(0, -0.5, seg(p, 0, 0.2)) : p < 0.55 ? lerp(-0.5, 1.55, ease(seg(p, 0.2, 0.4))) : lerp(1.55, 0.1, ease(seg(p, 0.6, 0.95)));
       const kn = p < 0.2 ? lerp(0.1, 1.5, seg(p, 0, 0.2)) : p < 0.55 ? lerp(1.5, 0.05, ease(seg(p, 0.2, 0.4))) : lerp(0.05, 0.3, seg(p, 0.6, 0.95));
       P.f = [up, kn]; P.b = [0, 0.1]; P.rot = p > 0.2 && p < 0.6 ? -0.3 : 0; P.af = [-0.9, 0.6]; P.ab = [1.0, 0.5]; P.x = p > 0.2 && p < 0.6 ? 0.06 : 0; P.hv = 'head_angry'; break; }
     case 'block': P.af = [0.75, 2.2]; P.ab = [0.5, 2.4]; P.f = [0.3, 0.5]; P.b = [-0.3, 0.5]; P.y = 0.03; P.rot = -0.06; P.x = Math.sin(s * 1.7) * 0.004; P.hv = 'head_shock'; break;
-    case 'hit': { const p = Math.min(1, s / 14); const k = Math.sin(p * Math.PI);
+    case 'hit': { const p = Math.max(0, Math.min(1, ((s % 18) - 7) / 10)); const k = Math.sin(p * Math.PI);
       P.rot = -0.45 * k; P.x = -0.12 * k * 1.0; P.af = [0.9 * k, 0.4]; P.ab = [0.7 * k, 0.4]; P.f = [0.2 * k, 0.5 * k]; P.b = [-0.2, 0.3]; P.head = -0.3 * k; P.hv = 'head_shock'; break; }
     case 'trip': case 'ground': { const q = ease(Math.min(1, s / 14)), fl = Math.sin(s / 2.2) * (1 - q * 0.7);
       P.rot = -1.5 * q; P.y = 0.5 * q; P.f = [0.8 * fl + 0.3 * q, 0.5]; P.b = [-0.8 * fl, 0.5]; P.af = [1.2 * fl + 0.6 * q, 0.8]; P.ab = [-1.1 * fl + 0.8, 0.8]; P.hv = 'head_shock'; P.head = -0.25 * q; P.x = -0.1 * q; break; }

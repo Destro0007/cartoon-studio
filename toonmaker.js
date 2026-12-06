@@ -434,8 +434,8 @@ async function build(text, opts, userFiles) {
   Object.keys(userFiles).forEach(k => { files[k] = userFiles[k]; });
   // skeleton characters: real fight moves (punch / kick / block / hit) instead of running in
   scenes.forEach((sc, si) => { if (sc.act === 'fight' && sc.characters && sc.characters.length > 1 && sc.characters.every(c => rig[c.name])) {
-    const [a, b] = sc.characters; a.action = a.pose = (si % 2 ? 'kick' : 'punch'); a.start_x = 430; delete a.walk_to_x; a.face = 'right';
-    b.action = b.pose = (si % 3 === 0 ? 'block' : 'hit'); b.start_x = 590; delete b.walk_to_x; b.face = 'left'; sc.duration_seconds = Math.max(sc.duration_seconds || 4, 5); sc.hits = 1; } });
+    const [a, b] = sc.characters; a.action = a.pose = (si % 2 ? 'kick' : 'punch'); a.start_x = 390; delete a.walk_to_x; a.face = 'right';
+    b.action = b.pose = (si % 3 === 0 ? 'block' : 'hit'); b.start_x = 650; delete b.walk_to_x; b.face = 'left'; sc.duration_seconds = Math.max(sc.duration_seconds || 4, 5); sc.hits = 1; sc.events = []; for (let k = 0; ; k++) { const t = (k * 18 + 8) / 24; if (t > sc.duration_seconds - 0.4) break; sc.events.push({ t, type: 'impact', who: b.name }); } sc.dust = false; } });
   // custom pictures: apply size words (big / tiny) through the engine's depth scale
   scenes.forEach(sc => (sc.characters || []).forEach(c => { const pc = plan.chars.find(x => x.name === c.name); if (pc && own[c.name]) { const f = pc.sp.big ? 1.2 : pc.sp.small ? 0.7 : 1, d = c.depth || 1; c.depth = (((0.5 + 0.5 * d) * f) - 0.5) / 0.5; } }));
   const faces = {}; plan.chars.forEach(ch => { faces[ch.name] = { custom: !!own[ch.name], skin: ch.sp.skin || ch.sp.col, iris: ch.sp.human ? ch.sp.shirt : (ch.species === 'cat' || ch.species === 'fox' ? '#ffb703' : '#2b2b3a') }; });

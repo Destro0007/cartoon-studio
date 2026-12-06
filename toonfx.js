@@ -202,6 +202,35 @@ function irisClose(c, scene, t) {
   c.save(); c.fillStyle = '#000'; c.beginPath(); c.rect(0, 0, W, H); c.arc(W / 2, H / 2, r, 0, Math.PI * 2, true); c.fill('evenodd'); c.restore();
 }
 
+// ---------- studio-style impact effects ----------
+let zoomKick = 0, impactN = 0, impactWX = 0, rings = [], cracks = [], debris = [];
+function bigImpact(x, y, g) {
+  impactN = 3; impactWX = x; zoomKick = 0.17; shake = Math.max(shake, 24); flash = Math.max(flash, 2);
+  rings.push({ x, y, life: 0 }); rings.push({ x, y, life: -3 });
+  const pts = [[x, g + 14]]; let cx = x, cy = g + 14; for (let i = 0; i < 6; i++) { cx += (i % 2 ? 1 : -1) * (22 + Math.random() * 34); cy += (Math.random() - .3) * 14; pts.push([cx, cy]); }
+  cracks.push({ pts, life: 0 });
+  for (let i = 0; i < 12; i++) debris.push({ x: x + (Math.random() - .5) * 60, y: g - 10, vx: (Math.random() - .5) * 14, vy: -6 - Math.random() * 9, r: 4 + Math.random() * 8, rot: Math.random() * 6, life: 0 });
+}
+function drawExtra(c, g) {
+  rings.forEach(r => { r.life++; if (r.life < 0) return; const k = r.life / 14; c.save(); c.globalAlpha = Math.max(0, 1 - k); c.strokeStyle = '#fff'; c.lineWidth = 14 * (1 - k) + 2; c.beginPath(); c.ellipse(r.x, r.y, 30 + k * 260, 20 + k * 150, 0, 0, 7); c.stroke(); c.restore(); });
+  rings = rings.filter(r => r.life < 14);
+  cracks.forEach(k => { k.life++; c.save(); c.globalAlpha = Math.max(0, 1 - k.life / 60); c.strokeStyle = '#1b1b2b'; c.lineWidth = 4; c.beginPath(); k.pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.stroke(); c.restore(); });
+  cracks = cracks.filter(k => k.life < 60);
+  debris.forEach(d => { d.life++; d.x += d.vx; d.y += d.vy; d.vy += 0.9; d.rot += 0.3; if (d.y > g + 20) { d.y = g + 20; d.vy *= -0.3; d.vx *= 0.6; } c.save(); c.globalAlpha = Math.max(0, 1 - d.life / 45); c.translate(d.x, d.y); c.rotate(d.rot); c.fillStyle = '#6b6b7d'; c.strokeStyle = '#1b1b2b'; c.lineWidth = 2; c.beginPath(); c.moveTo(-d.r, -d.r * .6); c.lineTo(d.r, -d.r * .3); c.lineTo(d.r * .5, d.r); c.lineTo(-d.r * .8, d.r * .5); c.closePath(); c.fill(); c.stroke(); c.restore(); });
+  debris = debris.filter(d => d.life < 45);
+}
+function impactFrame(c, sx) {
+  const white = impactN === 3, cx = sx, cy = H * 0.52;
+  c.save(); c.fillStyle = white ? '#fff' : '#000'; c.fillRect(0, 0, W, H); c.fillStyle = white ? '#000' : '#fff';
+  for (let i = 0; i < 70; i++) { const a = i / 70 * Math.PI * 2 + (Math.sin(i * 12.9) * 0.04), r0 = 70 + (Math.sin(i * 7.7) + 1) * 90, r1 = 1000, w = 0.012 + (Math.sin(i * 3.1) + 1) * 0.022; c.beginPath(); c.moveTo(cx + Math.cos(a - w) * r0, cy + Math.sin(a - w) * r0); c.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); c.lineTo(cx + Math.cos(a + w) * r0, cy + Math.sin(a + w) * r0); c.closePath(); c.fill(); }
+  c.restore();
+}
+function edgeSpeedLines(c, frame) {
+  c.save(); c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineCap = 'round'; const seed = Math.floor(frame / 2);
+  for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2 + Math.sin(seed * 1.7 + i) * 0.08, r0 = 330 + ((i * 53 + seed * 31) % 90), r1 = 640; c.lineWidth = 1 + (i % 3); c.beginPath(); c.moveTo(W / 2 + Math.cos(a) * r0 * 1.5, H / 2 + Math.sin(a) * r0 * 0.9); c.lineTo(W / 2 + Math.cos(a) * r1 * 1.5, H / 2 + Math.sin(a) * r1 * 0.9); c.stroke(); }
+  c.restore();
+}
+
 // ---------- main entry used by the player loop ----------
 TF.render = function (scene, frame) {
   const fps = scene.fps || 24, t = frame / fps, g = _sceneData.ground_y || 430;
@@ -226,7 +255,11 @@ TF.render = function (scene, frame) {
   else if (shot.type === 'pull') s = 1.5 - Math.min(1, (t - shot.t0) / 1.2) * 0.5;
   else if (shot.type === 'feet') { if ((scene._chars || []).some(c => root.Rig && Rig.has(c.name, getImg))) { s = 1.15; fy = g - 170; } else { s = 1.6; fy = g - 40; } }
   const roll = (scene.spin ? Math.sin(t * 1.2) * 0.03 : 0) + (scene.tilt ? Math.sin(t * 2.2) * 0.035 : 0);
+  if (roll) s = Math.max(s, 1 + Math.abs(roll) * 3.6 + 0.02);
+  s += zoomKick; zoomKick *= 0.84; if (zoomKick < 0.004) zoomKick = 0;
   c_render(scene, frame, fps, g, s, fxScreen, fy, roll, blur, cam);
+  if (scene.act === 'fight' || scene.hits) edgeSpeedLines(ctx, frame);
+  if (impactN > 0) { impactFrame(ctx, Math.max(120, Math.min(W - 120, impactWX + cam))); impactN--; }
   if (shot.type === 'eyes') drawEyes(scene, shot.who, (scene.expr || 'neutral'), t - shot.t0);
   if (scene.iris) irisClose(ctx, scene, t);
   if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.22) + ')'; ctx.fillRect(0, 0, W, H); flash--; }
@@ -239,7 +272,7 @@ function c_render(scene, frame, fps, g, s, fx0, fy0, roll, blur, cam) {
     if (!fired[i] && t >= e.t) {
       fired[i] = true;
       const ch = charByName(scene, e.who), ex = ch ? chX(scene, ch, frame, fps) : W / 2;
-      if (e.type === 'impact' && ch) burst(ex, g - 70, scene.setting, e.dizzy);
+      if (e.type === 'impact' && ch) { burst(ex, g - 70, scene.setting, e.dizzy); if (scene.act === 'fight' || scene.hits) bigImpact(ex, g - 110, g); }
       else if (e.type === 'poof' && ch) poof(ex, g - 90);
       else if (e.type === 'word') popText = { t: e.text, x: ex, y: g - 200, life: 0 };
     }
@@ -254,7 +287,7 @@ function c_render(scene, frame, fps, g, s, fx0, fy0, roll, blur, cam) {
     ctx.translate(W / 2, H / 2); ctx.rotate(roll); ctx.scale(s, s); ctx.translate(-hx, -hy);
   }
   drawScene(scene, frame);
-  ctx.save(); ctx.translate(cam, 0); drawFx(ctx); drawPop(ctx);
+  ctx.save(); ctx.translate(cam, 0); drawFx(ctx); drawExtra(ctx, g); drawPop(ctx);
   const chs = scene.characters || [];
   if (scene.tags && t < 2.2) scene.tags.forEach(tg => { const ch = chs.find(c2 => c2.name === tg.n); if (ch && frame >= Math.round((ch.delay_seconds || 0) * fps)) tag(ctx, tg.label, chX(scene, ch, frame, fps), topOf(ch, g, 215)); });
   if (scene.emote && t > 0.3) chs.forEach((ch, k) => { if (scene.act === 'angry' || scene.act === 'end' || k === 0 || scene.emote === 'note') emoteAt(ctx, scene.emote, chX(scene, ch, frame, fps) + 42, topOf(ch, g, 215) + 40, t); });
@@ -266,6 +299,6 @@ function c_render(scene, frame, fps, g, s, fx0, fy0, roll, blur, cam) {
 }
 
 TF.hit = function () { if (holdN > 0) { holdN--; return true; } return false; };
-TF.reset = function () { holdN = 0; wx = []; bolt = 0; fx = []; shake = 0; flash = 0; sceneKey = null; root._tmPan = 0; };
+TF.reset = function () { zoomKick = 0; impactN = 0; rings = []; cracks = []; debris = []; holdN = 0; wx = []; bolt = 0; fx = []; shake = 0; flash = 0; sceneKey = null; root._tmPan = 0; };
 root.ToonFX = TF;
 })(window);
