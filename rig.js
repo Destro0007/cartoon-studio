@@ -69,14 +69,14 @@ function pose(action, s, talking) {
       P.af = [a, e]; P.ab = [0.6, 1.9];
       P.rot = p < 0.25 ? lerp(0, -0.12, wind) : p < 0.62 ? lerp(-0.12, 0.28, ease(thr)) : lerp(0.28, 0.05, ease(ret));
       P.x = (p < 0.25 ? 0 : p < 0.62 ? lerp(0, 0.1, ease(thr)) : lerp(0.1, 0, ease(ret)));
-      P.f = [0.35, 0.3]; P.b = [-0.4, 0.25]; P.head = -0.05; P.hv = (p > 0.25 && p < 0.62) ? 'head_angry' : ''; break; }
+      { const fw = Math.sin(s / 3.2); P.f = [0.35 + 0.28 * fw + (p > 0.25 && p < 0.62 ? 0.25 : 0), 0.3 + 0.35 * Math.max(0, fw)]; P.b = [-0.4 - 0.2 * fw, 0.25 + 0.3 * Math.max(0, -fw)]; P.y = (P.y || 0) + 0.012 * Math.abs(fw); } P.head = -0.05; P.hv = (p > 0.25 && p < 0.62) ? 'head_angry' : ''; break; }
     case 'kick': { const p = (s % 18) / 18;
       const up = p < 0.2 ? lerp(0, -0.5, seg(p, 0, 0.2)) : p < 0.55 ? lerp(-0.5, 1.55, ease(seg(p, 0.2, 0.4))) : lerp(1.55, 0.1, ease(seg(p, 0.6, 0.95)));
       const kn = p < 0.2 ? lerp(0.1, 1.5, seg(p, 0, 0.2)) : p < 0.55 ? lerp(1.5, 0.05, ease(seg(p, 0.2, 0.4))) : lerp(0.05, 0.3, seg(p, 0.6, 0.95));
       P.f = [up, kn]; P.b = [0, 0.1]; P.rot = p > 0.2 && p < 0.6 ? -0.3 : 0; P.af = [-0.9, 0.6]; P.ab = [1.0, 0.5]; P.x = p > 0.2 && p < 0.6 ? 0.06 : 0; P.hv = 'head_angry'; break; }
-    case 'block': P.af = [0.75, 2.2]; P.ab = [0.5, 2.4]; P.f = [0.3, 0.5]; P.b = [-0.3, 0.5]; P.y = 0.03; P.rot = -0.06; P.x = Math.sin(s * 1.7) * 0.004; P.hv = 'head_shock'; break;
+    case 'block': P.af = [0.75, 2.2]; P.ab = [0.5, 2.4]; { const fw = Math.sin(s / 3); P.f = [0.3 + 0.22 * fw, 0.5 + 0.3 * Math.max(0, fw)]; P.b = [-0.3 - 0.22 * fw, 0.5 + 0.3 * Math.max(0, -fw)]; } P.y = 0.03; P.rot = -0.06; P.x = Math.sin(s * 1.7) * 0.004; P.hv = 'head_shock'; break;
     case 'hit': { const p = Math.max(0, Math.min(1, ((s % 18) - 7) / 10)); const k = Math.sin(p * Math.PI);
-      P.rot = -0.45 * k; P.x = -0.12 * k * 1.0; P.af = [0.9 * k, 0.4]; P.ab = [0.7 * k, 0.4]; P.f = [0.2 * k, 0.5 * k]; P.b = [-0.2, 0.3]; P.head = -0.3 * k; P.hv = 'head_shock'; break; }
+      P.rot = -0.45 * k; P.x = -0.12 * k * 1.0; P.af = [0.9 * k, 0.4]; P.ab = [0.7 * k, 0.4]; P.f = [0.2 * k + 0.2 * Math.sin(s / 3), 0.5 * k + 0.2]; P.b = [-0.2 - 0.3 * k, 0.3 + 0.3 * k]; P.head = -0.3 * k; P.hv = 'head_shock'; break; }
     case 'trip': case 'ground': { const q = ease(Math.min(1, s / 14)), fl = Math.sin(s / 2.2) * (1 - q * 0.7);
       P.rot = -1.5 * q; P.y = 0.5 * q; P.f = [0.8 * fl + 0.3 * q, 0.5]; P.b = [-0.8 * fl, 0.5]; P.af = [1.2 * fl + 0.6 * q, 0.8]; P.ab = [-1.1 * fl + 0.8, 0.8]; P.hv = 'head_shock'; P.head = -0.25 * q; P.x = -0.1 * q; break; }
     case 'jump': { const p = (s % 28) / 28, air = Math.sin(seg(p, 0.2, 0.9) * Math.PI);
@@ -85,11 +85,11 @@ function pose(action, s, talking) {
     case 'wave': P.af = [2.7, 0.4 + 0.6 * Math.sin(s / 3)]; P.ab = [0.05, 0.25]; P.hv = 'head_laugh'; P.head = 0.04; break;
     case 'laugh': { const b = Math.abs(Math.sin(s / 3.2));
       P.y = -b * 0.02; P.head = -0.25; P.hv = (Math.floor(s / 4) % 2) ? 'head_laugh' : 'head_talk'; P.af = [0.5, 1.8 + b * 0.2]; P.ab = [0.4, 1.8]; P.rot = -0.1 + Math.sin(s / 3.2) * 0.04; break; }
-    case 'angry': P.hv = 'head_angry'; P.af = [0.15, 2.0]; P.ab = [0.2, 2.0]; P.rot = 0.1 + Math.sin(s * 1.9) * 0.015; P.f = [0.3, 0.2]; P.b = [-0.3, 0.2]; P.x = Math.sin(s * 2.3) * 0.004; break;
+    case 'angry': P.hv = 'head_angry'; P.af = [0.15, 2.0]; P.ab = [0.2, 2.0]; P.rot = 0.1 + Math.sin(s * 1.9) * 0.015; { const fw = Math.sin(s / 3.4); P.f = [0.3 + 0.2 * fw, 0.2 + 0.3 * Math.max(0, fw)]; P.b = [-0.3 - 0.2 * fw, 0.2 + 0.3 * Math.max(0, -fw)]; } P.x = Math.sin(s * 2.3) * 0.004; break;
     case 'sad': P.hv = 'head_sad'; P.head = 0.28; P.rot = 0.12; P.af = [0.15, 0.1]; P.ab = [0.05, 0.1]; P.y = 0.01 + br; break;
     case 'shock': { const k = Math.min(1, s / 5); P.hv = 'head_shock'; P.y = -0.06 * Math.sin(k * Math.PI) * 1; P.rot = -0.12 * k; P.af = [0.9 * k, 0.3]; P.ab = [0.7 * k, 0.3]; P.x = -0.05 * k; break; }
     case 'talk': case 'stand': case 'idle': default: {
-      P.rot = br; P.y = br * 0.5;
+      P.rot = br; P.y = br * 0.5; { const ws = Math.sin(s / 9); P.f = [0.1 + 0.16 * ws, 0.12 + 0.22 * Math.max(0, ws)]; P.b = [-0.1 - 0.16 * ws, 0.12 + 0.22 * Math.max(0, -ws)]; }
       if (talking || action === 'talk') { P.af = [0.7 + 0.45 * Math.sin(s / 5), 1.1 + 0.5 * Math.sin(s / 3.7)]; P.ab = [0.15, 0.4]; P.head = Math.sin(s / 6) * 0.04; if (action === 'talk') P.hv = 'head_talk'; }
       else { P.af = [0.08 + br, 0.25]; P.ab = [-0.03, 0.2]; }
       break; }
