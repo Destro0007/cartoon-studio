@@ -59,6 +59,11 @@
   const loadImg = u => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = u; });
   C.local = async (i, onStatus) => {
     const sc = E().scenes[i]; onStatus('Making in-between frames…'); const A = await loadImg(C.frameImage(i, 2)), B = await loadImg(C.frameImage(i, Math.max(3, sc.frames - 3)));
+    if (C.server) {
+      onStatus('Server is making AI in-between frames…'); const mid = C.frameImage(i, Math.round(sc.frames / 2));
+      const r = await fetch(C.server.replace(/\/+$/, '') + '/interpolate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keys: [A.src, mid, B.src], frames: sc.frames }) });
+      if (!r.ok) throw new Error('Server error ' + r.status + ' ' + (await r.text()).slice(0, 80)); await C.set(i, URL.createObjectURL(await r.blob())); onStatus('AI in-between clip ready ✔'); return;
+    }
     await new Promise(r => setTimeout(r, 30)); const fr = C.inbetween(A, B, sc.frames); C.clips[i] = { frames: fr }; onStatus('In-between clip ready ✔');
   };
   const loadPuter = () => new Promise((res, rej) => {
@@ -101,7 +106,7 @@
         '<textarea id="clipPrompt' + i + '" rows="3" style="width:100%;background:#0d0d1c;color:#ddd;border:1px solid #333;border-radius:8px;padding:6px">' + C.motionPrompt(sc).replace(/</g, '&lt;') + '</textarea>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="ToonClips.gen(' + i + ')" style="background:#7c3aed;color:#fff;border:0;border-radius:8px;padding:8px 12px">✨ Generate</button>' +
         '<label style="background:#2a2a44;color:#fff;border-radius:8px;padding:8px 12px">📂 Import MP4<input type="file" accept="video/*" style="display:none" onchange="ToonClips.imp(' + i + ',this.files[0])"></label>' +
-        '<button onclick="ToonClips.loc(' + i + ')" style="background:#0e7490;color:#fff;border:0;border-radius:8px;padding:8px 12px">⚙ Offline in-between</button>' +
+        '<button onclick="ToonClips.loc(' + i + ')" style="background:#0e7490;color:#fff;border:0;border-radius:8px;padding:8px 12px">⚙ In-between (server RIFE or offline)</button>' +
         '<button onclick="ToonClips.saveFrames(' + i + ')" style="background:#2a2a44;color:#fff;border:0;border-radius:8px;padding:8px 12px">⬇ First/last frames</button>' +
         '<button onclick="ToonClips.del(' + i + ')" style="background:#442a2a;color:#fff;border:0;border-radius:8px;padding:8px 12px">Remove clip</button>' +
         '<span id="clipSt' + i + '" style="align-self:center;opacity:.85">' + (C.has(i) ? 'Clip attached ✔' : '') + '</span></div></div>';
