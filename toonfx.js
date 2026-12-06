@@ -3,7 +3,7 @@
 (function (root) {
 'use strict';
 const TF = {};
-let fx = [], shake = 0, flash = 0, popText = null, fired = {}, sceneKey = null;
+let fx = [], shake = 0, flash = 0, popText = null, fired = {}, sceneKey = null, holdN = 0, wx = [], bolt = 0;
 root._tmPan = 0;
 
 function chX(scene, ch, frame, fps) {
@@ -31,7 +31,9 @@ function shotAt(scene, t) {
 
 // ---------- particles ----------
 function puff(x, y, big) { fx.push({ k: 'puff', x, y, vx: (Math.random() - .5) * 2, vy: -0.6 - Math.random() * 0.8, r: big ? 22 : 12, life: 0, max: big ? 26 : 18 }); }
-function burst(x, y, setting) {
+function burst(x, y, setting, dizzy) {
+  holdN = 4;
+  if (dizzy) for (let i = 0; i < 3; i++) fx.push({ k: 'orbit', cx: x, cy: y - 105, a: i * 2.09, r: 38, life: 0, max: 70 });
   fx.push({ k: 'burst', x, y, r: 10, life: 0, max: 12 });
   for (let i = 0; i < 6; i++) puff(x + (Math.random() - .5) * 120, y + 70, true);
   const kinds = { room: 'plate', desert: 'rock', city: 'plate', castle: 'star', snow: 'ball', beach: 'ball', forest: 'leaf', space: 'rock' };
@@ -41,12 +43,14 @@ function burst(x, y, setting) {
   popText = { t: ['POW!', 'BONK!', 'WHAM!', 'SMACK!'][Math.floor(Math.random() * 4)], x, y: y - 90, life: 0 };
 }
 function star5(c, x, y, R, r, rot) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = rot + i * Math.PI / 5, rr = i % 2 ? r : R; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); }
+function poof(x, y) { for (let i = 0; i < 12; i++) fx.push({ k: 'puff', x: x + (Math.random() - .5) * 90, y: y + (Math.random() - .5) * 90, vx: (Math.random() - .5) * 3, vy: -1 - Math.random(), r: 26, life: 0, max: 34 }); flash = 2; popText = { t: 'POOF!', x, y: y - 70, life: 0 }; }
 function stepFx(g) {
   for (const p of fx) {
     p.life++;
+    if (p.k === 'orbit') { p.a += 0.28; continue; }
     if (p.k === 'puff') { p.x += p.vx; p.y += p.vy; p.r += 0.9; }
     else if (p.k === 'burst') { p.r += 11; }
-    else { p.vy += 0.9; p.x += p.vx; p.y += p.vy; p.rot += p.vr; if (p.y > g + 40 && p.bounce < 2) { p.y = g + 40; p.vy *= -0.5; p.vx *= 0.7; p.bounce++; } }
+    else { p.vy += p.k === 'drop' ? 0.5 : 0.9; p.x += p.vx; p.y += p.vy; p.rot += p.vr; if (p.y > g + 40 && p.bounce < 2) { p.y = g + 40; p.vy *= -0.5; p.vx *= 0.7; p.bounce++; } }
   }
   fx = fx.filter(p => p.life < p.max);
 }
@@ -55,7 +59,9 @@ function drawFx(c) {
     const a = 1 - p.life / p.max;
     c.save(); c.globalAlpha = Math.max(0, p.k === 'puff' ? a * 0.8 : p.k === 'burst' ? a : Math.min(1, a * 2));
     c.lineJoin = 'round'; c.strokeStyle = '#1d1d2b'; c.lineWidth = 4;
-    if (p.k === 'puff') { c.fillStyle = '#f4efe6'; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); }
+    if (p.k === 'orbit') { c.fillStyle = '#ffd400'; star5(c, p.cx + Math.cos(p.a) * p.r * 1.5, p.cy + Math.sin(p.a) * p.r * 0.5, 11, 5, p.a); c.fill(); c.stroke(); }
+    else if (p.k === 'drop') { c.fillStyle = '#6ec6ff'; c.beginPath(); c.ellipse(p.x, p.y, p.r * 0.6, p.r, 0, 0, 7); c.fill(); c.stroke(); }
+    else if (p.k === 'puff') { c.fillStyle = '#f4efe6'; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); }
     else if (p.k === 'burst') { c.fillStyle = '#fff3a8'; star5(c, p.x, p.y, p.r * 2.2, p.r * 1.0, p.life * 0.3); c.fill(); c.stroke(); }
     else if (p.k === 'star') { c.fillStyle = p.col; star5(c, p.x, p.y, p.r * 1.3, p.r * 0.55, p.rot); c.fill(); c.stroke(); }
     else if (p.k === 'plate') { c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.col; c.beginPath(); c.ellipse(0, 0, p.r * 1.6, p.r * 0.7, 0, 0, 7); c.fill(); c.stroke(); }
@@ -106,6 +112,56 @@ function drawEyes(scene, who, expr, localT) {
   c.restore();
 }
 
+
+// ---------- emotes, speech bubble, name tags, weather, iris ----------
+function emoteAt(c, kind, x, y, t) {
+  c.save(); c.lineJoin = 'round'; c.translate(x, y + Math.sin(t * 6) * 3);
+  if (kind === 'vein') { c.strokeStyle = '#d90429'; c.lineWidth = 7; c.lineCap = 'round'; [[-12, -12, -2, -2], [12, -12, 2, -2], [-12, 12, -2, 2], [12, 12, 2, 2]].forEach(a => { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(a[2], a[3]); c.stroke(); }); }
+  else if (kind === 'shock') { c.font = '900 56px Impact, "Arial Black", sans-serif'; c.textAlign = 'center'; c.lineWidth = 8; c.strokeStyle = '#1d1d2b'; c.strokeText('!', 0, 18); c.fillStyle = '#ffd400'; c.fillText('!', 0, 18); }
+  else if (kind === 'note') { c.font = '900 44px sans-serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = '#1d1d2b'; c.strokeText('♪', 0, 14); c.fillStyle = '#ff4d8d'; c.fillText('♪', 0, 14); }
+  else if (kind === 'drops') { c.fillStyle = '#8d99ae'; c.strokeStyle = '#1d1d2b'; c.lineWidth = 4; [[0, 0, 22], [-20, 6, 16], [20, 6, 16]].forEach(a => { c.beginPath(); c.arc(a[0], a[1], a[2], 0, 7); c.fill(); c.stroke(); }); }
+  c.restore();
+}
+function bubble(c, text, x, y) {
+  c.save(); c.font = 'bold 28px "Comic Sans MS", "Trebuchet MS", sans-serif'; c.textAlign = 'center';
+  const words = text.split(' '), lines = []; let ln = '';
+  for (const w of words) { const t2 = ln ? ln + ' ' + w : w; if (c.measureText(t2).width > 300 && ln) { lines.push(ln); ln = w; } else ln = t2; }
+  lines.push(ln);
+  const w = Math.max(...lines.map(l => c.measureText(l).width)) + 40, h = lines.length * 34 + 26;
+  const bx = Math.max(10, Math.min(W - w - 10, x - w / 2)), by = Math.max(70, y - h - 40);
+  c.fillStyle = '#fff'; c.strokeStyle = '#1d1d2b'; c.lineWidth = 5; c.lineJoin = 'round';
+  c.beginPath(); c.roundRect ? c.roundRect(bx, by, w, h, 22) : c.rect(bx, by, w, h); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(x - 14, by + h - 2); c.lineTo(x + 6, by + h + 34); c.lineTo(x + 20, by + h - 2); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#fff'; c.fillRect(x - 12, by + h - 6, 30, 8);
+  c.fillStyle = '#1d1d2b'; lines.forEach((l, i) => c.fillText(l, bx + w / 2, by + 36 + i * 34));
+  c.restore();
+}
+function tag(c, label, x, y) {
+  c.save(); c.font = 'bold 24px sans-serif'; c.textAlign = 'center'; const w = c.measureText(label).width + 26;
+  c.fillStyle = 'rgba(20,20,40,.8)'; c.beginPath(); c.roundRect ? c.roundRect(x - w / 2, y - 26, w, 36, 18) : c.rect(x - w / 2, y - 26, w, 36); c.fill();
+  c.fillStyle = '#ffe066'; c.fillText(label, x, y + 1); c.restore();
+}
+function weatherStep(scene, frame) {
+  const k = scene.weather; if (!k) { wx = []; return; }
+  if (!wx.length) { const n = k === 'snow' ? 70 : k === 'fog' ? 0 : 110; for (let i = 0; i < n; i++) wx.push({ x: Math.random() * W, y: Math.random() * H, v: 0.6 + Math.random() }); }
+  for (const d of wx) { if (k === 'snow') { d.y += 2.2 * d.v; d.x += Math.sin((frame + d.v * 50) / 18) * 1.2; } else { d.y += 26 * d.v; d.x -= 6 * d.v; } if (d.y > H) { d.y = -10; d.x = Math.random() * W; } if (d.x < -20) d.x = W + 10; }
+  if (k === 'storm' && frame % 48 === 20 && Math.random() < 0.7) { flash = 3; bolt = 5; }
+}
+function weatherDraw(c, scene) {
+  const k = scene.weather; if (!k) return;
+  c.save();
+  if (k === 'fog') { const g = c.createLinearGradient(0, 200, 0, H); g.addColorStop(0, 'rgba(235,240,245,0)'); g.addColorStop(1, 'rgba(235,240,245,.55)'); c.fillStyle = g; c.fillRect(0, 200, W, H - 200); }
+  else if (k === 'snow') { c.fillStyle = 'rgba(255,255,255,.9)'; wx.forEach(d => { c.beginPath(); c.arc(d.x, d.y, 2 + d.v * 2, 0, 7); c.fill(); }); }
+  else { c.fillStyle = 'rgba(20,30,60,' + (k === 'storm' ? .22 : .12) + ')'; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(190,215,255,.75)'; c.lineWidth = 2; c.beginPath(); wx.forEach(d => { c.moveTo(d.x, d.y); c.lineTo(d.x - 6, d.y + 20); }); c.stroke(); }
+  if (bolt > 0) { bolt--; c.strokeStyle = '#fffbd0'; c.lineWidth = 6; c.beginPath(); let bx = 300 + Math.random() * 400, by = 0; c.moveTo(bx, by); while (by < 380) { bx += (Math.random() - .5) * 90; by += 50; c.lineTo(bx, by); } c.stroke(); }
+  c.restore();
+}
+function irisClose(c, scene, t) {
+  const d = scene.duration_seconds, st = d - 1.6; if (t < st) return;
+  const r = Math.max(0, 1 - (t - st) / 1.4) * W * 0.62;
+  c.save(); c.fillStyle = '#000'; c.beginPath(); c.rect(0, 0, W, H); c.arc(W / 2, H / 2, r, 0, Math.PI * 2, true); c.fill('evenodd'); c.restore();
+}
+
 // ---------- main entry used by the player loop ----------
 TF.render = function (scene, frame) {
   const fps = scene.fps || 24, t = frame / fps, g = _sceneData.ground_y || 430;
@@ -127,10 +183,12 @@ TF.render = function (scene, frame) {
   const fxScreen = focusCh ? Math.max(60, Math.min(W - 60, chX(scene, focusCh, frame, fps) + cam)) : W / 2;
   let s = 1, fy = g - 150;
   if (shot.type === 'push') s = 1 + Math.min(1, (t - shot.t0) / 2.5) * 0.4;
+  else if (shot.type === 'pull') s = 1.5 - Math.min(1, (t - shot.t0) / 1.2) * 0.5;
   else if (shot.type === 'feet') { s = 1.6; fy = g - 40; }
-  const roll = scene.spin ? Math.sin(t * 1.2) * 0.03 : 0;
+  const roll = (scene.spin ? Math.sin(t * 1.2) * 0.03 : 0) + (scene.tilt ? Math.sin(t * 2.2) * 0.035 : 0);
   c_render(scene, frame, fps, g, s, fxScreen, fy, roll, blur, cam);
   if (shot.type === 'eyes') drawEyes(scene, shot.who, (scene.expr || 'neutral'), t - shot.t0);
+  if (scene.iris) irisClose(ctx, scene, t);
   if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.22) + ')'; ctx.fillRect(0, 0, W, H); flash--; }
 };
 
@@ -140,7 +198,10 @@ function c_render(scene, frame, fps, g, s, fx0, fy0, roll, blur, cam) {
   (scene.events || []).forEach((e, i) => {
     if (!fired[i] && t >= e.t) {
       fired[i] = true;
-      const ch = charByName(scene, e.who); if (e.type === 'impact' && ch) burst(chX(scene, ch, frame, fps), g - 70, scene.setting);
+      const ch = charByName(scene, e.who), ex = ch ? chX(scene, ch, frame, fps) : W / 2;
+      if (e.type === 'impact' && ch) burst(ex, g - 70, scene.setting, e.dizzy);
+      else if (e.type === 'poof' && ch) poof(ex, g - 90);
+      else if (e.type === 'word') popText = { t: e.text, x: ex, y: g - 200, life: 0 };
     }
   });
   if (scene.dust && frame % 3 === 0) (scene._chars || []).forEach(ch => { if (ch.action === 'run' && frame >= Math.round((ch.delay_seconds || 0) * fps)) puff(chX(scene, ch, frame, fps) - (ch.face === 'left' ? -30 : 30), g + 22, false); });
@@ -153,10 +214,18 @@ function c_render(scene, frame, fps, g, s, fx0, fy0, roll, blur, cam) {
     ctx.translate(W / 2, H / 2); ctx.rotate(roll); ctx.scale(s, s); ctx.translate(-hx, -hy);
   }
   drawScene(scene, frame);
-  ctx.save(); ctx.translate(cam, 0); drawFx(ctx); drawPop(ctx); ctx.restore();
+  ctx.save(); ctx.translate(cam, 0); drawFx(ctx); drawPop(ctx);
+  const chs = scene.characters || [];
+  if (scene.tags && t < 2.2) scene.tags.forEach(tg => { const ch = chs.find(c2 => c2.name === tg.n); if (ch && frame >= Math.round((ch.delay_seconds || 0) * fps)) tag(ctx, tg.label, chX(scene, ch, frame, fps), g - 215); });
+  if (scene.emote && t > 0.3) chs.forEach((ch, k) => { if (scene.act === 'angry' || scene.act === 'end' || k === 0 || scene.emote === 'note') emoteAt(ctx, scene.emote, chX(scene, ch, frame, fps) + 42, g - 215, t); });
+  if (scene.emote === 'drops' && frame % 7 === 0 && chs[0]) fx.push({ k: 'drop', x: chX(scene, chs[0], frame, fps) + 28, y: g - 150, vx: 1, vy: -1, r: 7, life: 0, max: 40 });
+  if (scene.speaker && scene.say && t < (scene.speakSecs || 2) + 0.6) { const sp = chs.find(c2 => c2.name === scene.speaker); if (sp) bubble(ctx, scene.say, chX(scene, sp, frame, fps) + 20, g - 190); }
+  ctx.restore();
+  weatherStep(scene, frame); weatherDraw(ctx, scene);
   ctx.restore(); ctx.filter = 'none';
 }
 
-TF.reset = function () { fx = []; shake = 0; flash = 0; sceneKey = null; root._tmPan = 0; };
+TF.hit = function () { if (holdN > 0) { holdN--; return true; } return false; };
+TF.reset = function () { holdN = 0; wx = []; bolt = 0; fx = []; shake = 0; flash = 0; sceneKey = null; root._tmPan = 0; };
 root.ToonFX = TF;
 })(window);

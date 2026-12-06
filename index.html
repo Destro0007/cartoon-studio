@@ -32,6 +32,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
   color:#94a3b8;cursor:pointer;background:transparent;width:100%;
 }
 .tm-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:#cbd5e1;font-size:13px;margin:6px 0}.tm-row select{background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px}
+.tm-chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}.tm-chips button{background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:16px;padding:7px 12px;font-size:13px}
 .prompt-box{background:#0f172a;border:1px solid #7c3aed44;border-radius:12px;padding:14px;display:none}
 .prompt-box pre{font-size:11px;color:#a78bfa;white-space:pre-wrap;word-break:break-word;max-height:160px;overflow-y:auto}
 .prompt-copy-btn{margin-top:10px;padding:10px;width:100%;background:#7c3aed22;border:1px solid #7c3aed66;border-radius:10px;color:#a78bfa;font-weight:800;font-size:13px;cursor:pointer}
@@ -101,7 +102,12 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
       <label><input type="checkbox" id="tmSfx" checked> Sound effects</label>
       <label><input type="checkbox" id="tmMusic" checked> Music</label>
       <label><input type="checkbox" id="tmVoice"> Read aloud</label>
+      <label><input type="checkbox" id="tmCaps" checked onchange="window._tmCaps=this.checked"> Captions</label>
+      <label>Speed <select id="tmSpeed" onchange="window._tmSpeed=parseFloat(this.value)"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
     </div>
+    <div class="tm-chips" id="tmChips"></div>
+    <div class="tm-row"><button class="btn-sec" style="flex:1" onclick="surpriseMe()">🎲 Surprise me</button>
+      <select id="tmHist" onchange="if(this.value)document.getElementById('storyInput').value=this.value" style="flex:1;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:8px"><option value="">🕘 My recent stories</option></select></div>
     <button class="btn-main" id="tmMake" onclick="makeFromPrompt()">🎬 Make my cartoon (no AI)</button>
     <div class="error-msg" id="tmError" style="display:none"></div>
     <button class="btn-sec" id="tmSave" style="display:none" onclick="savePackZip()">⬇ Save this cartoon as a ZIP</button>
@@ -700,7 +706,7 @@ function startLoop() {
     lastTs = ts;
     if (delta > MAX_DELTA) delta = MAX_DELTA; // clamp GC pauses
 
-    accumulator += delta;
+    accumulator += delta * (window._tmSpeed || 1);
 
     // Run as many 24fps ticks as time allows — never more than 3 to prevent spiral
     let ticks = 0;
@@ -719,7 +725,8 @@ function tick() {
 
   ToonFX.render(scene, _engine.frame);
   if (_engine.frame === 0) ToonMaker.onScene(scene, _tmAudio);
-  if (scene.caption) drawCaption(scene.caption);
+  if (scene.caption && window._tmCaps !== false) drawCaption(scene.caption);
+  if (ToonFX.hit()) return;
   _engine.frame++;
   _engine.elapsedFrames++;
 
@@ -1283,6 +1290,44 @@ function upgradeToBitmap(key, img) {
 // PLAYER CONTROLS
 // ══════════════════════════════════════════════════════════════
 
+
+// ═══ Story helpers: examples, surprise, history ═══
+const TM_EXAMPLES = [
+  ['⚔️ Fight', 'A brave samurai named Ren walks into a quiet village. "Where is everyone?" Ren whispers, surprised. A scary monster named Gorg appears! Ren and Gorg glare at each other and fight in the desert. Gorg runs away and Ren chases Gorg through the snow. Gorg falls and cries. Ren feels sorry and they laugh together on the beach.'],
+  ['🐱 Chase', 'A cat named Tom walks into a kitchen. A mouse named Jerry runs away. Tom chases Jerry around the room. Tom trips and falls. Jerry laughs. They all dance.'],
+  ['🌧️ Storm', 'A boy named Kai and a girl named Mia walk in the rain at night. Thunder makes them gasp, scared. A big ghost appears in the haunted graveyard! "Run!" Mia shouts. They run to the city and laugh in the sunset.'],
+  ['🌊 Ocean', 'A red frog named Bubbles and a tiny penguin named Pip explore underwater. A giant dragon appears, angry. Bubbles runs away and Pip chases him. They laugh at the beach.'],
+  ['🌋 Hero', 'A ninja named Shade fights a dragon named Blaze in a volcano. Blaze is angry and Shade is shocked. Shade runs and jumps and falls. Shade vanishes in the castle. They all cheer.']
+];
+function tmInitUI() {
+  const box = document.getElementById('tmChips'); if (!box) return;
+  TM_EXAMPLES.forEach(e => { const b = document.createElement('button'); b.textContent = e[0]; b.onclick = () => { document.getElementById('storyInput').value = e[1]; }; box.appendChild(b); });
+  tmLoadHistory();
+}
+function tmLoadHistory() {
+  try {
+    const h = JSON.parse(localStorage.getItem('tm_history') || '[]'), sel = document.getElementById('tmHist');
+    while (sel.options.length > 1) sel.remove(1);
+    h.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t.slice(0, 46) + (t.length > 46 ? '…' : ''); sel.appendChild(o); });
+  } catch (e) {}
+}
+function tmSaveHistory(text) {
+  try {
+    let h = JSON.parse(localStorage.getItem('tm_history') || '[]'); h = [text].concat(h.filter(x => x !== text)).slice(0, 8);
+    localStorage.setItem('tm_history', JSON.stringify(h)); tmLoadHistory();
+  } catch (e) {}
+}
+function surpriseMe() {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const heroes = [['a brave boy named', 'Leo'], ['a clever girl named', 'Mia'], ['a ninja named', 'Kage'], ['a red robot named', 'Bolt'], ['a little bunny named', 'Pip'], ['a wizard named', 'Merlo']];
+  const foes = [['a giant monster named', 'Gorg'], ['a naughty fox named', 'Rusty'], ['an angry dragon named', 'Blaze'], ['a sneaky cat named', 'Shadow'], ['a big bear named', 'Bruno']];
+  const places = ['forest', 'city at night', 'desert', 'snow', 'beach', 'castle', 'volcano', 'haunted graveyard', 'underwater world', 'space'];
+  const [h, f] = [pick(heroes), pick(foes)], [p1, p2, p3] = [pick(places), pick(places), pick(places)];
+  const t = `${h[0].replace(/^a /, 'A ').replace(/^an /, 'An ')} ${h[1]} walks in the ${p1}. ${f[0].replace(/^a /, 'A ').replace(/^an /, 'An ')} ${f[1]} appears, ${pick(['angry', 'shocked', 'scary'])}! ${h[1]} and ${f[1]} glare at each other and fight in the ${p2}. ${pick([f[1] + ' runs away and ' + h[1] + ' chases ' + f[1], h[1] + ' trips and falls'])} in the ${p3}. ${pick(['"We did it!" they all cheer.', h[1] + ' feels sorry and they laugh together.'])}`;
+  document.getElementById('storyInput').value = t;
+}
+window.addEventListener('load', tmInitUI);
+
 // ═══ TOON MAKER (no-AI generator) ═══
 let _lastBuild = null, _tmAudio = { sfx: true, music: true, voice: false };
 function tmOptions() {
@@ -1304,6 +1349,7 @@ async function makeFromPrompt() {
   try {
     btn.disabled = true; btn.textContent = '🎨 Drawing your cartoon…';
     _tmAudio = { sfx: document.getElementById('tmSfx').checked, music: document.getElementById('tmMusic').checked, voice: document.getElementById('tmVoice').checked };
+    tmSaveHistory(document.getElementById('storyInput').value);
     const built = await ToonMaker.build(document.getElementById('storyInput').value, tmOptions(), {});
     _lastBuild = built; _zipData = built.files; _sceneData = built.sceneData;
     document.getElementById('tmSave').style.display = 'block';
