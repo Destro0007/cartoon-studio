@@ -1250,7 +1250,8 @@ function getPose(name, action, localFrame, fps) {
       return getImg(`characters/${name}/${name}_ground.png`)
           || getImg(`characters/${name}/${name}_stand.png`);
     default:
-      return getImg(`characters/${name}/${name}_stand.png`);
+      return getImg(`characters/${name}/${name}_${action}.png`)
+          || getImg(`characters/${name}/${name}_stand.png`);
   }
 }
 

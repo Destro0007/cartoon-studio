@@ -58,6 +58,9 @@ function drawChar(c, sp, pose, f, style) {
     case 'laugh': mouth = true; bob = f % 2 ? -9 : -2; lean = -0.12; armA = 0.5; break;
     case 'vanish': alpha = 0.4; bob = -10; break;
     case 'idle': bob = -3; break;
+    case 'angry': lean = 0.1; bob = -2; break;
+    case 'sad': lean = 0.12; bob = 2; break;
+    case 'shock': bob = -8; armA = 0.9; break;
   }
   c.save();
   c.globalAlpha = alpha;
@@ -133,9 +136,16 @@ function drawChar(c, sp, pose, f, style) {
   if (sp.robot) { ell(ex - 14, ey + 4, 9, 9, '#80ffea', 4); ell(ex + 10, ey + 4, 9, 9, '#80ffea', 4); }
   else if (style === 'anime' && sp.human) { ell(ex, ey, 11, 15, '#fff', 4); ell(ex + 2, ey + 2, 8, 12, sp.shirt, 0); ell(ex + 3, ey - 3, 3.5, 3.5, '#fff', 0); ell(ex - 20, ey, 9, 13, '#fff', 4); ell(ex - 18, ey + 2, 6, 10, sp.shirt, 0); }
   else { ell(ex, ey, 10, 13, '#fff', 5); ell(ex + 3, ey + 1, 4.5, 6, INK, 0); ell(ex - 16, ey, 9, 12, '#fff', 5); ell(ex - 13, ey + 1, 4, 5.5, INK, 0); }
+  // eyebrows for expressions
+  if (pose === 'angry') { c.beginPath(); c.moveTo(ex - 28, ey - 18); c.lineTo(ex - 6, ey - 8); c.moveTo(ex - 2, ey - 8); c.lineTo(ex + 20, ey - 20); stroke(6); }
+  if (pose === 'sad') { c.beginPath(); c.moveTo(ex - 28, ey - 8); c.lineTo(ex - 8, ey - 18); c.moveTo(ex - 2, ey - 18); c.lineTo(ex + 20, ey - 8); stroke(5); ell(ex + 6, ey + 22, 4, 8, '#6ec6ff', 0); }
+  if (pose === 'shock') { c.beginPath(); c.moveTo(ex - 28, ey - 24); c.quadraticCurveTo(ex - 16, ey - 34, ex - 4, ey - 24); c.moveTo(ex, ey - 24); c.quadraticCurveTo(ex + 12, ey - 34, ex + 24, ey - 24); stroke(5); }
   // mouth
   c.beginPath();
-  if (mouth || pose === 'trip') { c.ellipse(hx + 18, hy + 22, 11, mouth ? 11 : 7, 0, 0, 7); c.fillStyle = '#7a1f2b'; c.fill(); stroke(4); }
+  if (pose === 'angry') { c.moveTo(hx + 4, hy + 28); c.quadraticCurveTo(hx + 18, hy + 18, hx + 32, hy + 28); stroke(5); }
+  else if (pose === 'sad') { c.moveTo(hx + 6, hy + 30); c.quadraticCurveTo(hx + 18, hy + 20, hx + 30, hy + 30); stroke(4); }
+  else if (pose === 'shock') { c.ellipse(hx + 18, hy + 24, 8, 12, 0, 0, 7); c.fillStyle = '#7a1f2b'; c.fill(); stroke(4); }
+  else if (mouth || pose === 'trip') { c.ellipse(hx + 18, hy + 22, 11, mouth ? 11 : 7, 0, 0, 7); c.fillStyle = '#7a1f2b'; c.fill(); stroke(4); }
   else { c.moveTo(hx + 6, hy + 22); c.quadraticCurveTo(hx + 18, hy + 30, hx + 30, hy + 20); stroke(4); }
   // arm
   limb(12, -108, 12 + Math.sin(armA) * 44, -108 + Math.cos(armA) * 44, sp.human ? sp.skin : col, 13);
@@ -211,13 +221,16 @@ const ACTIONS = [
   ['fight', /\b(fight|fights|fighting|battle|battles|punch|kick|attack|attacks|duel|clash|hit|hits|slash|strike|boxing)\b/i],
   ['trip', /\b(fall|falls|fell|trip|trips|tripped|slip|slips|crash|crashes|bonk|stumble|stumbles|jump|jumps|leap|leaps|bump)\b/i],
   ['vanish', /\b(vanish|vanishes|disappear|disappears|teleport|hide|hides|poof|fade|escape magic)\b/i],
+  ['angry', /\b(angry|mad|furious|growl|growls|glare|glares|rage|annoyed|face off|faces off|threaten)\b/i],
+  ['shock', /\b(shock|shocked|surprised|surprise|gasp|gasps|scared|afraid|terrified|scream|screams|wow|appears)\b/i],
   ['laugh', /\b(laugh|laughs|giggle|dance|dances|dancing|celebrate|celebrates|party|cheer|cheers|win|wins|joke|happy|smile|smiles|sing|sings)\b/i],
+  ['sad', /\b(sad|cry|cries|crying|sob|lonely|upset|sorry|lose|loses|lost)\b/i],
   ['run', /\b(run|runs|running|ran|dash|sprint|race|races|flee|flees|rush|speed|zoom|fly|flies)\b/i],
   ['walk', /\b(walk|walks|walking|stroll|wander|go|goes|enter|enters|travel|sneak|march|arrive|arrives|explore|explores)\b/i],
   ['stand', /\b(stand|stands|stop|stops|stare|stares|look|looks|watch|watches|wait|waits|talk|talks|say|says|sleep|sleeps|sit|sits|think|thinks|discover|discovers|find|finds|meet|meets)\b/i]
 ];
 const MOODS = [['sad', /\b(sad|cry|cries|rain|lonely|alone|miss|lost)\b/i], ['tense', /\b(scary|dark|ghost|monster|danger|sneak|shadow|night|cave)\b/i], ['epic', /\b(epic|dragon|final|hero|destiny|legend|kingdom|battle)\b/i], ['action', /\b(fight|chase|run|race|attack|escape|rush|dash)\b/i], ['happy', /\b(happy|party|dance|funny|laugh|celebrate|joke|sing)\b/i]];
-const SFX_FOR = { run: 'whoosh', chase: 'whoosh', fight: 'impact', trip: 'impact', vanish: 'sparkle', walk: 'footstep', laugh: 'bell', stand: null };
+const SFX_FOR = { angry: 'dramaticSting', sad: 'wind', shock: 'sweatDrop', run: 'whoosh', chase: 'whoosh', fight: 'impact', trip: 'impact', vanish: 'sparkle', walk: 'footstep', laugh: 'bell', stand: null };
 
 function findSetting(t, fallback) { for (const k in SETTINGS) if (SETTINGS[k].re.test(t)) return k; return fallback; }
 
@@ -287,7 +300,14 @@ function buildScenes(plan, targetSeconds, seed) {
       if (round > 0 && total >= targetSeconds) return;
       const idx = scenes.length, a = b.actors, lead = a[0], other = a[1];
       const nameOf = ch => ch && ch.name;
-      const dur = Math.round(({ run: 6, chase: 7, fight: 7, trip: 5, laugh: 5, vanish: 5, walk: 7, stand: 5 }[b.act] || 6) * lenFactor);
+      if (b.act === 'fight' && other) {
+        scenes.push({ id: 's' + (scenes.length + 1), background: 'backgrounds/bg_s' + (scenes.length + 1) + '.png', lighting: 'lights/light_' + (b.night ? 'night' : 'day') + '.png', duration_seconds: 3, camera: 'eye-level',
+          characters: [{ name: lead.name, depth: 1, start_x: 330, action: 'angry', face: 'right', pose: 'angry' }, { name: other.name, depth: 0.92, start_x: 700, action: 'angry', face: 'left', pose: 'angry' }],
+          caption: lead.label + ' and ' + other.label + ' glare at each other...', quote: null, sfx: 'dramaticSting', mood: 'tense', setting: b.setting, night: b.night, act: 'angry' });
+        total += 3;
+      }
+      const idx2 = scenes.length;
+      const dur = Math.round(({ run: 6, chase: 7, fight: 4, trip: 5, laugh: 5, vanish: 5, walk: 7, stand: 5, angry: 4, sad: 5, shock: 4 }[b.act] || 6) * lenFactor);
       const flip = round % 2 === 1, face = flip ? 'left' : 'right';
       const x0 = flip ? 880 : 110, x1 = flip ? 120 : 860;
       const chs = [];
@@ -300,9 +320,10 @@ function buildScenes(plan, targetSeconds, seed) {
         case 'trip': put(lead, { start_x: 300, action: 'trip', face, pose: 'trip' }); if (other) put(other, { start_x: 700, action: 'laugh', face: 'left', pose: 'laugh' }); break;
         case 'vanish': put(lead, { start_x: 420, action: 'vanish', face, pose: 'vanish' }); if (other) put(other, { start_x: 700, action: 'stand', face: 'left', pose: 'stand' }); break;
         case 'laugh': a.forEach(ch => put(ch, { start_x: 330 + chs.length * 190, action: 'laugh', face: chs.length ? 'left' : 'right', pose: 'laugh' })); break;
+        case 'angry': case 'sad': case 'shock': a.forEach(ch => put(ch, { start_x: 330 + chs.length * 220, action: chs.length ? (b.act === 'angry' ? 'angry' : 'shock') : b.act, face: chs.length ? 'left' : 'right', pose: b.act })); break;
         default: a.forEach(ch => put(ch, { start_x: 330 + chs.length * 220, action: 'stand', face: chs.length ? 'left' : 'right', pose: 'stand' }));
       }
-      scenes.push({ id: 's' + (idx + 1), background: 'backgrounds/bg_s' + (idx + 1) + '.png', lighting: 'lights/light_' + (b.night ? 'night' : 'day') + '.png', duration_seconds: dur, camera: 'eye-level', characters: chs, caption: b.quote ? b.actors[0].label + ': ' + b.quote : b.text, quote: b.quote || null, sfx: SFX_FOR[b.act], mood: b.mood, setting: b.setting, night: b.night, act: b.act });
+      scenes.push({ id: 's' + (scenes.length + 1), background: 'backgrounds/bg_s' + (scenes.length + 1) + '.png', lighting: 'lights/light_' + (b.night ? 'night' : 'day') + '.png', duration_seconds: dur, camera: 'eye-level', characters: chs, caption: b.quote ? b.actors[0].label + ': ' + b.quote : b.text, quote: b.quote || null, sfx: SFX_FOR[b.act], mood: b.mood, setting: b.setting, night: b.night, act: b.act });
       total += dur;
       if (b.act === 'fight' && other) {
         scenes.push({ id: 's' + (scenes.length + 1), background: 'backgrounds/bg_s' + (scenes.length + 1) + '.png', lighting: 'lights/light_' + (b.night ? 'night' : 'day') + '.png', duration_seconds: 4, camera: 'eye-level',
@@ -327,7 +348,7 @@ async function build(text, opts, userFiles) {
   const files = {}, blobs = {};
   const add = async (key, canvas) => { const r = await toBlobURL(canvas); files[key] = r.url; blobs[key] = r.blob; };
   // characters
-  const POSES = [['stand', 0], ['idle', 0], ['walk', 1], ['walk', 2], ['walk', 3], ['walk', 4], ['run', 1], ['run', 2], ['trip', 0], ['ground', 0], ['laugh', 1], ['laugh', 2], ['vanish', 0]];
+  const POSES = [['stand', 0], ['idle', 0], ['walk', 1], ['walk', 2], ['walk', 3], ['walk', 4], ['run', 1], ['run', 2], ['trip', 0], ['ground', 0], ['laugh', 1], ['laugh', 2], ['vanish', 0], ['angry', 0], ['sad', 0], ['shock', 0]];
   for (const ch of plan.chars) {
     const hasOwn = Object.keys(userFiles).some(k => k.indexOf('characters/' + ch.name + '/') === 0);
     if (hasOwn) continue;
