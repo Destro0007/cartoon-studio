@@ -90,6 +90,16 @@ function headBox(img) {
   return (img._tmBox = { x: minX, y: minY, w: bw, h: Math.max(8, bh * 0.64) });
 }
 function drawCustomFace(scene, who, expr, localT, face) {
+  if (root.Rig && Rig.has(who, getImg)) {
+    const P = Rig.get(who, getImg), hv = P['head_' + expr] || P.head;
+    const c = ctx, sy = hv.h * 0.30, sh = hv.h * 0.48;
+    c.save(); c.filter = 'blur(7px)'; c.drawImage(_bgCache, -300, -170, W * 1.6, H * 1.6); c.filter = 'none';
+    c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, 0, W, H);
+    const z = 1 + Math.min(localT, 2) * 0.05; let dw = Math.min(760, 440 * (hv.w / sh)), dh = dw * (sh / hv.w); if (dh > 440) { dh = 440; dw = dh * (hv.w / sh); }
+    c.translate(W / 2, H / 2); c.scale(z, z); c.imageSmoothingQuality = 'high';
+    c.drawImage(hv.cv, 0, sy, hv.w, sh, -dw / 2, -dh / 2, dw, dh);
+    c.restore(); return true;
+  }
   const key = 'characters/' + who + '/' + who + '_' + (expr === 'angry' || expr === 'sad' || expr === 'shock' ? expr : 'stand') + '.png';
   const img = getImg(key) || getImg('characters/' + who + '/' + who + '_stand.png');
   if (!img) return false;

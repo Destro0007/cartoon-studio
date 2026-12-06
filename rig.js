@@ -30,7 +30,8 @@ function trim(img) {
 function get(name, getImg) {
   if (name in cache) return cache[name];
   const p = {};
-  NAMES.forEach(n => { const im = getImg('characters/' + name + '/parts/' + name + '_' + n + '.png'); if (im && (im.naturalWidth || im.width)) p[n] = trim(im); });
+  const ALT = { arm_upper: 'upper_arm', arm_lower: 'lower_arm', leg_upper: 'upper_leg', leg_lower: 'lower_leg' };
+  NAMES.forEach(n => { const base = 'characters/' + name + '/parts/' + name + '_'; const im = getImg(base + n + '.png') || (ALT[n] && getImg(base + ALT[n] + '.png')); if (im && (im.naturalWidth || im.width)) p[n] = trim(im); });
   const ok = p.head && p.torso && p.arm_upper && p.leg_upper;
   if (!ok && Object.keys(p).length < 4) return null; // images may still be loading: do not cache
   cache[name] = ok ? p : null; return cache[name];
