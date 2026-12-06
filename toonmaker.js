@@ -367,6 +367,7 @@ function buildScenes(plan, targetSeconds, seed) {
 }
 
 function decorate(scenes, plan) {
+  scenes.forEach(sc => (sc.characters || []).forEach(c => { const pc = plan.chars.find(o => o.name === c.name); if (pc) c.species = pc.species; if (sc.quote && pc && sc.caption && sc.caption.indexOf(pc.label + ':') === 0 && /^(walk|run)$/.test(c.action)) { c.action = 'stand'; c.pose = 'stand'; delete c.walk_to_x; c.start_x = 330; } }));
   scenes.forEach((sc, i) => {
     const names = sc.characters.map(c => c.name), d = sc.duration_seconds, prev = scenes[i - 1];
     sc.focus = names[0];
@@ -403,13 +404,13 @@ async function build(text, opts, userFiles) {
   const plan = parse(text, opts);
   const seed = hash(text || 'x');
   const scenes = buildScenes(plan, opts.seconds || 0, seed);
-  const files = {}, blobs = {}, own = {};
+  const files = {}, blobs = {}, own = {}, rig = {};
   const add = async (key, canvas) => { const r = await toBlobURL(canvas); files[key] = r.url; blobs[key] = r.blob; };
   // characters
   const POSES = [['stand', 0], ['idle', 0], ['walk', 1], ['walk', 2], ['walk', 3], ['walk', 4], ['run', 1], ['run', 2], ['trip', 0], ['ground', 0], ['laugh', 1], ['laugh', 2], ['vanish', 0], ['angry', 0], ['sad', 0], ['shock', 0], ['talk', 0]];
   for (const ch of plan.chars) {
     const hasOwn = Object.keys(userFiles).some(k => k.indexOf('characters/' + ch.name + '/') === 0);
-    if (hasOwn) { own[ch.name] = true; continue; }
+    if (hasOwn) { own[ch.name] = true; rig[ch.name] = Object.keys(userFiles).some(k => k.indexOf('characters/' + ch.name + '/parts/') === 0 && /torso/.test(k)); continue; }
     for (const [pose, n] of POSES) {
       const cv = mk(256, 256); drawChar(cv.getContext('2d'), ch.sp, pose, n, plan.style);
       await add('characters/' + ch.name + '/' + ch.name + '_' + pose + (n ? '_' + n : '') + '.png', cv);
@@ -428,6 +429,10 @@ async function build(text, opts, userFiles) {
   }
   await add('lights/light_day.png', drawLight(false)); await add('lights/light_night.png', drawLight(true));
   Object.keys(userFiles).forEach(k => { files[k] = userFiles[k]; });
+  // skeleton characters: real fight moves (punch / kick / block / hit) instead of running in
+  scenes.forEach((sc, si) => { if (sc.act === 'fight' && sc.characters && sc.characters.length > 1 && sc.characters.every(c => rig[c.name])) {
+    const [a, b] = sc.characters; a.action = a.pose = (si % 2 ? 'kick' : 'punch'); a.start_x = 430; delete a.walk_to_x; a.face = 'right';
+    b.action = b.pose = (si % 3 === 0 ? 'block' : 'hit'); b.start_x = 590; delete b.walk_to_x; b.face = 'left'; sc.duration_seconds = Math.max(sc.duration_seconds || 4, 5); sc.hits = 1; } });
   // custom pictures: apply size words (big / tiny) through the engine's depth scale
   scenes.forEach(sc => (sc.characters || []).forEach(c => { const pc = plan.chars.find(x => x.name === c.name); if (pc && own[c.name]) { const f = pc.sp.big ? 1.2 : pc.sp.small ? 0.7 : 1, d = c.depth || 1; c.depth = (((0.5 + 0.5 * d) * f) - 0.5) / 0.5; } }));
   const faces = {}; plan.chars.forEach(ch => { faces[ch.name] = { custom: !!own[ch.name], skin: ch.sp.skin || ch.sp.col, iris: ch.sp.human ? ch.sp.shirt : (ch.species === 'cat' || ch.species === 'fox' ? '#ffb703' : '#2b2b3a') }; });

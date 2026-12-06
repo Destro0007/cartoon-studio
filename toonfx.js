@@ -199,7 +199,7 @@ TF.render = function (scene, frame) {
   // mouth flap while a character speaks (only when standing, so expressions stay)
   if (scene.speaker) {
     const ch = charByName(scene, scene.speaker), talkFrames = Math.round((scene.speakSecs || 2) * fps);
-    if (ch && ch._base === 'stand') ch.action = (frame < talkFrames && Math.floor(frame / 4) % 2) ? 'talk' : 'stand';
+    if (ch && (ch._base === 'stand' || ch._base === 'idle')) { const o = Math.sin(frame * 1.1) + Math.sin(frame * 0.53 + 1) > -0.2; ch.action = (frame < talkFrames && o) ? 'talk' : 'stand'; ch._talk = frame < talkFrames; }
   }
   // background spin (360 degrees = one full tile) and whip between places
   let pan = 0, blur = 0;

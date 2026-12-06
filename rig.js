@@ -1,0 +1,142 @@
+/* Rig: builds an animated skeleton character from separate body-part PNGs.
+   Files: characters/NAME/parts/NAME_<part>.png  (see the AI prompt). No AI needed at run time. */
+(function (root) {
+'use strict';
+const NAMES = ['head', 'head_talk', 'head_angry', 'head_sad', 'head_shock', 'head_laugh', 'torso', 'arm_upper', 'arm_lower', 'leg_upper', 'leg_lower', 'tail'];
+const cache = {};
+function trim(img) {
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const c = cv.getContext('2d'); c.drawImage(img, 0, 0);
+  let d; try { d = c.getImageData(0, 0, w, h).data; } catch (e) { return { cv, w, h }; }
+  // white background (no transparency): flood-remove near-white pixels connected to the border
+  if (d[3] > 250 && d[(w - 1) * 4 + 3] > 250) {
+    const white = i => d[i] > 238 && d[i + 1] > 238 && d[i + 2] > 238 && d[i + 3] > 250;
+    if (white(0)) {
+      const seen = new Uint8Array(w * h), st = [];
+      for (let x = 0; x < w; x++) { st.push(x, (h - 1) * w + x); }
+      for (let y = 0; y < h; y++) { st.push(y * w, y * w + w - 1); }
+      while (st.length) { const p = st.pop(); if (seen[p]) continue; seen[p] = 1; if (!white(p * 4)) continue; d[p * 4 + 3] = 0; const x = p % w; if (x > 0) st.push(p - 1); if (x < w - 1) st.push(p + 1); if (p >= w) st.push(p - w); if (p < w * (h - 1)) st.push(p + w); }
+      const id = c.createImageData(w, h); id.data.set(d); c.putImageData(id, 0, 0);
+    }
+  }
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return { cv, w, h };
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, o = document.createElement('canvas'); o.width = bw; o.height = bh;
+  o.getContext('2d').drawImage(cv, x0, y0, bw, bh, 0, 0, bw, bh);
+  return { cv: o, w: bw, h: bh };
+}
+function get(name, getImg) {
+  if (name in cache) return cache[name];
+  const p = {};
+  NAMES.forEach(n => { const im = getImg('characters/' + name + '/parts/' + name + '_' + n + '.png'); if (im && (im.naturalWidth || im.width)) p[n] = trim(im); });
+  const ok = p.head && p.torso && p.arm_upper && p.leg_upper;
+  if (!ok && Object.keys(p).length < 4) return null; // images may still be loading: do not cache
+  cache[name] = ok ? p : null; return cache[name];
+}
+const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+const seg = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+const ease = t => t * t * (3 - 2 * t);
+
+// pose returns joint angles. Positive = forward (towards the way the character faces).
+function pose(action, s, talking) {
+  const P = { x: 0, y: 0, rot: 0, head: 0, hv: '', f: [0.1, 0.25], b: [0.0, 0.2], af: [0.1, 0.25], ab: [0.0, 0.2], sq: 1, alpha: 1, tail: Math.sin(s / 6) * 0.25 };
+  const br = Math.sin(s / 12) * 0.02;
+  switch (action) {
+    case 'walk': { const ph = s / 12 * 2 * Math.PI, c = Math.cos(ph);
+      P.f = [0.55 * Math.sin(ph), Math.max(0, c) * 0.9]; P.b = [0.55 * Math.sin(ph + Math.PI), Math.max(0, -c) * 0.9];
+      P.af = [-0.5 * Math.sin(ph), 0.3 + 0.2 * Math.max(0, c)]; P.ab = [0.5 * Math.sin(ph), 0.3 + 0.2 * Math.max(0, -c)];
+      P.y = -Math.abs(Math.sin(ph)) * 0.014; P.rot = 0.05; P.head = -0.03 * Math.sin(ph * 2); break; }
+    case 'run': { const ph = s / 8 * 2 * Math.PI, c = Math.cos(ph);
+      P.f = [0.95 * Math.sin(ph), Math.max(0, c) * 1.5]; P.b = [0.95 * Math.sin(ph + Math.PI), Math.max(0, -c) * 1.5];
+      P.af = [-0.95 * Math.sin(ph), 1.3]; P.ab = [0.95 * Math.sin(ph), 1.3];
+      P.y = -Math.abs(Math.sin(ph)) * 0.035; P.rot = 0.24; P.head = -0.12; break; }
+    case 'punch': { const p = (s % 18) / 18;
+      const wind = seg(p, 0, 0.25), thr = seg(p, 0.25, 0.4), ret = seg(p, 0.62, 0.95);
+      const a = p < 0.25 ? lerp(0.1, -0.7, ease(wind)) : p < 0.62 ? lerp(-0.7, 1.5, ease(thr)) : lerp(1.5, 0.2, ease(ret));
+      const e = p < 0.25 ? lerp(0.3, 2.1, ease(wind)) : p < 0.62 ? lerp(2.1, 0.05, ease(thr)) : lerp(0.05, 1.9, ease(ret));
+      P.af = [a, e]; P.ab = [0.6, 1.9];
+      P.rot = p < 0.25 ? lerp(0, -0.12, wind) : p < 0.62 ? lerp(-0.12, 0.28, ease(thr)) : lerp(0.28, 0.05, ease(ret));
+      P.x = (p < 0.25 ? 0 : p < 0.62 ? lerp(0, 0.1, ease(thr)) : lerp(0.1, 0, ease(ret)));
+      P.f = [0.35, 0.3]; P.b = [-0.4, 0.25]; P.head = -0.05; P.hv = (p > 0.25 && p < 0.62) ? 'head_angry' : ''; break; }
+    case 'kick': { const p = (s % 22) / 22;
+      const up = p < 0.2 ? lerp(0, -0.5, seg(p, 0, 0.2)) : p < 0.55 ? lerp(-0.5, 1.55, ease(seg(p, 0.2, 0.4))) : lerp(1.55, 0.1, ease(seg(p, 0.6, 0.95)));
+      const kn = p < 0.2 ? lerp(0.1, 1.5, seg(p, 0, 0.2)) : p < 0.55 ? lerp(1.5, 0.05, ease(seg(p, 0.2, 0.4))) : lerp(0.05, 0.3, seg(p, 0.6, 0.95));
+      P.f = [up, kn]; P.b = [0, 0.1]; P.rot = p > 0.2 && p < 0.6 ? -0.3 : 0; P.af = [-0.9, 0.6]; P.ab = [1.0, 0.5]; P.x = p > 0.2 && p < 0.6 ? 0.06 : 0; P.hv = 'head_angry'; break; }
+    case 'block': P.af = [0.75, 2.2]; P.ab = [0.5, 2.4]; P.f = [0.3, 0.5]; P.b = [-0.3, 0.5]; P.y = 0.03; P.rot = -0.06; P.x = Math.sin(s * 1.7) * 0.004; P.hv = 'head_shock'; break;
+    case 'hit': { const p = Math.min(1, s / 14); const k = Math.sin(p * Math.PI);
+      P.rot = -0.45 * k; P.x = -0.12 * k * 1.0; P.af = [0.9 * k, 0.4]; P.ab = [0.7 * k, 0.4]; P.f = [0.2 * k, 0.5 * k]; P.b = [-0.2, 0.3]; P.head = -0.3 * k; P.hv = 'head_shock'; break; }
+    case 'trip': case 'ground': { const q = ease(Math.min(1, s / 14)), fl = Math.sin(s / 2.2) * (1 - q * 0.7);
+      P.rot = -1.5 * q; P.y = 0.5 * q; P.f = [0.8 * fl + 0.3 * q, 0.5]; P.b = [-0.8 * fl, 0.5]; P.af = [1.2 * fl + 0.6 * q, 0.8]; P.ab = [-1.1 * fl + 0.8, 0.8]; P.hv = 'head_shock'; P.head = -0.25 * q; P.x = -0.1 * q; break; }
+    case 'jump': { const p = (s % 28) / 28, air = Math.sin(seg(p, 0.2, 0.9) * Math.PI);
+      P.y = -air * 0.55 + (p < 0.2 ? Math.sin(p / 0.2 * Math.PI) * 0.05 : 0); P.sq = 1 - (p < 0.2 ? Math.sin(p / 0.2 * Math.PI) * 0.12 : 0) + air * 0.08;
+      P.af = [2.4 * air + 0.1, 0.4]; P.ab = [2.2 * air, 0.4]; P.f = [0.4 * air, 1.0 * air]; P.b = [-0.3 * air, 0.9 * air]; P.hv = 'head_laugh'; break; }
+    case 'wave': P.af = [2.7, 0.4 + 0.6 * Math.sin(s / 3)]; P.ab = [0.05, 0.25]; P.hv = 'head_laugh'; P.head = 0.04; break;
+    case 'laugh': { const b = Math.abs(Math.sin(s / 3.2));
+      P.y = -b * 0.02; P.head = -0.25; P.hv = (Math.floor(s / 4) % 2) ? 'head_laugh' : 'head_talk'; P.af = [0.5, 1.8 + b * 0.2]; P.ab = [0.4, 1.8]; P.rot = -0.1 + Math.sin(s / 3.2) * 0.04; break; }
+    case 'angry': P.hv = 'head_angry'; P.af = [0.15, 2.0]; P.ab = [0.2, 2.0]; P.rot = 0.1 + Math.sin(s * 1.9) * 0.015; P.f = [0.3, 0.2]; P.b = [-0.3, 0.2]; P.x = Math.sin(s * 2.3) * 0.004; break;
+    case 'sad': P.hv = 'head_sad'; P.head = 0.28; P.rot = 0.12; P.af = [0.15, 0.1]; P.ab = [0.05, 0.1]; P.y = 0.01 + br; break;
+    case 'shock': { const k = Math.min(1, s / 5); P.hv = 'head_shock'; P.y = -0.06 * Math.sin(k * Math.PI) * 1; P.rot = -0.12 * k; P.af = [0.9 * k, 0.3]; P.ab = [0.7 * k, 0.3]; P.x = -0.05 * k; break; }
+    case 'talk': case 'stand': case 'idle': default: {
+      P.rot = br; P.y = br * 0.5;
+      if (talking || action === 'talk') { P.af = [0.7 + 0.45 * Math.sin(s / 5), 1.1 + 0.5 * Math.sin(s / 3.7)]; P.ab = [0.15, 0.4]; P.head = Math.sin(s / 6) * 0.04; if (action === 'talk') P.hv = 'head_talk'; }
+      else { P.af = [0.08 + br, 0.25]; P.ab = [-0.03, 0.2]; }
+      break; }
+  }
+  return P;
+}
+
+// draw a limb chain: upper then lower. joint at top-centre of each part.
+function limb(c, up, lo, a1, a2, k, alpha, dark) {
+  c.save();
+  c.rotate(-a1);
+  if (dark) c.filter = 'brightness(0.72)';
+  const uw = up.w * k, uh = up.h * k;
+  c.drawImage(up.cv, -uw / 2, -uh * 0.06, uw, uh);
+  if (lo) { c.translate(0, uh * 0.9); c.rotate(a2 * (lo.knee ? 1 : -1)); const lw = lo.w * k, lh = lo.h * k; c.drawImage(lo.cv, -lw / 2, -lh * 0.06, lw, lh); }
+  c.restore();
+}
+
+// Draw the character. x = ground centre, g = ground y, H = wanted standing height in px.
+function draw(c, name, getImg, o) {
+  const P = get(name, getImg); if (!P) return null;
+  const quad = P.torso.w > P.torso.h * 1.25;
+  const legH = (P.leg_upper.h + (P.leg_lower ? P.leg_lower.h * 0.9 : 0)) * 0.9;
+  const total = legH + P.torso.h * (quad ? 1 : 0.94) + P.head.h * (quad ? 0.5 : 0.85);
+  const k = o.H / total, pz = pose(o.action, o.f, o.talking);
+  const hipY = o.g - legH * k, unit = o.H;
+  const legLo = P.leg_lower ? { cv: P.leg_lower.cv, w: P.leg_lower.w, h: P.leg_lower.h, knee: true } : null;
+  const armLo = P.arm_lower ? { cv: P.arm_lower.cv, w: P.arm_lower.w, h: P.arm_lower.h, knee: false } : null;
+  c.save();
+  c.globalAlpha *= pz.alpha;
+  let hx = o.x + pz.x * unit, hy = hipY + pz.y * unit;
+  if (o.action === 'trip' || o.action === 'ground') hy = Math.min(o.g - P.torso.w * k * 0.4, hipY + pz.y * unit);
+  c.translate(hx, hy);
+  const tw = P.torso.w * k, th = P.torso.h * k;
+  // hip and shoulder joints inside the torso (torso image: bottom = hip, top 12% = shoulder)
+  const hipJ = quad ? [-tw * 0.3, -th * 0.18] : [0, -th * 0.06], shJ = quad ? [tw * 0.3, -th * 0.2] : [0, -th * 0.88];
+  const legs = (side, dark) => { c.save(); c.translate(hipJ[0], hipJ[1]); const a = side === 'f' ? pz.f : pz.b; limb(c, P.leg_upper, legLo, a[0], a[1], k, 1, dark); c.restore(); };
+  const arms = (side, dark) => { c.save(); c.translate(shJ[0], shJ[1]); const a = side === 'f' ? pz.af : pz.ab; limb(c, P.arm_upper, armLo, a[0], a[1], k, 1, dark); c.restore(); };
+  // back limbs
+  legs('b', true); arms('b', true);
+  // torso (+ tail) rotates around the hip
+  c.save(); c.translate(hipJ[0], hipJ[1]); c.rotate(pz.rot); c.scale(1, pz.sq); c.translate(-hipJ[0], -hipJ[1]);
+  if (P.tail) { c.save(); c.translate(quad ? -tw * 0.45 : -tw * 0.3, quad ? -th * 0.5 : -th * 0.15); c.rotate(pz.tail); const w = P.tail.w * k, h = P.tail.h * k; c.drawImage(P.tail.cv, -w * 0.9, -h * 0.5, w, h); c.restore(); }
+  c.drawImage(P.torso.cv, -tw / 2, -th * 0.94, tw, th);
+  // head on the neck
+  const hv = (pz.hv && P[pz.hv]) ? P[pz.hv] : P.head;
+  const hw = hv.w * k, hh = hv.h * k;
+  c.save(); c.translate(quad ? tw * 0.38 : 0, quad ? -th * 0.75 : -th * 0.9); c.rotate(pz.head);
+  c.drawImage(hv.cv, -hw / 2, -hh * 0.92, hw, hh); c.restore();
+  c.restore();
+  // front limbs on top
+  legs('f', false);
+  c.save(); c.translate(0, 0);
+  // arms follow the torso lean
+  c.translate(hipJ[0], hipJ[1]); c.rotate(pz.rot); c.translate(-hipJ[0], -hipJ[1]); arms('f', false); c.restore();
+  c.restore();
+  return { k, h: total * k, w: tw };
+}
+root.Rig = { draw, get, reset: () => { for (const k in cache) delete cache[k]; }, has: (n, g) => !!get(n, g), pose };
+})(window);

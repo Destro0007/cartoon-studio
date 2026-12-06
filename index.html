@@ -186,6 +186,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
 <!-- JSZip -->
 <script src="jszip.min.js"></script>
 <script src="sfx-library.js"></script>
+<script src="rig.js"></script>
 <script src="music-engine.js"></script>
 <script src="toonmaker.js"></script>
 <script src="toonfx.js"></script>
@@ -386,7 +387,7 @@ async function startAnimation() {
   document.getElementById('loadingText').textContent = 'Loading images…';
 
   // Preload all images
-  _images = {};
+  _images = {}; if (window.Rig) Rig.reset();
   const keys = Object.keys(_zipData);
   let loaded = 0;
   await Promise.all(keys.map(k => new Promise(resolve => {
@@ -776,6 +777,17 @@ function drawCharacter(scene, ch, frame, fps) {
     x = startX + (endX - startX) * eased;
   }
 
+  if (window.Rig && Rig.has(name, getImg)) {
+    const sc = 0.5 + depth * 0.5, Hh = 330 * sc;
+    drawShadow(x, groundY + 5, Hh * 0.22, 6);
+    ctx.save();
+    if (ch.face === 'left') { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
+    if (action === 'vanish') ctx.globalAlpha = Math.max(0, 1 - localFrame / fps);
+    Rig.draw(ctx, name, getImg, { x, g: groundY, H: Hh, action, f: localFrame, talking: !!ch._talk });
+    ctx.restore();
+    if (action === 'run') drawSpeedLines(x, groundY - Hh * 0.45, Hh * 0.5, ch.face);
+    return;
+  }
   const poseImg = getPose(name, action, localFrame, fps);
   if (!poseImg) return;
 
@@ -831,6 +843,28 @@ function drawCharacter(scene, ch, frame, fps) {
     scaleY = scale * (1 - Math.abs(laughPhase) * 0.05);
   }
 
+  // ── EXTRA LIFE: hops (frog/bunny), leg swing, talk bob, breathing ──
+  const hopper = /^(frog|bunny)$/.test(ch.species || '');
+  const moving = action === 'walk' || action === 'run';
+  let legPhase = 0, legAmp = 0, hopImg = null;
+  if (moving && hopper) {
+    const per = action === 'run' ? 11 : 16, ph = (localFrame % per) / per;
+    const air = Math.sin(Math.min(1, ph / 0.75) * Math.PI);
+    bounce = (ph < 0.75 ? air : 0) * (action === 'run' ? 80 : 56) * scale;
+    if (ph < 0.75) { scaleY = scale * (1 + 0.16 * air); scaleX = scale * (1 - 0.10 * air); }
+    else { const k = Math.sin((ph - 0.75) / 0.25 * Math.PI); scaleY = scale * (1 - 0.22 * k); scaleX = scale * (1 + 0.20 * k); }
+    leanAngle = (ch.face === 'left' ? 1 : -1) * 0.05 * (ph < 0.75 ? 1 : 0);
+    hopImg = getImg(`characters/${name}/${name}_stand.png`);
+  } else if (moving) {
+    legPhase = localFrame / (action === 'run' ? 2.5 : 5) * Math.PI;
+    legAmp = action === 'run' ? 0.5 : 0.28;
+  } else if (action === 'talk' || ch._talk) {
+    bounce += Math.abs(Math.sin(localFrame * 0.7)) * 2.5 * scale;
+  } else if (action === 'stand' || action === 'idle') {
+    scaleY *= 1 + Math.sin(localFrame / 10) * 0.012; scaleX *= 1 - Math.sin(localFrame / 10) * 0.008;
+  }
+  const poseImg2 = hopImg || poseImg;
+
   // Character image dimensions
   const baseW = poseImg.width || poseImg.naturalWidth || 200;
   const baseH = poseImg.height || poseImg.naturalHeight || 400;
@@ -876,8 +910,25 @@ function drawCharacter(scene, ch, frame, fps) {
   }
 
   // Draw character
-  const drawImg = getBitmap(poseKey) || poseImg;
-  ctx.drawImage(drawImg, drawX, drawY, drawW, drawH);
+  const drawImg = (hopImg ? getBitmap(Object.keys(_images).find(k => _images[k] === hopImg)) : null) || getBitmap(poseKey) || poseImg;
+  if (legAmp > 0 && ctx.drawImage) {
+    // slice sprite: upper body stays, left and right legs swing opposite around the hip
+    const iw = drawImg.width || drawImg.naturalWidth, ih = drawImg.height || drawImg.naturalHeight;
+    const hip = 0.60, hipY = drawY + drawH * hip, cx = drawX + drawW / 2, sh = ih * hip, lh = ih - sh;
+    const upper = Math.abs(Math.sin(legPhase)) * 3 * scale;
+    ctx.drawImage(drawImg, 0, 0, iw, sh + 1, drawX, drawY - upper, drawW, drawH * hip + 1);
+    for (let side = 0; side < 2; side++) {
+      const sw = iw / 2, sgn = side ? 1 : -1, sw2 = drawW / 2;
+      const a = Math.sin(legPhase + (side ? Math.PI : 0)) * legAmp;
+      const lift = Math.max(0, Math.cos(legPhase + (side ? Math.PI : 0))) * 10 * scale;
+      ctx.save();
+      ctx.translate(cx + (side ? 0 : 0), hipY - upper);
+      ctx.rotate(a);
+      ctx.translate(0, lift ? -lift * 0.5 : 0);
+      ctx.drawImage(drawImg, side ? sw : 0, sh, sw + (side ? 0 : 1), lh, side ? 0 : -sw2, 0, sw2 + (side ? 0 : 1), drawH * (1 - hip));
+      ctx.restore();
+    }
+  } else ctx.drawImage(drawImg, drawX, drawY, drawW, drawH);
   ctx.restore();
 
   // ── SPEED LINES for run ───────────────────────────────────────
