@@ -305,7 +305,9 @@ function parse(text, opts) {
     let actors = chars.filter(c => new RegExp('\\b' + c.label + '\\b|\\b(' + (WORDS[c.species] || c.species) + ')s?\\b', 'i').test(p));
     if (/\b(everyone|all|friends|team|crowd)\b/i.test(p)) actors = chars.slice();
     else if (/\b(they|both|together)\b/i.test(p) || !actors.length) actors = chars.slice(0, Math.max(2, actors.length));
-    if (actors.length === 1 && chars.length > 1) actors = actors.concat(chars.filter(c => c !== actors[0]).slice(0, 1));
+    if (act === 'trip' && actors.length > 1) { const vm = p.match(/\b(fall|falls|fell|trip|trips|tripped|slip|slips|stumble|stumbles|crash|crashes)\b/i); if (vm) { const before = p.slice(0, vm.index); let best = null, bi = -1; actors.forEach(c => { const i = before.toLowerCase().lastIndexOf(c.label.toLowerCase()); if (i > bi) { bi = i; best = c; } }); if (best) actors = [best].concat(actors.filter(c => c !== best)); } }
+    if (/\balone\b/i.test(p) && actors.length >= 1) actors = actors.slice(0, 1);
+    else if (actors.length === 1 && chars.length > 1) actors = actors.concat(chars.filter(c => c !== actors[0]).slice(0, 1));
     const quote = (p.match(/["“]([^"”]{2,90})["”]/) || [])[1];
     const mood = (MOODS.find(x => x[1].test(p)) || [null, null])[0] || (night ? 'tense' : 'peaceful');
     const wNow = (WEATHER.find(w => w[1].test(p)) || [null])[0];
