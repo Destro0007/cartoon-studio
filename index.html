@@ -76,6 +76,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
 #progressBar{flex:1;height:4px;background:#ffffff22;border-radius:2px;overflow:hidden}
 #progressFill{height:100%;background:linear-gradient(90deg,#7c3aed,#06b6d4);width:0%;transition:width .1s}
 #playBtn{background:linear-gradient(135deg,#7c3aed,#4f46e5);border:0;color:#fff;border-radius:12px;padding:10px 20px;font-size:16px;font-weight:900;cursor:pointer;white-space:nowrap}
+#clipsBtn{background:#7c3aed;border:0;color:#fff;border-radius:12px;padding:10px 16px;font-size:13px;font-weight:800;cursor:pointer}
 #exportBtn{background:#059669;border:0;color:#fff;border-radius:12px;padding:10px 16px;font-size:13px;font-weight:800;cursor:pointer}
 #exportProgress{font-size:11px;color:#34d399;display:none}
 .loading-screen{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
@@ -177,6 +178,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
     <div class="player-ui">
       <div id="progressBar"><div id="progressFill"></div></div>
       <button id="playBtn" onclick="togglePlay()">⏸ Pause</button>
+      <button id="clipsBtn" onclick="ToonClips.open()">🎞 Clips</button>
       <button id="exportBtn" onclick="exportVideo()">⬇ MP4</button>
     </div>
     <div id="exportProgress" style="position:absolute;bottom:64px;right:16px;background:#000000cc;border-radius:8px;padding:6px 12px">Recording…</div>
@@ -187,6 +189,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
 <script src="jszip.min.js"></script>
 <script src="sfx-library.js"></script>
 <script src="rig.js"></script>
+<script src="clips.js"></script>
 <script src="music-engine.js"></script>
 <script src="toonmaker.js"></script>
 <script src="toonfx.js"></script>
@@ -519,7 +522,10 @@ function tick() {
   const scene = _engine.scenes[_engine.sceneIdx];
   if (!scene) { _engine.playing = false; return; }
 
-  ToonFX.render(scene, _engine.frame);
+  if (window.ToonClips && ToonClips.has(_engine.sceneIdx)) {
+    if (_engine.frame === 0) ToonClips.start(_engine.sceneIdx);
+    if (!ToonClips.draw(ctx, _engine.sceneIdx)) ToonFX.render(scene, _engine.frame);
+  } else ToonFX.render(scene, _engine.frame);
   if (_engine.frame === 0) ToonMaker.onScene(scene, _tmAudio);
   if (scene.caption && window._tmCaps !== false) drawCaption(scene.caption);
   if (ToonFX.hit()) return;
