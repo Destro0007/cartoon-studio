@@ -403,13 +403,13 @@ async function build(text, opts, userFiles) {
   const plan = parse(text, opts);
   const seed = hash(text || 'x');
   const scenes = buildScenes(plan, opts.seconds || 0, seed);
-  const files = {}, blobs = {};
+  const files = {}, blobs = {}, own = {};
   const add = async (key, canvas) => { const r = await toBlobURL(canvas); files[key] = r.url; blobs[key] = r.blob; };
   // characters
   const POSES = [['stand', 0], ['idle', 0], ['walk', 1], ['walk', 2], ['walk', 3], ['walk', 4], ['run', 1], ['run', 2], ['trip', 0], ['ground', 0], ['laugh', 1], ['laugh', 2], ['vanish', 0], ['angry', 0], ['sad', 0], ['shock', 0], ['talk', 0]];
   for (const ch of plan.chars) {
     const hasOwn = Object.keys(userFiles).some(k => k.indexOf('characters/' + ch.name + '/') === 0);
-    if (hasOwn) continue;
+    if (hasOwn) { own[ch.name] = true; continue; }
     for (const [pose, n] of POSES) {
       const cv = mk(256, 256); drawChar(cv.getContext('2d'), ch.sp, pose, n, plan.style);
       await add('characters/' + ch.name + '/' + ch.name + '_' + pose + (n ? '_' + n : '') + '.png', cv);
@@ -428,7 +428,9 @@ async function build(text, opts, userFiles) {
   }
   await add('lights/light_day.png', drawLight(false)); await add('lights/light_night.png', drawLight(true));
   Object.keys(userFiles).forEach(k => { files[k] = userFiles[k]; });
-  const faces = {}; plan.chars.forEach(ch => { faces[ch.name] = { skin: ch.sp.skin || ch.sp.col, iris: ch.sp.human ? ch.sp.shirt : (ch.species === 'cat' || ch.species === 'fox' ? '#ffb703' : '#2b2b3a') }; });
+  // custom pictures: apply size words (big / tiny) through the engine's depth scale
+  scenes.forEach(sc => (sc.characters || []).forEach(c => { const pc = plan.chars.find(x => x.name === c.name); if (pc && own[c.name]) { const f = pc.sp.big ? 1.2 : pc.sp.small ? 0.7 : 1, d = c.depth || 1; c.depth = (((0.5 + 0.5 * d) * f) - 0.5) / 0.5; } }));
+  const faces = {}; plan.chars.forEach(ch => { faces[ch.name] = { custom: !!own[ch.name], skin: ch.sp.skin || ch.sp.col, iris: ch.sp.human ? ch.sp.shirt : (ch.species === 'cat' || ch.species === 'fox' ? '#ffb703' : '#2b2b3a') }; });
   const sceneData = { faces, fps: 24, canvas_width: 1024, canvas_height: 576, ground_y: 430, title: plan.title, style: plan.style, scenes };
   return { sceneData, files, blobs, plan };
 }

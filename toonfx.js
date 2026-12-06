@@ -79,8 +79,37 @@ function drawPop(c) {
 }
 
 // ---------- eye close-up cut-away ----------
+function headBox(img) {
+  if (img._tmBox) return img._tmBox;
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const x = cv.getContext('2d'); x.drawImage(img, 0, 0);
+  let minX = w, maxX = 0, minY = h, maxY = 0;
+  try { const d = x.getImageData(0, 0, w, h).data; for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) if (d[(yy * w + xx) * 4 + 3] > 24) { if (xx < minX) minX = xx; if (xx > maxX) maxX = xx; if (yy < minY) minY = yy; if (yy > maxY) maxY = yy; } } catch (e) { minX = 0; maxX = w; minY = 0; maxY = h; }
+  if (maxX <= minX) { minX = 0; maxX = w; minY = 0; maxY = h; }
+  const bw = maxX - minX, bh = maxY - minY;
+  return (img._tmBox = { x: minX, y: minY, w: bw, h: Math.max(8, bh * 0.64) });
+}
+function drawCustomFace(scene, who, expr, localT, face) {
+  const key = 'characters/' + who + '/' + who + '_' + (expr === 'angry' || expr === 'sad' || expr === 'shock' ? expr : 'stand') + '.png';
+  const img = getImg(key) || getImg('characters/' + who + '/' + who + '_stand.png');
+  if (!img) return false;
+  const c = ctx, b = headBox(img);
+  c.save();
+  c.filter = 'blur(7px)'; c.drawImage(_bgCache, -300, -170, W * 1.6, H * 1.6); c.filter = 'none';
+  c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, 0, W, H);
+  const z = 1 + Math.min(localT, 2) * 0.05;
+  let dw = Math.min(700, 420 * (b.w / b.h)), dh = dw * (b.h / b.w);
+  if (dh > 420) { dh = 420; dw = dh * (b.w / b.h); }
+  c.translate(W / 2, H / 2); c.scale(z, z);
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  c.drawImage(img, b.x, b.y, b.w, b.h, -dw / 2, -dh / 2, dw, dh);
+  if (expr === 'angry' || expr === 'shock' || expr === 'sad') { const dy = (localT * 120) % 120; c.fillStyle = '#6ec6ff'; c.strokeStyle = '#1d1d2b'; c.lineWidth = 5; const sx = dw / 2 - 30; c.beginPath(); c.moveTo(sx, -dh / 2 + dy); c.quadraticCurveTo(sx + 26, -dh / 2 + 45 + dy, sx, -dh / 2 + 62 + dy); c.quadraticCurveTo(sx - 26, -dh / 2 + 45 + dy, sx, -dh / 2 + dy); c.fill(); c.stroke(); }
+  c.restore();
+  return true;
+}
 function drawEyes(scene, who, expr, localT) {
   const face = ((_sceneData.faces || {})[who]) || { skin: '#f3c7a1', iris: '#3a86ff' };
+  if (face.custom && drawCustomFace(scene, who, expr, localT, face)) return;
   const c = ctx;
   c.save();
   c.filter = 'blur(7px)'; c.drawImage(_bgCache, -300, -170, W * 1.6, H * 1.6); c.filter = 'none';
