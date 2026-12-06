@@ -14,9 +14,9 @@
     const r = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * r, h = v.videoHeight * r;
     ctx.drawImage(v, (W - w) / 2, (H - h) / 2, w, h); return true;
   };
-  C.set = (i, url) => new Promise((res, rej) => {
+  C.set = (i, url, blob) => new Promise((res, rej) => {
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.crossOrigin = 'anonymous'; v.preload = 'auto';
-    v.onloadeddata = () => { C.clips[i] = { v, url }; res(); }; v.onerror = () => rej(new Error('Clip could not be loaded')); v.src = url;
+    v.onloadeddata = () => { C.clips[i] = { v, url }; if (blob) C.save(i, blob); res(); }; v.onerror = () => rej(new Error('Clip could not be loaded')); v.src = url;
   });
   C.motionPrompt = sc => {
     const cap = n => n ? n.charAt(0).toUpperCase() + n.slice(1) : '', cs = sc.characters || [], a = cs[0], b = cs[1];
@@ -62,7 +62,7 @@
     if (C.server) {
       onStatus('Server is making AI in-between frames…'); const mid = C.frameImage(i, Math.round(sc.frames / 2));
       const r = await fetch(C.server.replace(/\/+$/, '') + '/interpolate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keys: [A.src, mid, B.src], frames: sc.frames }) });
-      if (!r.ok) throw new Error('Server error ' + r.status + ' ' + (await r.text()).slice(0, 80)); await C.set(i, URL.createObjectURL(await r.blob())); onStatus('AI in-between clip ready ✔'); return;
+      if (!r.ok) throw new Error('Server error ' + r.status + ' ' + (await r.text()).slice(0, 80)); { const bl = await r.blob(); await C.set(i, URL.createObjectURL(bl), bl); } onStatus('AI in-between clip ready ✔'); return;
     }
     await new Promise(r => setTimeout(r, 30)); const fr = C.inbetween(A, B, sc.frames); C.clips[i] = { frames: fr }; onStatus('In-between clip ready ✔');
   };
@@ -76,7 +76,7 @@
       const base = C.server.replace(/\/+$/, ''), prompt0 = (document.getElementById('clipPrompt' + i) || {}).value || C.motionPrompt(sc), t1 = Date.now(), tm1 = setInterval(() => onStatus('Your server is generating… ' + Math.round((Date.now() - t1) / 1000) + 's'), 1000);
       try {
         const r = await fetch(base + '/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ first, last, prompt: prompt0, seconds: Math.round(sc.frames / 24) }) });
-        if (!r.ok) throw new Error('Server error ' + r.status); await C.set(i, URL.createObjectURL(await r.blob())); onStatus('Clip ready ✔');
+        if (!r.ok) throw new Error('Server error ' + r.status); { const bl = await r.blob(); await C.set(i, URL.createObjectURL(bl), bl); } onStatus('Clip ready ✔');
       } finally { clearInterval(tm1); } return;
     }
     await loadPuter(); onStatus(C.test ? 'Test mode (no credits)…' : 'Generating… this can take a few minutes');
@@ -85,10 +85,17 @@
     try {
       const prompt = (document.getElementById('clipPrompt' + i) || {}).value || C.motionPrompt(sc);
       const vid = C.test ? await root.puter.ai.txt2vid(prompt, true) : await root.puter.ai.txt2vid(prompt, opt);
-      const blob = await (await fetch(vid.src)).blob(); await C.set(i, URL.createObjectURL(blob)); onStatus('Clip ready ✔');
+      const blob = await (await fetch(vid.src)).blob(); await C.set(i, URL.createObjectURL(blob), blob); onStatus('Clip ready ✔');
     } finally { clearInterval(tm); }
   };
 
+  // ---- saved clips (IndexedDB) so they survive closing the app ----
+  const key = i => { const sc = E().scenes[i]; return (sc.id || '') + '|' + (sc.caption || '') + '|' + i; };
+  const db = () => new Promise((res, rej) => { const r = indexedDB.open('toonclips', 1); r.onupgradeneeded = () => r.result.createObjectStore('c'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const tx = async (mode, f) => { try { const d = await db(); return await new Promise((res, rej) => { const t = d.transaction('c', mode), q = f(t.objectStore('c')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); } catch (e) { return null; } };
+  C.save = (i, blob) => tx('readwrite', o => o.put(blob, key(i)));
+  C.drop = i => tx('readwrite', o => o.delete(key(i)));
+  C.restore = async () => { const e = E(); if (!e) return 0; let n = 0; for (let i = 0; i < e.scenes.length; i++) { const b = await tx('readonly', o => o.get(key(i))); if (b) { try { await C.set(i, URL.createObjectURL(b)); n++; } catch (x) {} } } return n; };
   // ---- UI ----
   C.open = () => {
     const e = E(); if (!e || !e.scenes.length) { alert('Make or load a cartoon first.'); return; } e.playing = false;
@@ -118,7 +125,7 @@
   const st = (i, t) => { const s = document.getElementById('clipSt' + i); if (s) s.textContent = t; };
   C.gen = async i => { if (C.busy[i]) return; C.busy[i] = 1; try { await C.generate(i, t => st(i, t)); } catch (e) { st(i, '⚠ ' + (e && (e.message || e.code) || e)); } C.busy[i] = 0; };
   C.loc = async i => { if (C.busy[i]) return; C.busy[i] = 1; try { await C.local(i, t => st(i, t)); } catch (e) { st(i, '⚠ ' + (e && e.message || e)); } C.busy[i] = 0; };
-  C.imp = async (i, f) => { if (!f) return; try { await C.set(i, URL.createObjectURL(f)); st(i, 'Clip attached ✔'); } catch (e) { st(i, '⚠ ' + e.message); } };
-  C.del = i => { delete C.clips[i]; st(i, 'Removed'); };
+  C.imp = async (i, f) => { if (!f) return; try { await C.set(i, URL.createObjectURL(f), f); st(i, 'Clip attached ✔'); } catch (e) { st(i, '⚠ ' + e.message); } };
+  C.del = i => { delete C.clips[i]; C.drop(i); st(i, 'Removed'); };
   C.saveFrames = i => { const sc = E().scenes[i]; [['first', 2], ['last', Math.max(3, sc.frames - 3)]].forEach(p => { const a = document.createElement('a'); a.href = C.frameImage(i, p[1]); a.download = 'shot' + (i + 1) + '_' + p[0] + '.jpg'; a.click(); }); };
 })(typeof window !== 'undefined' ? window : this);

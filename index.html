@@ -483,6 +483,7 @@ function buildScenes() {
     return { ...sc, frames, fps, _world, _chars };
   });
   _engine.totalFrames = _engine.scenes.reduce((s, sc) => s + sc.frames, 0);
+  if (window.ToonClips) { ToonClips.clips = {}; ToonClips.restore(); }
 }
 
 function startLoop() {
