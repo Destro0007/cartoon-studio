@@ -5,9 +5,11 @@
   const E = () => (typeof _engine !== 'undefined' ? _engine : null), cv = () => document.getElementById('animCanvas');
 
   C.has = i => !!C.clips[i];
-  C.start = i => { const c = C.clips[i]; if (!c) return; try { c.v.currentTime = 0; c.v.play().catch(() => {}); } catch (e) {} };
+  C.start = i => { const c = C.clips[i]; if (!c || c.frames) return; try { c.v.currentTime = 0; c.v.play().catch(() => {}); } catch (e) {} };
   C.draw = (ctx, i) => {
-    const c = C.clips[i]; if (!c) return false; const v = c.v, W = ctx.canvas.width, H = ctx.canvas.height;
+    const c = C.clips[i]; if (!c) return false;
+    if (c.frames) { const e = E(), f = c.frames[Math.min(c.frames.length - 1, e.frame)]; ctx.drawImage(f, 0, 0, ctx.canvas.width, ctx.canvas.height); return true; }
+    const v = c.v, W = ctx.canvas.width, H = ctx.canvas.height;
     if (v.readyState < 2) return false;
     const r = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * r, h = v.videoHeight * r;
     ctx.drawImage(v, (W - w) / 2, (H - h) / 2, w, h); return true;
@@ -27,8 +29,37 @@
   // render scene at a given frame and return a JPEG data URL (used as first / last frame)
   C.frameImage = (i, f) => {
     const e = E(), sc = e.scenes[i], keep = [e.sceneIdx, e.frame, e.playing];
-    e.sceneIdx = i; e.frame = f; ToonFX.render(sc, f);
+    e.sceneIdx = i; e.frame = f; const ev = sc.events; sc.events = []; ToonFX.reset(); ToonFX.render(sc, f); ToonFX.reset(); sc.events = ev;
     const url = cv().toDataURL('image/jpeg', 0.9); e.sceneIdx = keep[0]; e.frame = keep[1]; e.playing = keep[2]; return url;
+  };
+  // ---- Option 1: pure-code, offline in-betweening (block-matching motion + two-way warp, no AI) ----
+  const px = (im, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h); return x.getImageData(0, 0, w, h); };
+  C.inbetween = (A, B, n, W, H) => {
+    W = W || 512; H = H || 288; const a = px(A, W, H), b = px(B, W, H), bs = 8, R = 20, bw = Math.ceil(W / bs), bh = Math.ceil(H / bs);
+    const g = d => { const o = new Float32Array(W * H); for (let i = 0; i < W * H; i++) o[i] = d.data[i * 4] * .3 + d.data[i * 4 + 1] * .59 + d.data[i * 4 + 2] * .11; return o; }, ga = g(a), gb = g(b);
+    const fx = new Float32Array(bw * bh), fy = new Float32Array(bw * bh);
+    for (let by = 0; by < bh; by++) for (let bx = 0; bx < bw; bx++) {
+      let best = 1e12, bdx = 0, bdy = 0; const x0 = bx * bs, y0 = by * bs;
+      for (let dy = -R; dy <= R; dy += 2) for (let dx = -R * 2; dx <= R * 2; dx += 2) {
+        let sad = 0; for (let y = 0; y < bs; y += 2) { const yy = y0 + y, y1 = yy + dy; if (yy >= H || y1 < 0 || y1 >= H) { sad += 2000; continue; } for (let x = 0; x < bs; x += 2) { const xx = x0 + x, x1 = xx + dx; if (xx >= W || x1 < 0 || x1 >= W) { sad += 255; continue; } sad += Math.abs(ga[yy * W + xx] - gb[y1 * W + x1]); } }
+        sad += (Math.abs(dx) + Math.abs(dy)) * 0.6; if (sad < best) { best = sad; bdx = dx; bdy = dy; }
+      } fx[by * bw + bx] = bdx; fy[by * bw + bx] = bdy;
+    }
+    const samp = (arr, x, y) => { const gx = Math.max(0, Math.min(bw - 1.001, x / bs - .5)), gy = Math.max(0, Math.min(bh - 1.001, y / bs - .5)), x0 = gx | 0, y0 = gy | 0, tx = gx - x0, ty = gy - y0; return (arr[y0 * bw + x0] * (1 - tx) + arr[y0 * bw + x0 + 1] * tx) * (1 - ty) + (arr[(y0 + 1) * bw + x0] * (1 - tx) + arr[(y0 + 1) * bw + x0 + 1] * tx) * ty; };
+    const bil = (d, x, y, o, k) => { x = Math.max(0, Math.min(W - 1.001, x)); y = Math.max(0, Math.min(H - 1.001, y)); const x0 = x | 0, y0 = y | 0, tx = x - x0, ty = y - y0, i = (y0 * W + x0) * 4, j = i + W * 4; for (let c = 0; c < 3; c++) o[k + c] = (d[i + c] * (1 - tx) + d[i + 4 + c] * tx) * (1 - ty) + (d[j + c] * (1 - tx) + d[j + 4 + c] * tx) * ty; };
+    const out = [], tmpA = [0, 0, 0], tmpB = [0, 0, 0];
+    for (let f = 0; f < n; f++) {
+      const t = n <= 1 ? 0 : f / (n - 1), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), od = x.createImageData(W, H);
+      for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) {
+        const vx = samp(fx, xx, y), vy = samp(fy, xx, y); bil(a.data, xx - t * vx, y - t * vy, tmpA, 0); bil(b.data, xx + (1 - t) * vx, y + (1 - t) * vy, tmpB, 0);
+        const k = (y * W + xx) * 4; od.data[k] = tmpA[0] * (1 - t) + tmpB[0] * t; od.data[k + 1] = tmpA[1] * (1 - t) + tmpB[1] * t; od.data[k + 2] = tmpA[2] * (1 - t) + tmpB[2] * t; od.data[k + 3] = 255;
+      } x.putImageData(od, 0, 0); out.push(c);
+    } return out;
+  };
+  const loadImg = u => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = u; });
+  C.local = async (i, onStatus) => {
+    const sc = E().scenes[i]; onStatus('Making in-between frames…'); const A = await loadImg(C.frameImage(i, 2)), B = await loadImg(C.frameImage(i, Math.max(3, sc.frames - 3)));
+    await new Promise(r => setTimeout(r, 30)); const fr = C.inbetween(A, B, sc.frames); C.clips[i] = { frames: fr }; onStatus('In-between clip ready ✔');
   };
   const loadPuter = () => new Promise((res, rej) => {
     if (root.puter) return res(); const s = document.createElement('script'); s.src = 'https://js.puter.com/v2/'; s.onload = res; s.onerror = () => rej(new Error('Could not reach Puter (need internet)')); document.head.appendChild(s);
@@ -70,6 +101,7 @@
         '<textarea id="clipPrompt' + i + '" rows="3" style="width:100%;background:#0d0d1c;color:#ddd;border:1px solid #333;border-radius:8px;padding:6px">' + C.motionPrompt(sc).replace(/</g, '&lt;') + '</textarea>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="ToonClips.gen(' + i + ')" style="background:#7c3aed;color:#fff;border:0;border-radius:8px;padding:8px 12px">✨ Generate</button>' +
         '<label style="background:#2a2a44;color:#fff;border-radius:8px;padding:8px 12px">📂 Import MP4<input type="file" accept="video/*" style="display:none" onchange="ToonClips.imp(' + i + ',this.files[0])"></label>' +
+        '<button onclick="ToonClips.loc(' + i + ')" style="background:#0e7490;color:#fff;border:0;border-radius:8px;padding:8px 12px">⚙ Offline in-between</button>' +
         '<button onclick="ToonClips.saveFrames(' + i + ')" style="background:#2a2a44;color:#fff;border:0;border-radius:8px;padding:8px 12px">⬇ First/last frames</button>' +
         '<button onclick="ToonClips.del(' + i + ')" style="background:#442a2a;color:#fff;border:0;border-radius:8px;padding:8px 12px">Remove clip</button>' +
         '<span id="clipSt' + i + '" style="align-self:center;opacity:.85">' + (C.has(i) ? 'Clip attached ✔' : '') + '</span></div></div>';
@@ -80,6 +112,7 @@
   C.ping = async () => { const o = document.getElementById('clipPing'), b = (C.server || '').replace(/\/+$/, ''); o.textContent = 'Checking…'; try { const r = await fetch(b + '/ping'); o.textContent = r.ok ? '✔ Server is ready' : '⚠ Server answered ' + r.status; } catch (e) { o.textContent = '⚠ Cannot reach the server'; } };
   const st = (i, t) => { const s = document.getElementById('clipSt' + i); if (s) s.textContent = t; };
   C.gen = async i => { if (C.busy[i]) return; C.busy[i] = 1; try { await C.generate(i, t => st(i, t)); } catch (e) { st(i, '⚠ ' + (e && (e.message || e.code) || e)); } C.busy[i] = 0; };
+  C.loc = async i => { if (C.busy[i]) return; C.busy[i] = 1; try { await C.local(i, t => st(i, t)); } catch (e) { st(i, '⚠ ' + (e && e.message || e)); } C.busy[i] = 0; };
   C.imp = async (i, f) => { if (!f) return; try { await C.set(i, URL.createObjectURL(f)); st(i, 'Clip attached ✔'); } catch (e) { st(i, '⚠ ' + e.message); } };
   C.del = i => { delete C.clips[i]; st(i, 'Removed'); };
   C.saveFrames = i => { const sc = E().scenes[i]; [['first', 2], ['last', Math.max(3, sc.frames - 3)]].forEach(p => { const a = document.createElement('a'); a.href = C.frameImage(i, p[1]); a.download = 'shot' + (i + 1) + '_' + p[0] + '.jpg'; a.click(); }); };
