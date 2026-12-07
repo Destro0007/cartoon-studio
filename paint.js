@@ -17,7 +17,7 @@
       <div id="pbArt" style="display:flex;gap:6px;padding:6px;align-items:flex-start;flex-wrap:wrap;background:#2f2a45">
         <textarea id="arPrompt" rows="2" placeholder="Describe the picture: Kaito punches Vorn on a rooftop at night, rain.  Use ; between shots for a sequence" style="flex:1;min-width:220px;border-radius:6px;border:0;padding:6px;font:14px sans-serif"></textarea>
         <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="arDraw">🤖 Draw</button><button id="arNew">➕ Draw as new frame</button>
-        <button id="arSeq">🎞 Sequence → frames</button><label>seconds per pose <input type="number" id="arSec" value="2.5" min="0.5" max="10" step="0.5" style="width:52px"></label><label>in-betweens <select id="arTw"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+        <button id="arSeq">🎞 Sequence → frames</button><button id="arMake">🎬 Make video from prompt</button><label>seconds per pose <input type="number" id="arSec" value="2.5" min="0.5" max="10" step="0.5" style="width:52px"></label><label>in-betweens <select id="arTw"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
         <select id="arBgSel"><option value="">Scene…</option></select><button id="arBgOnly">🏞 Background only</button><select id="arEx"><option value="">Examples…</option></select><button id="arPng">🖼 Wide PNG</button><button id="arZip">🗜 Wide frames zip</button><button id="arImp">📥 Import art</button><button id="arClr">🗑 Clear art</button><input type="file" id="arImpF" multiple accept="image/*,.zip" style="display:none"></div></div>
       <div id="pbTl" style="display:none;gap:6px;padding:6px;align-items:center;flex-wrap:wrap;background:#33333a">
         <button id="tlPrev">⏮</button><span id="tlN">1/1</span><button id="tlNext">⏭</button><button id="tlAdd">➕ New</button><button id="tlDup">⧉ Copy</button><button id="tlDel">➖ Delete</button>
@@ -87,6 +87,7 @@
     ov.querySelector('#arSeq').onclick = () => { if (!AR) return; store(); const specs = AR.sequence(arP.value || arEx.value, +ov.querySelector('#arTw').value), wasEmpty = frames.length === 1 && !frames[0]; let i = 0;
       for (const s of specs) { AR.render(tmp, s, SIZE, SIZE, i * 2); const im = tmp.getContext('2d').getImageData(0, 0, SIZE, SIZE); if (s.key) { im.hold = +ov.querySelector('#arSec').value || 2.5; im.spec = s; im.idx = i; } frames.splice(cur + 1 + i, 0, im); i++; }
       if (wasEmpty) frames.shift(); else cur++; show(); tl.style.display = 'flex'; };
+    ov.querySelector('#arMake').onclick = async () => { if (!AR) return; ov.querySelector('#arSeq').onclick(); await new Promise(r => setTimeout(r, 150)); ov.querySelector('#tlVid').onclick(); };
     const wide = (spec, t) => { const c = document.createElement('canvas'); AR.render(c, spec, 1280, 720, t || 3); return c; };
     ov.querySelector('#arPng').onclick = () => { if (!AR) return; wide(shotsOf()[0]).toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'scene.png'; a.click(); }, 'image/png'); };
     ov.querySelector('#arZip').onclick = async () => { if (!AR || !root.JSZip) { alert('Zip library not loaded'); return; } const z = new JSZip(), specs = AR.sequence(arP.value || arEx.value, +ov.querySelector('#arTw').value);
