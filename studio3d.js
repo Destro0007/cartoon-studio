@@ -34,7 +34,7 @@
   function parseShot(txt, prev) { const tx = txt.toLowerCase(), o = { opt: Object.assign({}, prev && prev.opt), txt }; const say = txt.match(/(?:says?|shouts?|whispers?)[: ]*["“'](.+?)["”']/i); if (say) o.say = say[1];
     const h = col(tx, '(?:hair|haired)'); if (h) o.opt.hair = h; const e = col(tx, 'eyes?'); if (e) o.opt.eye = e; const bz = col(tx, '(?:blazer|jacket|uniform)'); if (bz) o.opt.blazer = bz; const bw = col(tx, '(?:bow|ribbon)'); if (bw) o.opt.bow = bw; const sk = col(tx, '(?:skirt)'); if (sk) o.opt.skirt = sk;
     for (const [r, s] of STYLES) if (r.test(tx)) { o.opt.style = s; break; }
-    o.motion = 'idle'; for (const [r, m] of MOVES) if (r.test(tx)) { o.motion = m; break; }
+    o.model = /anime model|fbx|3d model|model character|lowpoly|low-poly/.test(tx) ? 'fbx' : /luna|code character/.test(tx) ? 'luna' : null; o.motion = 'idle'; for (const [r, m] of MOVES) if (r.test(tx)) { o.motion = m; break; }
     for (const [r, m] of EXPR) if (r.test(tx)) { o.expr = m; break; }
     o.weapon = /dual swords|two swords/.test(tx) ? 'dual' : /long ?sword|broadsword/.test(tx) ? 'longsword' : /dagger|knife/.test(tx) ? 'dagger' : /katana|sword|blade/.test(tx) ? 'katana' : /staff|wand/.test(tx) ? 'staff' : (prev && prev.weapon && !/no (sword|weapon)|unarmed|puts away/.test(tx) && /same|still|then/.test(tx) ? prev.weapon : null);
     if (o.weapon && o.motion === 'idle') o.motion = 'guard';
@@ -59,8 +59,9 @@
   // ---------- playback ----------
   const P = { shots: [], i: -1, t: 0, st: 0, playing: false, free: true, motion: 'idle', scale: 1, dur: 3, speed: 1 };
   function applyShot(s) { if (s.end) { P.motion = 'idle'; hideR(true); hud('card', s.end); return; } hideR(false); const o = s.opt; setScene(s.scene); const needNew = !R || o.style !== cur.opt.style || o.hair !== cur.opt.hair || o.eye !== cur.opt.eye || o.blazer !== cur.opt.blazer || o.bow !== cur.opt.bow || o.skirt !== cur.opt.skirt; if (needNew) { make(Object.assign({ hair: '#6a3a22', eye: '#1fb7a5', style: 'long' }, o)); cur = { opt: Object.assign({}, o) }; }
-    L.weapon(R, s.weapon); if (s.expr) { L.setFace(R, s.expr); R.forceFace = 1; } else { L.setFace(R, 'neutral'); R.forceFace = 0; } R.talkOpen = null;
+    useModel(s); L.weapon(R, s.weapon); if (s.expr) { L.setFace(R, s.expr); R.forceFace = 1; } else { L.setFace(R, 'neutral'); R.forceFace = 0; } R.talkOpen = null;
     P.motion = s.motion; P.cur = s; const v = viewCam(s.view, s); camS.target = v; camS.user = false; hud(s.say ? 'cap' : null, s.say); $('info').textContent = s.txt || ''; }
+  function useModel(s) { const want = s.model || $('selChar').value; if (want === 'fbx' && L.makeModelRig) { if (!R.modelRig) L.makeModelRig(R); } else if (R.modelRig) { R.modelRig.model.visible = false; R.root.traverse(x => { if (x.isMesh) x.visible = true; }); R.modelRig = null; if (R.hairGroup) { } } if (R.modelRig) R.modelRig.model.visible = true; }
   function hideR(h) { if (R) R.group.visible = !h; }
   function play(src) { const pr = parse(src || $('prompt').value); P.shots = pr.title ? [{ end: pr.title, title: 1 }].concat(pr.shots) : pr.shots; P.title = pr.title; P.i = -1; P.playing = true; P.free = false; P.sec = +$('selSec').value || 3; next(); }
   function next() { P.i++; if (P.i >= P.shots.length) { P.playing = false; P.free = true; if (P.onEnd) { P.onEnd(); P.onEnd = null; } return; } const s = P.shots[P.i]; P.st = performance.now(); P.t = 0; P.dur = s.dur || (s.end ? 1.6 : P.sec); applyShot(s); }
@@ -70,7 +71,7 @@
   function frame(now) { requestAnimationFrame(frame); if (G.Studio && G.Studio.manual) return; const dt = Math.min(.05, (now - last) / 1000); last = now; tick(dt); }
   function tick(dt) { if (!R) return; tAcc += dt; P.t += dt;
     if (P.playing && P.t > P.dur) next(); const sel = $('selView').value; if (sel && P.cur && !camS.user && P.playing === false) { }
-    const t = P.t; if (R.group.visible) { if (P.cur && P.cur.say) { R.talkOpen = (Math.sin(t * 14) > 0) ? .9 : .35; } L.update(R, P.motion, t, dt); }
+    const t = P.t; if (R.group.visible) { if (P.cur && P.cur.say) { R.talkOpen = (Math.sin(t * 14) > 0) ? .9 : .35; } L.update(R, P.motion, t, dt); if (R.modelRig) L.syncModel(R); }
     // scrolling world for travel
     const tr = R.travel || 0; if (props.userData.bg) { props.userData.bg.position.z = -(tr % 40) * 0; props.userData.bg.position.x = -((tr * 1.0) % 2.2) * 0; } if (props.userData.stripes) props.userData.stripes.position.z = -(tr % 1.2) * -1;
     if (props.userData.bg && R.travel) { props.userData.bg.position.x = ((tr * (P.cur && P.cur.view === 'side' ? 1 : 0.0)) % 2.2) * -1; }
@@ -87,6 +88,6 @@
   const CH = { Moves: ['walks', 'runs', 'jumps', 'waves', 'dances', 'bows', 'cheers', 'slashes her sword', 'thrusts her sword', 'does a flying kick', 'punches', 'kicks', 'blocks', 'dodges', 'does a victory pose', 'claps', 'thinks', 'cries', 'falls', 'turns around', 'powers up'], Weapons: ['holding a katana', 'holding a long sword', 'holding dual swords', 'holding a magic staff', 'holding a dagger'], Hair: ['pink hair', 'blue hair', 'silver hair', 'lavender hair', 'black hair', 'blonde hair', 'red hair', 'twintails', 'ponytail', 'short hair', 'bun'], Face: ['happy', 'sad', 'angry', 'surprised', 'wink', 'shy', 'smug', 'laugh', 'crying'], Scenes: ['studio', 'night city', 'sakura', 'sunset', 'forest', 'snow', 'space', 'classroom', 'beach'], View: ['front view', 'side view', 'back view', '3/4 view', 'close-up'] };
   const ch = $('chips'); for (const k in CH) { const h = document.createElement('h4'); h.textContent = k; ch.appendChild(h); const d = document.createElement('div'); d.className = 'chips'; CH[k].forEach(w => { const b = document.createElement('button'); b.textContent = w; b.onclick = () => { const ta = $('prompt'); ta.value = ta.value.replace(/[;\s]+$/, '') + ', ' + w; }; d.appendChild(b); }); ch.appendChild(d); }
   // ---------- test hook ----------
-  G.Studio = { tick, parse, play, setScene, make, scene, cam, camS, ren, P, shot: (txt, t) => { const s = parseShot(txt, null); applyShot(s); P.playing = false; P.t = t || 0; P.dur = 99; if (R) { R.state.has = 0; R.state.hadFrame = 0; } const sel = viewCam(s.view, s); camS.az = sel[0]; camS.el = sel[1]; camS.dist = sel[2]; camS.ty = sel[3]; return s; }, step: (n, dt) => { for (let i = 0; i < n; i++) { P.t += dt; L.update(R, P.motion, P.t, dt); } } };
+  G.Studio = { tick, parse, play, setScene, make, scene, cam, camS, ren, P, shot: (txt, t) => { const s = parseShot(txt, null); applyShot(s); P.playing = false; P.t = t || 0; P.dur = 99; if (R) { R.state.has = 0; R.state.hadFrame = 0; } const sel = viewCam(s.view, s); camS.az = sel[0]; camS.el = sel[1]; camS.dist = sel[2]; camS.ty = sel[3]; return s; }, step: (n, dt) => { for (let i = 0; i < n; i++) { P.t += dt; L.update(R, P.motion, P.t, dt); if (R.modelRig) L.syncModel(R); } } };
   setScene('studio'); make(cur.opt); requestAnimationFrame(frame);
 })(window);
