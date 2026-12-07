@@ -287,6 +287,7 @@ function c_render(scene, frame, fps, g, s, fx0, fy0, roll, blur, cam) {
       else if (e.type === 'word') popText = { t: e.text, x: ex, y: g - 200, life: 0 };
     }
   });
+  if (frame % 9 === 4 && (scene._chars || []).some(ch => (ch.action === 'walk' || ch.action === 'run') && frame >= Math.round((ch.delay_seconds || 0) * fps))) cue('footstep');
   if (scene.dust && frame % 3 === 0) (scene._chars || []).forEach(ch => { if (ch.action === 'run' && frame >= Math.round((ch.delay_seconds || 0) * fps)) puff(chX(scene, ch, frame, fps) - (ch.face === 'left' ? -30 : 30), g + 22, false); });
   stepFx(g);
   ctx.save();

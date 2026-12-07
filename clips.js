@@ -32,6 +32,28 @@
     e.sceneIdx = i; e.frame = f; const ev = sc.events; sc.events = []; ToonFX.reset(); ToonFX.render(sc, f); ToonFX.reset(); sc.events = ev;
     const url = cv().toDataURL('image/jpeg', 0.9); e.sceneIdx = keep[0]; e.frame = keep[1]; e.playing = keep[2]; return url;
   };
+
+  // ---- Storyboard preview: still panels for every shot, approve before the long render ----
+  C.storyboard = () => {
+    const e = E(); if (!e || !e.scenes) { alert('Load a story first'); return; }
+    let ov = document.getElementById('sbOverlay'); if (ov) ov.remove();
+    ov = document.createElement('div'); ov.id = 'sbOverlay'; ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#111;color:#fff;overflow:auto;padding:12px;font:14px sans-serif';
+    ov.innerHTML = '<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><b style="font-size:18px">🎬 Storyboard</b><button id="sbClose" style="padding:6px 14px">Close</button><span id="sbTotal"></span></div><div id="sbGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px"></div>';
+    document.body.appendChild(ov); document.getElementById('sbClose').onclick = () => ov.remove();
+    const grid = document.getElementById('sbGrid'); let total = 0, i = 0;
+    const step = () => {
+      if (i >= e.scenes.length) { document.getElementById('sbTotal').textContent = 'Total ' + (total / 24).toFixed(1) + ' s, ' + e.scenes.length + ' shots'; return; }
+      const sc = e.scenes[i], n = sc.frames || 48; total += n;
+      const hits = (sc.events || []).filter(x => x.type === 'impact').map(x => Math.round(x.t * 24));
+      const picks = hits.length ? [Math.max(2, hits[0] - 8), Math.max(3, hits[0] - 1)] : [Math.round(n * 0.2), Math.round(n * 0.7)];
+      const card = document.createElement('div'); card.style.cssText = 'background:#222;border-radius:8px;padding:6px';
+      let html = '<div style="font-size:12px;opacity:.8">Shot ' + (i + 1) + ' · ' + (n / 24).toFixed(1) + ' s · ' + (sc.act || '') + '</div>';
+      picks.forEach(f => { try { html += '<img style="width:100%;border-radius:4px;margin-top:4px" src="' + C.frameImage(i, Math.min(n - 1, f)) + '">'; } catch (er) { } });
+      html += '<div style="font-size:12px;margin-top:4px">' + String(sc.caption || '').replace(/</g, '&lt;') + '</div>';
+      card.innerHTML = html; grid.appendChild(card); i++; setTimeout(step, 0);
+    };
+    step();
+  };
   // ---- Option 1: pure-code, offline in-betweening (block-matching motion + two-way warp, no AI) ----
   const px = (im, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h); return x.getImageData(0, 0, w, h); };
   C.inbetween = (A, B, n, W, H) => {
