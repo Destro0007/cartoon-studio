@@ -381,6 +381,52 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       shape(c, poly(c, [[xa - dir * 8, ya + hA * .04], [xa - dir * 8, ya - hA * .05], [xb, yb - hB * .05], [xb, yb + hB * .04]]), '#2a3560', ol, 6);
       for (let k = 1; k < 4; k++) { c.fillStyle = 'rgba(255,196,110,.9)'; c.fillRect(xa + (xb - xa) * .2, ya + (gy - ya) * (.18 * k + .02), (xb - xa) * .4, (gy - ya) * .1); }
       if (lantern && i < 3) { const lx = xa + (xb - xa) * .5, ly = ya + (gy - ya) * .5; glow(c, lx, ly, 70, '255,120,60', .6); shape(c, () => c.ellipse(lx, ly, 13, 18, 0, 0, 7), '#e8502a', ol * .7, 3); } } }
+
+  // ---- Western-cartoon style 3/4 face (Dribbble reference style) ----
+  A.faceArt = function (c, cx, cy, S, o) {
+    o = o || {}; const skin = o.skin || '#f3d3b3', skinSh = shade(skin, .16), hair = o.hair || '#c8501f', hairSh = shade(hair, .25), hairHi = lite(hair), eye = o.eye || '#4a9a4a', ex = o.expr || 'angry';
+    const K = { angry: { brow: 1, mouth: 'frown', lid: .5 }, smile: { brow: -.2, mouth: 'smile', lid: .05 }, shock: { brow: -.7, mouth: 'o', lid: -.2 }, sad: { brow: -.9, mouth: 'frown', lid: .25 }, smirk: { brow: .35, mouth: 'smirk', lid: .3 } }[ex] || {};
+    c.save(); c.translate(cx, cy); c.scale(S, S); c.lineJoin = c.lineCap = 'round';
+    const L = .012, ink = '#14100f', P = (pts) => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.bezierCurveTo(...pts[i]); c.closePath(); };
+    const fill = (col, w) => { c.fillStyle = col; c.fill(); if (w !== 0) { c.lineWidth = w || L; c.strokeStyle = ink; c.stroke(); } };
+    // back hair
+    P([[-.62, -.55], [-.7, -.2, -.78, .25, -.6, .62], [-.35, .7, -.1, .5, -.1, .1], [-.2, -.2, .1, -.5, .0, -.6]]); fill(hairSh);
+    // neck
+    P([[.12, .45], [.12, .7, .1, .85, .1, .95], [.5, .95, .6, .9, .62, .88], [.55, .7, .5, .55, .45, .4]]); fill(skin); c.fillStyle = skinSh; c.beginPath(); c.moveTo(.12, .55); c.bezierCurveTo(.3, .72, .45, .68, .5, .5); c.lineTo(.5, .4); c.lineTo(.12, .45); c.fill();
+    // face: left cheek rounded, jaw to chin pointing slightly left
+    P([[-.5, -.35], [-.52, -.05, -.46, .2, -.3, .38], [-.18, .5, -.05, .58, .12, .56], [.3, .52, .46, .4, .5, .2], [.54, .0, .5, -.25, .44, -.4], [.3, -.62, -.4, -.62, -.5, -.35]]); fill(skin);
+    // cheek / jaw shadow
+    c.save(); c.clip(); c.globalAlpha = .55; c.fillStyle = skinSh; c.beginPath(); c.moveTo(.5, -.4); c.bezierCurveTo(.36, -.1, .34, .2, .0, .45); c.lineTo(.6, .7); c.lineTo(.7, -.4); c.fill(); c.restore();
+    // ear
+    P([[.42, -.1], [.52, -.18, .62, -.08, .58, .1], [.56, .2, .5, .22, .44, .2]]); fill(skin);
+    // eyes: near (left, big) and far (right, narrower)
+    const eyeAt = (x, y, w, h, tilt) => {
+      c.save(); c.translate(x, y); c.rotate(tilt);
+      P([[-w, 0], [-w * .5, -h, w * .6, -h * 1.05, w, -h * .1], [w * .5, h * .7, -w * .5, h * .8, -w, 0]]); c.fillStyle = '#fff'; c.fill();
+      c.save(); c.clip(); c.fillStyle = eye; c.beginPath(); c.ellipse(-w * .1, 0, h * .8, h * .8, 0, 0, 7); c.fill(); c.fillStyle = ink; c.beginPath(); c.arc(-w * .1, 0, h * .38, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(-w * .28, -h * .28, h * .16, 0, 7); c.fill();
+      c.fillStyle = skinSh; c.fillRect(-w, -h * 1.2, w * 2, h * (.9 - (K.lid || 0) * 0)); c.restore();
+      // upper lid cut: heavy angry lid
+      c.fillStyle = skin; c.beginPath(); c.moveTo(-w * 1.1, -h * 1.3); c.lineTo(w * 1.1, -h * 1.3); c.lineTo(w * 1.1, -h * 1.1 + h * 1.3 * (K.lid || 0) * (tilt > 0 ? .5 : 1)); c.lineTo(-w * 1.1, -h * 1.1 + h * 1.3 * (K.lid || 0)); c.closePath(); c.fill();
+      c.lineWidth = L * 2.2; c.strokeStyle = ink; c.beginPath(); c.moveTo(-w, 0); c.bezierCurveTo(-w * .5, -h * 1.05 + h * 1.3 * (K.lid || 0), w * .6, -h * 1.1 + h * 1.3 * (K.lid || 0), w, -h * .1); c.stroke();
+      c.lineWidth = L * .8; c.beginPath(); c.moveTo(-w * .8, h * .3); c.bezierCurveTo(-w * .3, h * .85, w * .5, h * .85, w * .85, h * .1); c.stroke(); c.restore(); };
+    const bt = (K.brow || 0) * .22;
+    eyeAt(-.22, -.06, .17, .085, bt * .6); eyeAt(.24, -.07, .12, .08, -bt * .6);
+    // brows: thick angled
+    const brow = (x1, y1, x2, y2, th) => { c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo((x1 + x2) / 2, Math.min(y1, y2) - .03, x2, y2); c.quadraticCurveTo((x1 + x2) / 2, Math.min(y1, y2) - .03 + th, x1, y1 + th * .6); c.closePath(); c.fillStyle = hairSh; c.fill(); c.lineWidth = L * 1.2; c.strokeStyle = ink; c.stroke(); };
+    const bk = K.brow || 0; brow(-.42, -.2 - bk * .04, -.04, -.2 + bk * .1, .035); brow(.1, -.2 + bk * .1, .38, -.2 - bk * .04, .03);
+    // nose + mouth
+    c.strokeStyle = ink; c.lineWidth = L * 1.2; c.beginPath(); c.moveTo(.0, -.05); c.quadraticCurveTo(-.03, .12, -.09, .2); c.quadraticCurveTo(-.04, .24, .04, .22); c.stroke();
+    c.lineWidth = L * 1.8; c.beginPath();
+    if (K.mouth === 'smile') { c.moveTo(-.2, .34); c.quadraticCurveTo(.08, .5, .34, .3); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-.18, .35); c.quadraticCurveTo(.08, .48, .3, .32); c.quadraticCurveTo(.08, .38, -.18, .35); c.fill(); }
+    else if (K.mouth === 'o') { c.ellipse(.0, .38, .05, .07, 0, 0, 7); c.fillStyle = '#5a1a1a'; c.fill(); c.stroke(); }
+    else if (K.mouth === 'smirk') { c.moveTo(-.16, .36); c.quadraticCurveTo(.1, .42, .3, .26); c.stroke(); }
+    else { c.moveTo(-.2, .4); c.quadraticCurveTo(-.02, .33, .22, .4); c.stroke(); c.lineWidth = L; c.beginPath(); c.moveTo(-.1, .45); c.quadraticCurveTo(.02, .47, .12, .45); c.stroke(); }
+    // front hair: big swept side fringe over forehead
+    P([[-.55, -.3], [-.6, -.62, -.2, -.82, .2, -.74], [.5, -.66, .62, -.45, .5, -.3], [.4, -.4, .3, -.42, .2, -.38], [.0, -.34, -.3, -.34, -.44, -.2], [-.48, -.16, -.56, -.18, -.55, -.3]]); fill(hair);
+    c.strokeStyle = hairHi; c.lineWidth = L * 1.6; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-.4 + i * .12, -.6 + i * .03); c.quadraticCurveTo(-.2 + i * .1, -.64, .0 + i * .15, -.5 - i * .01); c.stroke(); }
+    c.restore();
+  };
+
   A.scene = function (c, W, H, spec, tt) {
     const gy = H * .8, r = rng(7), ol = Math.max(2, H * .004), bg = spec.bg;
     c.save();
