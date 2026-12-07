@@ -181,6 +181,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
       <button id="clipsBtn" onclick="ToonClips.open()">🎞 Clips</button>
       <button id="sbBtn" onclick="ToonClips.storyboard()">🎬 Storyboard</button>
       <button id="paintBtn" onclick="ToonPaint.open()">🎨 Paint</button>
+      <button id="layerBtn" onclick="ToonClips.layersUI()">🧩 Layers</button>
       <button id="exportBtn" onclick="exportVideo()">⬇ MP4</button>
     </div>
     <div id="exportProgress" style="position:absolute;bottom:64px;right:16px;background:#000000cc;border-radius:8px;padding:6px 12px">Recording…</div>
@@ -628,6 +629,7 @@ function drawScene(scene, frame) {
   const groundY = _sceneData.ground_y || 430;
 
   // FIX 4: Blit pre-rendered background in one GPU call
+  const LY = window._layer || null, showBg = !LY || LY === 'bg', showCh = n => !LY || LY === 'chars' || LY === 'char:' + n;   // layer export: draw only one department's work
   if (_bgCacheScene !== scene.id) buildBgCache(scene, groundY);
 
   // ── CAMERA FOLLOW ──────────────────────────────────────────────
@@ -646,7 +648,7 @@ function drawScene(scene, frame) {
   }
 
   // For painted backgrounds: draw bg with parallax shift (bg moves at 60% of cam speed)
-  if (scene._hasPaintedBg) {
+  if (!showBg) { /* background hidden */ } else if (scene._hasPaintedBg) {
     // parallax: bg moves slower than foreground; _tmPan adds the 360-degree spin (the picture wraps every W pixels)
     let bgShift = camOffset * 0.5 + (window._tmPan || 0);
     bgShift = ((bgShift % W) + W) % W;
@@ -663,7 +665,7 @@ function drawScene(scene, frame) {
   const world = scene._world;
   const chars = scene._chars;
 
-  if (scene._hasPaintedBg) {
+  if (!showBg) { /* world layers hidden */ } else if (scene._hasPaintedBg) {
     // With a painted background: only draw animated overlay elements (clouds, birds, sparkles)
     const animatedOnly = world.filter(el => el.animate);
     drawWorldLayersTo(ctx, animatedOnly, camPan, groundY, 0, 2, frame);
@@ -677,13 +679,13 @@ function drawScene(scene, frame) {
   // Characters drawn in world space (camera offset applied)
   ctx.save();
   ctx.translate(camOffset, 0);
-  for (const ch of chars) drawCharacter(scene, ch, frame, fps);
+  for (const ch of chars) if (showCh(ch.name)) drawCharacter(scene, ch, frame, fps);
   // Foreground world elements (layer 3+) also in world space
-  drawWorldLayersTo(ctx, world, camPan, groundY, 3, 99, frame);
+  if (showBg) drawWorldLayersTo(ctx, world, camPan, groundY, 3, 99, frame);
   ctx.restore();
 
   // Lighting overlay — screen space (no camera offset, full screen glow)
-  const lightImg = getBitmap(scene.lighting || `lights/light_${scene.id}.png`);
+  const lightImg = showBg ? getBitmap(scene.lighting || `lights/light_${scene.id}.png`) : null;
   if (lightImg) {
     ctx.save();
     ctx.globalAlpha = 0.28;

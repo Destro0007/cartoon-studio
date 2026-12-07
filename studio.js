@@ -144,6 +144,9 @@
   const Timing = { name: 'Timing', run() { const sh = inbox('Timing', 'shot')[0]; if (!sh) return; const rows = [], f = sh.data.frames || 0, hits = sh.data.hits || []; for (let i = 0; i < f; i += 2) rows.push({ frame: i, hold: 'twos', drawing: 'auto', camera: '', dialogue: '' }); hits.forEach(h => { for (let i = Math.max(0, h - 4); i <= h; i++) { const r = rows.find(x => x.frame === i); if (r) r.hold = 'ones'; } }); say('Timing', 'Director', 'xsheet', { rule: 'twos by default, ones around hits (matches the handbook)', rows: rows.length, onesFrames: hits.length * 5 }); } };
   const ArtDirector = { name: 'ArtDirector', run() { const sh = inbox('ArtDirector', 'shot')[0]; if (!sh) return; say('ArtDirector', 'Director', 'style', { lineWeight: sh.data.fight ? 'bold' : 'normal', palette: 'keep each character colour model; grade only the whole frame', rule: 'no off-model parts; same outline on every character' }); } };
   S.roster = [
+    ['Drawing floor: Background Artist', 'draws the background layer', 'built: 🧩 Layers exports it per frame'],
+    ['Drawing floor: one Character Artist per character', 'draws that character alone on a transparent layer', 'built: 🧩 Layers'],
+    ['Drawing floor: Effects Artist', 'draws impacts, rain, text, stars on their own layer', 'built: 🧩 Layers'],
     ['Executive Producer / Producer / Line Producer / Production Manager', 'Producer', 'built: schedule and effort per shot'],
     ['Story and Script', 'Script parser (toonmaker.js)', 'built'],
     ['Storyboard', 'Storyboard', 'built: panel list per shot; picture preview still to do'],

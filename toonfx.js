@@ -265,12 +265,12 @@ TF.render = function (scene, frame) {
     plan.cuts.forEach(c => { if (c.to === 'close-up' && frame >= c.frame && frame < c.frame + Math.min(8, c.holdFrames)) { const k = Math.min(1, (frame - c.frame + 1) / 3); s = Math.max(s, 1 + 0.45 * k); const tgt = (scene._chars || [])[1]; if (tgt) fxS = Math.max(120, Math.min(W - 120, chX(scene, tgt, frame, fps) + cam)); fy = g - 190; } });
   }
   c_render(scene, frame, fps, g, s, fxS, fy, roll, blur, cam);
-  if (plan && plan.grade) { const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 0.95); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,10,' + plan.grade.vignette + ')'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H); }
-  if (scene.act === 'fight' || scene.hits) edgeSpeedLines(ctx, frame);
-  if (impactN > 0) { impactFrame(ctx, Math.max(120, Math.min(W - 120, impactWX + cam))); impactN--; }
+  if (!root._layer && plan && plan.grade) { const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 0.95); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,10,' + plan.grade.vignette + ')'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H); }
+  if (!root._layer && (scene.act === 'fight' || scene.hits)) edgeSpeedLines(ctx, frame);
+  if (!root._layer && impactN > 0) { impactFrame(ctx, Math.max(120, Math.min(W - 120, impactWX + cam))); impactN--; }
   if (shot.type === 'eyes') drawEyes(scene, shot.who, (scene.expr || 'neutral'), t - shot.t0);
   if (scene.iris) irisClose(ctx, scene, t);
-  if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.22) + ')'; ctx.fillRect(0, 0, W, H); flash--; }
+  if (!root._layer && flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.22) + ')'; ctx.fillRect(0, 0, W, H); flash--; }
 };
 
 function cue(n) { try { if (typeof _tmAudio !== 'undefined' && !_tmAudio.sfx) return; if (root.SFXLibrary) root.SFXLibrary.play(n); } catch (e) {} }
@@ -298,14 +298,14 @@ function c_render(scene, frame, fps, g, s, fx0, fy0, roll, blur, cam) {
     ctx.translate(W / 2, H / 2); ctx.rotate(roll); ctx.scale(s, s); ctx.translate(-hx, -hy);
   }
   drawScene(scene, frame);
-  ctx.save(); ctx.translate(cam, 0); drawFx(ctx); drawExtra(ctx, g); drawPop(ctx);
+  ctx.save(); ctx.translate(cam, 0); const LY = root._layer || null, fxOn = !LY || LY === 'fx'; if (fxOn) { drawFx(ctx); drawExtra(ctx, g); drawPop(ctx); }
   const chs = scene.characters || [];
-  if (scene.tags && t < 2.2) scene.tags.forEach(tg => { const ch = chs.find(c2 => c2.name === tg.n); if (ch && frame >= Math.round((ch.delay_seconds || 0) * fps)) tag(ctx, tg.label, chX(scene, ch, frame, fps), topOf(ch, g, 215)); });
-  if (scene.emote && t > 0.3) chs.forEach((ch, k) => { if (scene.act === 'angry' || scene.act === 'end' || k === 0 || scene.emote === 'note') emoteAt(ctx, scene.emote, chX(scene, ch, frame, fps) + 42, topOf(ch, g, 215) + 40, t); });
+  if (fxOn && scene.tags && t < 2.2) scene.tags.forEach(tg => { const ch = chs.find(c2 => c2.name === tg.n); if (ch && frame >= Math.round((ch.delay_seconds || 0) * fps)) tag(ctx, tg.label, chX(scene, ch, frame, fps), topOf(ch, g, 215)); });
+  if (fxOn && scene.emote && t > 0.3) chs.forEach((ch, k) => { if (scene.act === 'angry' || scene.act === 'end' || k === 0 || scene.emote === 'note') emoteAt(ctx, scene.emote, chX(scene, ch, frame, fps) + 42, topOf(ch, g, 215) + 40, t); });
   if (scene.emote === 'drops' && frame % 7 === 0 && chs[0]) fx.push({ k: 'drop', x: chX(scene, chs[0], frame, fps) + 28, y: g - 150, vx: 1, vy: -1, r: 7, life: 0, max: 40 });
-  if (scene.speaker && scene.say && t < (scene.speakSecs || 2) + 0.6) { const sp = chs.find(c2 => c2.name === scene.speaker); if (sp) bubble(ctx, scene.say, chX(scene, sp, frame, fps) + 20, topOf(sp, g, 190)); }
+  if (fxOn && scene.speaker && scene.say && t < (scene.speakSecs || 2) + 0.6) { const sp = chs.find(c2 => c2.name === scene.speaker); if (sp) bubble(ctx, scene.say, chX(scene, sp, frame, fps) + 20, topOf(sp, g, 190)); }
   ctx.restore();
-  weatherStep(scene, frame); weatherDraw(ctx, scene);
+  weatherStep(scene, frame); if (fxOn) weatherDraw(ctx, scene);
   ctx.restore(); ctx.filter = 'none';
 }
 

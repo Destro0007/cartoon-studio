@@ -54,6 +54,45 @@
     };
     step();
   };
+
+  // ---- Layer export: each department draws its own layer for every frame (background, one per character, effects) ----
+  C.layerJobs = i => { const sc = E().scenes[i]; return ['bg'].concat((sc.characters || []).map(ch => 'char:' + ch.name), ['fx']); };
+  C.layers = async (i, from, to, step, onStatus) => {
+    const e = E(), sc = e.scenes[i], keep = [e.sceneIdx, e.frame, e.playing], z = new JSZip(), jobs = C.layerJobs(i), c = cv(), x = c.getContext('2d');
+    to = Math.min(to, (sc.frames || 1) - 1);
+    for (const job of jobs) {
+      onStatus && onStatus((job === 'bg' ? 'Background artist' : job === 'fx' ? 'Effects artist' : job.slice(5) + ' artist') + ' drawing…');
+      window._layer = job; e.sceneIdx = i; ToonFX.reset();
+      for (let f = 0; f <= to; f++) {
+        e.frame = f; const want = f >= from && (f - from) % step === 0, W = c.width, H = c.height;
+        x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); ToonFX.render(sc, f);
+        if (want) {
+          let out = c;
+          if (job !== 'bg') {                                   // the canvas is opaque: recover transparency
+            const a = x.getImageData(0, 0, W, H); let d = a.data;
+            if (job === 'fx') { for (let p = 0; p < d.length; p += 4) { const m = Math.max(d[p], d[p + 1], d[p + 2]); if (m < 8) { d[p + 3] = 0; continue; } d[p] = Math.min(255, d[p] * 255 / m); d[p + 1] = Math.min(255, d[p + 1] * 255 / m); d[p + 2] = Math.min(255, d[p + 2] * 255 / m); d[p + 3] = m; } }
+            else {                                              // second pass on white: alpha = 1 - (white - black)
+              x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); ToonFX.render(sc, f); const wd = x.getImageData(0, 0, W, H).data;
+              for (let p = 0; p < d.length; p += 4) { const al = Math.max(0, Math.min(1, 1 - (wd[p] - d[p] + wd[p + 1] - d[p + 1] + wd[p + 2] - d[p + 2]) / 765)); if (al < 0.02) { d[p + 3] = 0; continue; } d[p] = Math.min(255, d[p] / al); d[p + 1] = Math.min(255, d[p + 1] / al); d[p + 2] = Math.min(255, d[p + 2] / al); d[p + 3] = al * 255; }
+            }
+            out = document.createElement('canvas'); out.width = W; out.height = H; out.getContext('2d').putImageData(a, 0, 0);
+          }
+          const b = await new Promise(r => out.toBlob(r, 'image/png')); z.file('layers/' + job.replace(':', '_') + '/frame_' + String(f).padStart(4, '0') + '.png', b);
+        }
+        if (f % 20 === 0) await new Promise(r => setTimeout(r, 0));
+      }
+    }
+    window._layer = null; ToonFX.reset(); e.sceneIdx = keep[0]; e.frame = keep[1]; e.playing = keep[2];
+    return z.generateAsync({ type: 'blob' });
+  };
+  C.layersUI = async () => {
+    const e = E(); if (!e || !e.scenes) { alert('Load a story first'); return; }
+    const n = +prompt('Which shot number to export in layers? (1 to ' + e.scenes.length + ')', '7'); if (!n || n < 1 || n > e.scenes.length) return;
+    const sc = e.scenes[n - 1], to = Math.min((sc.frames || 48) - 1, +prompt('Last frame (shot has ' + sc.frames + ' frames)', Math.min(sc.frames - 1, 95)) || 95);
+    let st = document.getElementById('lyStatus'); if (!st) { st = document.createElement('div'); st.id = 'lyStatus'; st.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:10001;background:#000c;color:#fff;padding:8px 12px;border-radius:8px;font:13px sans-serif'; document.body.appendChild(st); }
+    try { const blob = await C.layers(n - 1, 0, to, 2, t => st.textContent = t); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'shot' + n + '-layers.zip'; a.click(); st.textContent = 'Layers saved (' + C.layerJobs(n - 1).length + ' departments)'; } catch (er) { st.textContent = 'Layer export failed: ' + er.message; }
+    setTimeout(() => st.remove(), 5000);
+  };
   // ---- Option 1: pure-code, offline in-betweening (block-matching motion + two-way warp, no AI) ----
   const px = (im, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h); return x.getImageData(0, 0, w, h); };
   C.inbetween = (A, B, n, W, H) => {
