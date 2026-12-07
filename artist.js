@@ -477,7 +477,9 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     const P = (a) => { c.beginPath(); c.moveTo(a[0][0], a[0][1]); for (let i = 1; i < a.length; i++) c.bezierCurveTo(...a[i]); c.closePath(); };
     const F = (col, w) => { c.fillStyle = col; c.fill(); if (w !== 0) { c.lineWidth = w || L; c.strokeStyle = ink; c.stroke(); } };
     const ln = (x1, y1, x2, y2, col, w) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
-    const sym = (fn) => { c.save(); if (K && K.tf) K.tf(1); fn(); c.restore(); c.save(); c.scale(-1, 1); if (K && K.tf) K.tf(-1); fn(); c.restore(); };
+    const sym = (fn) => { for (const sd of [1, -1]) { for (let part = 0; part < (K && K.tf && K.splitY != null ? 2 : 1); part++) { c.save(); if (sd < 0) c.scale(-1, 1); if (K && K.tf) K.tf(sd);
+        if (K && K.tf && K.splitY != null) { if (part && K.bend) K.bend(sd); c.beginPath(); if (part) c.rect(-1, -1, 3, K.splitY + 1.004); else c.rect(-1, K.splitY, 3, 2); c.clip(); }
+        fn(); c.restore(); } } };
     // fill current clip with a "shadow strip": shape minus itself shifted by dx (cel shadow on the side the shape was shifted from)
     const strip = (shapeFn, dx, col) => { c.save(); c.translate(dx, 0); c.beginPath(); c.rect(-1, -1, 3, 3); shapeFn(true); c.fillStyle = col; c.fill('evenodd'); c.restore(); };
     return { P, F, ln, sym, strip, L, ink };
@@ -581,7 +583,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
   A.drawBlazer = function (c, K) {
     const { P, F, ln, sym, L, ink } = bodyKit(c, K); const navy = K.navy, navySh = K.navySh, gold = '#d9a74a', back = !!K.back;
     // arms: sleeves, shirt cuffs, hands
-    K.tf = K.tfArm; sym(() => {
+    K.tf = K.tfArm; K.bend = K.bendArm; K.splitY = K.bend ? .66 : null; sym(() => {
       const sl = [[.07, .815], [.1, .824, .118, .795, .123, .76], [.13, .7, .148, .62, .162, .548], [.15, .54, .146, .538, .136, .538], [.128, .6, .114, .66, .1, .7], [.094, .72, .088, .74, .082, .75], [.078, .78, .074, .8, .07, .815]];
       c.save(); P(sl); c.fillStyle = navy; c.fill(); c.clip();
       c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.moveTo(.145, .8); c.lineTo(.16, .5); c.lineTo(.13, .5); c.lineTo(.108, .74); c.fill(); // two-tone shadow strip
@@ -592,7 +594,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       c.restore(); P(sl); c.lineWidth = L; c.strokeStyle = ink; c.stroke();
       P([[.164, .55], [.16, .552, .15, .545, .136, .54], [.138, .53, .14, .528, .142, .526], [.152, .528, .16, .53, .166, .535], [.168, .54, .166, .546, .164, .55]]); F('#f4f5fb', L * .8);
       A.drawHand(c, K, .152, .534, .3, 1.1);
-    }); K.tf = null;
+    }); K.tf = null; K.bend = null; K.splitY = null;
     // torso
     const torso = [[-.03, .835], [-.05, .828, -.076, .818, -.088, .80], [-.094, .78, -.088, .76, -.08, .74], [-.078, .7, -.066, .64, -.066, .6], [-.066, .57, -.082, .55, -.087, .536], [-.04, .52, .04, .52, .087, .536], [.082, .55, .066, .57, .066, .6], [.066, .64, .078, .7, .08, .74], [.088, .76, .094, .78, .088, .80], [.076, .818, .05, .828, .03, .835], [.01, .84, -.01, .84, -.03, .835]];
     c.save(); P(torso); c.fillStyle = navy; c.fill(); c.clip();
@@ -1021,15 +1023,15 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     const T = Math.PI * 2, z = { abd: 0, fwd: 0, ext: 1 }, P = { bob: 0, sway: 0, lean: 0, aL: Object.assign({}, z), aR: Object.assign({}, z), lL: { abd: 0, lift: 0 }, lR: { abd: 0, lift: 0 } };
     if (move === 'walk' || move === 'run') { const r = move === 'run', ph = t * T / (r ? .62 : 1.1), s = Math.sin(ph), lf = r ? .3 : .13;
       P.lR.lift = Math.max(0, s) * lf; P.lL.lift = Math.max(0, -s) * lf; P.lR.abd = Math.max(0, s) * .06; P.lL.abd = -Math.max(0, -s) * .06;
-      P.aR.fwd = -s * (r ? 1 : .55); P.aL.fwd = s * (r ? 1 : .55); P.aR.abd = P.aL.abd = r ? .55 : .08;
+      P.aR.fwd = -s * (r ? 1 : .55); P.aL.fwd = s * (r ? 1 : .55); P.aR.ef = r ? 1 : .35; P.aL.ef = r ? 1 : .35; P.lR.kf = Math.max(0, s) * (r ? .9 : .5); P.lL.kf = Math.max(0, -s) * (r ? .9 : .5); P.aR.abd = P.aL.abd = r ? .55 : .08;
       P.bob = Math.abs(s) * (r ? .018 : .007); P.sway = s * (r ? .006 : .004); P.lean = r ? .05 : .0; }
     else if (move === 'jump') { const u = (t % 1.8) / 1.8, air = u > .2 && u < .8, a = air ? (u - .2) / .6 : 0, h = Math.sin(a * Math.PI);
       P.bob = u < .2 ? -Math.sin(u / .2 * Math.PI) * .035 : u >= .8 ? -Math.sin((u - .8) / .2 * Math.PI) * .03 : h * .16;
       const tuck = air ? Math.min(1, h * 2.2) * .28 : (u < .2 ? Math.sin(u / .2 * Math.PI) * .12 : 0); P.lL.lift = P.lR.lift = tuck; P.lL.abd = -tuck * .25; P.lR.abd = tuck * .25;
-      const up = air ? Math.min(1, h * 2.5) * 2.5 : (u < .2 ? -Math.sin(u / .2 * Math.PI) * .4 : 0); P.aL.abd = P.aR.abd = up; }
-    else if (move === 'wave') { P.aR.abd = 2.5 + Math.sin(t * 9) * .28; P.bob = Math.sin(t * 2) * .002; P.sway = Math.sin(t * 2) * .002; }
+      const up = air ? Math.min(1, h * 2.5) * 2.5 : (u < .2 ? -Math.sin(u / .2 * Math.PI) * .4 : 0); P.aL.abd = P.aR.abd = up; P.lL.kb = tuck * 1.5; P.lR.kb = -tuck * 1.5; P.lL.kf = P.lR.kf = tuck * 2; }
+    else if (move === 'wave') { P.aR.abd = 2.3; P.aR.eb = Math.sin(t * 9) * .6; P.bob = Math.sin(t * 2) * .002; P.sway = Math.sin(t * 2) * .002; }
     else if (move === 'punch') { const u = (t % 1.2) / 1.2, k = u < .25 ? u / .25 : u < .45 ? 1 : Math.max(0, 1 - (u - .45) / .3), wind = u < .25 ? Math.sin(u / .25 * Math.PI) * .5 : 0;
-      P.aR.fwd = k * 1.35; P.aR.ext = 1 + k * .38; P.aR.abd = -.15 * k - wind * .5; P.aL.abd = .35 * k; P.lean = k * .05; P.bob = -k * .008; P.sway = k * .012; }
+      P.aR.fwd = k * 1.1; P.aR.ext = 1 + k * .35; P.aR.ef = (1 - k) * 1.2 + wind * 1.0; P.aR.abd = -.15 * k - wind * .5; P.aL.abd = .35 * k; P.lean = k * .05; P.bob = -k * .008; P.sway = k * .012; }
     else if (move === 'idle' || move === 'stand') { P.bob = Math.sin(t * 2.2) * .0025; }
     return P;
   };
@@ -1047,9 +1049,11 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     const K = { skin, skinSh, navy, navySh, skirt, shoe, ink, L, back: o.view === 'back' };
     if (mv) {
       K.tfArm = (sd) => { const p = sd > 0 ? mv.aR : mv.aL; c.translate(.088, .78); c.rotate(p.abd); c.scale(1, Math.cos(p.fwd) * p.ext); c.translate(-.088, -.78); };
+      K.bendArm = (sd) => { const p = sd > 0 ? mv.aR : mv.aL; if (!p.eb && !p.ef) return; c.translate(.125, .66); c.rotate(p.eb || 0); c.scale(1, Math.cos(p.ef || 0)); c.translate(-.125, -.66); };
+      K.bendLeg = (sd) => { const p = sd > 0 ? mv.lR : mv.lL; if (!p.kb && !p.kf) return; c.translate(.06, .27); c.rotate(p.kb || 0); c.scale(1, Math.cos(p.kf || 0)); c.translate(-.06, -.27); };
       K.tfLeg = (sd) => { const p = sd > 0 ? mv.lR : mv.lL; c.translate(.06, .5); c.rotate(p.abd); c.scale(1, 1 - p.lift); c.translate(-.06, -.5); };
     }
-    K.tf = K.tfLeg || null; A.drawLegs(c, K); K.tf = null; A.drawSkirt(c, K); A.drawBlazer(c, K);
+    K.tf = K.tfLeg || null; K.bend = K.bendLeg; K.splitY = K.bend ? .27 : null; A.drawLegs(c, K); K.tf = null; K.bend = null; K.splitY = null; A.drawSkirt(c, K); A.drawBlazer(c, K);
     if (K.back) { A.drawBackBody(c, K, hair); c.restore(); return; }
     // head (slightly enlarged for anime proportions)
     c.save(); c.translate(0, .862); c.scale(1.1, 1.1); c.translate(0, -.862);
