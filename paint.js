@@ -14,6 +14,11 @@
       <span id="pbPal" style="display:flex;gap:3px;flex-wrap:wrap;max-width:260px"></span>
       <label>Trace <input type="range" id="pbRefA" min="0" max="100" value="35" style="width:70px"></label>
       <button id="pbWhite">⬜ White→clear</button><button id="pbSave">💾 Save PNG</button><button id="pbAnim">🎞 Frames</button><button id="pbClose">✖ Close</button></div>
+      <div id="pbArt" style="display:flex;gap:6px;padding:6px;align-items:flex-start;flex-wrap:wrap;background:#2f2a45">
+        <textarea id="arPrompt" rows="2" placeholder="Describe the picture: Kaito punches Vorn on a rooftop at night, rain.  Use ; between shots for a sequence" style="flex:1;min-width:220px;border-radius:6px;border:0;padding:6px;font:14px sans-serif"></textarea>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="arDraw">🤖 Draw</button><button id="arNew">➕ Draw as new frame</button>
+        <button id="arSeq">🎞 Sequence → frames</button><label>in-betweens <select id="arTw"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+        <select id="arEx"><option value="">Examples…</option></select><button id="arPng">🖼 Wide PNG</button><button id="arZip">🗜 Wide frames zip</button></div></div>
       <div id="pbTl" style="display:none;gap:6px;padding:6px;align-items:center;flex-wrap:wrap;background:#33333a">
         <button id="tlPrev">⏮</button><span id="tlN">1/1</span><button id="tlNext">⏭</button><button id="tlAdd">➕ New</button><button id="tlDup">⧉ Copy</button><button id="tlDel">➖ Delete</button>
         <label><input type="checkbox" id="tlOnion" checked> Onion skin</label><label>FPS <input type="number" id="tlFps" value="12" min="1" max="30" style="width:48px"></label>
@@ -66,6 +71,22 @@
     ov.querySelector('#pbWhite').onclick = () => { snap(); const img = ctx.getImageData(0, 0, SIZE, SIZE), d = img.data; for (let i = 0; i < d.length; i += 4) if (d[i] > 240 && d[i + 1] > 240 && d[i + 2] > 240) d[i + 3] = 0; ctx.putImageData(img, 0, 0); };
     ov.querySelector('#pbSave').onclick = () => { const name = prompt('File name', 'kaito_pose_punch.png') || 'drawing.png'; cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name.endsWith('.png') ? name : name + '.png'; a.click(); }, 'image/png'); };
     ov.querySelector('#pbClose').onclick = () => { playing = false; ov.remove(); };
+    // ---- prompt artist ----
+    const AR = root.ToonArtist, arP = ov.querySelector('#arPrompt'), tmp = document.createElement('canvas');
+    ov.querySelectorAll('#pbArt button').forEach(b => b.style.cssText = 'padding:8px 10px;border-radius:6px;border:0;background:#5b46b0;color:#fff');
+    const arEx = ov.querySelector('#arEx'); (AR ? AR.examples : []).forEach(e => { const o = document.createElement('option'); o.textContent = e; arEx.appendChild(o); }); arEx.onchange = () => { if (arEx.value) arP.value = arEx.value; };
+    const shotsOf = () => AR.parse(arP.value || arEx.value || 'Kaito stands');
+    const paintShot = spec => { AR.render(tmp, spec, SIZE, SIZE, 3); ctx.clearRect(0, 0, SIZE, SIZE); ctx.drawImage(tmp, 0, 0); };
+    ov.querySelector('#arDraw').onclick = () => { if (!AR) return; snap(); paintShot(shotsOf()[0]); };
+    ov.querySelector('#arNew').onclick = () => { if (!AR) return; store(); frames.splice(cur + 1, 0, null); cur++; show(); paintShot(shotsOf()[0]); store(); };
+    ov.querySelector('#arSeq').onclick = () => { if (!AR) return; store(); const specs = AR.sequence(arP.value || arEx.value, +ov.querySelector('#arTw').value), wasEmpty = frames.length === 1 && !frames[0]; let i = 0;
+      for (const s of specs) { AR.render(tmp, s, SIZE, SIZE, i * 2); frames.splice(cur + 1 + i, 0, tmp.getContext('2d').getImageData(0, 0, SIZE, SIZE)); i++; }
+      if (wasEmpty) frames.shift(); else cur++; show(); tl.style.display = 'flex'; };
+    const wide = (spec, t) => { const c = document.createElement('canvas'); AR.render(c, spec, 1280, 720, t || 3); return c; };
+    ov.querySelector('#arPng').onclick = () => { if (!AR) return; wide(shotsOf()[0]).toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'scene.png'; a.click(); }, 'image/png'); };
+    ov.querySelector('#arZip').onclick = async () => { if (!AR || !root.JSZip) { alert('Zip library not loaded'); return; } const z = new JSZip(), specs = AR.sequence(arP.value || arEx.value, +ov.querySelector('#arTw').value);
+      for (let i = 0; i < specs.length; i++) { const b = await new Promise(r => wide(specs[i], i * 2).toBlob(r, 'image/png')); z.file('shot_' + String(i + 1).padStart(4, '0') + '.png', b); }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(await z.generateAsync({ type: 'blob' })); a.download = 'scene_frames.zip'; a.click(); };
     // ---- frame-by-frame animation ----
     let frames = [null], cur = 0, playing = false;       // frames[i] = ImageData or null (empty)
     const tl = ov.querySelector('#pbTl'), tlN = ov.querySelector('#tlN'), onionC = document.createElement('canvas'); onionC.width = onionC.height = SIZE;
