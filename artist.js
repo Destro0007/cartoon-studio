@@ -22,6 +22,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     girl: { H: 560, build: 'slim', skin: '#f7d9c4', hair: '#7a3a2a', style: 'bob', eye: '#3fae5a', top: '#e8527a', pants: '#2a3a6a', boots: '#f4f4f4' },
     brute: { H: 760, build: 'big', skin: '#b87a58', hair: '#1d1d2a', style: 'long', eye: '#d6303a', top: null, pants: '#3a3a55', boots: '#1d1d2a', wraps: true, sash: '#d6303a' }
   };
+  A.CH = CH;
   const ALIAS = { boy: 'hero', man: 'hero', hero: 'hero', guy: 'hero', woman: 'girl', girl: 'girl', lady: 'girl', kid: 'mio', child: 'mio', villain: 'brute', monster: 'brute', giant: 'brute', enemy: 'brute', brute: 'brute' };
   // ---------- poses: [dx, dy, lean, head, armA(up,fore), armB(up,fore), legA(thigh,shin), legB(thigh,shin), face, flags] ----------
   // angles are degrees from "straight down", positive toward the way the character faces. A = front limb, B = back limb.
