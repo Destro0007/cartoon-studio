@@ -79,7 +79,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       const spec = { text: s, bg, rain, zoom: 1, chars: [] }; { const dm = s.match(/\bfor\s+(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds)\b/); if (dm) spec.dur = +dm[1]; }
       if (/coloring page|line ?art only|black and white|ink only|sketch/.test(s)) { spec.lineart = true; spec.bg = 'none'; } else if (/a-?pose|full body|model sheet|turnaround|studio background|light-?gr[ae]y|neutral pose/.test(s)) { spec.bg = 'studio'; if (/model sheet|character sheet|reference sheet/.test(s)) spec.sheet = true; if (/\b(girl|schoolgirl|woman|female|student|uniform|blazer)\b/.test(s)) spec.front = true; } else if (/no background|transparent|isolated|pose sheet|white background/.test(s)) spec.bg = 'none';
       else for (const [k, re] of [['sakura', /sakura|cherry|blossom|japan|lantern|alley|old town/], ['mountain', /mountain|valley|road|highway|hills/], ['sunrise', /sunrise|sunset|dawn|golden/], ['night', /night|rooftop|moon|city/], ['day', /\bday\b|street|daylight|sunny|town/], ['forest', /forest|woods|trees|jungle/], ['room', /\broom\b|indoor|inside|house|home|dojo/]]) if (re.test(s)) { spec.bg = k; break; }
-      if (/\b(front|back|rear|side) view\b|from behind|from the side/.test(s) && /\b(girl|schoolgirl|woman|female|student|uniform|blazer)\b/.test(s)) spec.front = true;
+      if (/\b(front|back|rear|side) view\b|from behind|from the side|turns? around|turning around|rotates?\b|spins?\b|360/.test(s) && /\b(girl|schoolgirl|woman|female|student|uniform|blazer)\b/.test(s)) spec.front = true;
       if (/\brain|storm|drizzle/.test(s)) spec.rain = true; else if (/\bdry|clear sky|no rain/.test(s)) spec.rain = false;
       else if (spec.bg !== bg && spec.bg !== 'none') spec.rain = false;
       if (/extreme close/.test(s)) { spec.zoom = 4.2; spec.fy = .25; } else if (/close ?up|zoom/.test(s)) spec.zoom = 2.2; else if (/wide|far/.test(s)) spec.zoom = 0.8;
@@ -1171,12 +1171,30 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     c.restore(); c.restore();
   };
   const gold = () => '#d9a74a';
+
+  // ---- 360 turn-around: front -> side -> back -> side -> front, tutorial-style (squash + slide features, then hand-off to the profile/back views) ----
+  A.turnAngle = function (t) {   // seconds -> degrees (0 front, 90 side facing right, 180 back, 270 side facing left); ~3.2 s loop
+    const hold = .5, tr = .3, T = hold + tr, k = Math.floor((t % (T * 4)) / T), u = (t % T) - hold; return k * 90 + (u > 0 ? Math.min(1, u / tr) * 90 * (u / tr < 1 ? 1 : 1) : 0) * 1;
+  };
+  A.turnGirl = function (c, cx, gy, S, o, t) {
+    let ph = A.turnAngle(t), mir = false; if (ph > 180) { ph = 360 - ph; mir = true; }
+    const rad = ph * Math.PI / 180, sn = Math.sin(rad), base = Object.assign({}, o, { move: 'idle', t: t });
+    const draw = (kind, alpha, par) => { c.save(); c.globalAlpha = alpha; if (mir) { c.translate(cx, 0); c.scale(-1, 1); c.translate(-cx, 0); }
+      if (kind === 'front') A.frontGirl(c, cx, gy, S, Object.assign({}, base, { view: 'front', sx: par.sx, yaw: par.yaw })); else if (kind === 'side') A.frontGirl(c, cx + (par.dx || 0) * S, gy, S, Object.assign({}, base, { view: 'side', sx: par.sx })); else A.frontGirl(c, cx, gy, S, Object.assign({}, base, { view: 'back', sx: par.sx })); c.restore(); };
+    const sm = (a, b, x) => Math.max(0, Math.min(1, (x - a) / (b - a))), ez = (x) => x * x * (3 - 2 * x);
+    if (ph <= 45) draw('front', 1, { sx: 1 - .23 * (ph / 45), yaw: sn });
+    else if (ph < 75) { const b = ez(sm(45, 75, ph)); draw('front', 1 - b, { sx: .77, yaw: sn }); draw('side', b, { sx: .85 + .15 * b }); }
+    else if (ph <= 105) draw('side', 1, { sx: 1 });
+    else if (ph < 135) { const b = ez(sm(105, 135, ph)); draw('side', 1 - b, { sx: 1 - .15 * b }); draw('back', b, { sx: .85 + .15 * b }); }
+    else draw('back', 1, { sx: 1 - .2 * Math.sin((180 - ph) * Math.PI / 180) * 1.2 });
+  };
   A.frontGirl = function (c, cx, gy, S, o) {
     o = o || {}; if (o.view === 'side') return A.sideGirl(c, cx, gy, S, o);
     const hair = o.hair || '#c98558', hairSh = shade(hair, .22), hairHi = lite(hair), eye = o.eye || '#2aa6a0', skin = o.skin || '#fbdcc8', skinSh = shade(skin, .12),
       navy = o.top || '#232c4c', navySh = shade(navy, .3), gold = '#d9a74a', skirt = o.skirt || '#5b2a44', sock = '#18181f', shoe = '#5c2a1d', ink = '#17121a', L = .0032;
     const mv = o.move ? A.girlPose(o.move, o.t || 0) : null;
     c.save(); c.translate(cx, gy); c.scale(S, -S); c.lineJoin = c.lineCap = 'round';
+    if (o.sx && o.sx !== 1) c.scale(o.sx, 1);
     if (mv && mv.rot) { c.translate(.5 * mv.rot / 1.45, .05 * mv.rot / 1.45); c.rotate(mv.rot); }
     if (mv) { c.translate(mv.sway, mv.bob); c.translate(0, .5); c.rotate(-mv.lean); c.translate(0, -.5); }
     const P = (a) => { c.beginPath(); c.moveTo(a[0][0], a[0][1]); for (let i = 1; i < a.length; i++) c.bezierCurveTo(...a[i]); c.closePath(); };
@@ -1194,8 +1212,9 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     K.tf = K.tfLeg || null; K.bend = K.bendLeg; K.splitY = K.bend ? .27 : null; A.drawLegs(c, K); K.tf = null; K.bend = null; K.splitY = null; A.drawSkirt(c, K); A.drawBlazer(c, K);
     if (K.back) { A.drawBackBody(c, K, hair); c.restore(); return; }
     // head (slightly enlarged for anime proportions)
-    c.save(); c.translate(0, .862); c.scale(1.1, 1.1); c.translate(0, -.862);
+    c.save(); c.translate(0, .862); c.scale(1.1, 1.1); c.translate(0, -.862); const yaw = o.yaw || 0; if (yaw) c.translate(yaw * .012, 0);
     A.drawFaceBase(c, { skin: skin, skinSh: skinSh, ink: ink, expr: o.expr || 'neutral', t: o.t || 0 });
+    c.save(); if (yaw) { c.translate(yaw * .034, 0); c.scale(1 - .16 * Math.abs(yaw), 1); }
     // eyes + brows (A.drawEye / A.drawBrow), optional o.expr and o.t (seconds) for blinking every ~3 s
     { const ex = o.expr || 'neutral', tt = o.t || 0, ph = tt % 3, bl = o.blink != null ? o.blink : (ph > 2.8 ? Math.max(0, 1 - Math.abs(ph - 2.9) / .1) : 0), lx = o.lookX || 0, ly = o.lookY || 0, bc = mix(hair, '#1a0e08', .35);
       for (const sd of ['L', 'R']) { const sg = sd === 'R' ? 1 : -1;
@@ -1203,6 +1222,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
         A.drawBrow(c, sg * .029, .934, .0165, { side: sd, expr: ex, color: bc, thick: .0024, up: true }); } }
     A.drawNose(c, { skin: skin, skinSh: skinSh, ink: ink, expr: o.expr || 'neutral' });
     A.drawMouth(c, { skin: skin, ink: ink, expr: o.expr || 'neutral', t: o.t || 0, talk: o.talk });
+    c.restore();
     A.drawHairFront(c, Object.assign({}, o, { hair: hair }));
     c.restore(); c.restore();
   };
@@ -1285,9 +1305,9 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       const fo = { hair: mm('hair'), eye: mm('eyes'), t: t / 8.4,
         expr: has(/angry|mad|furious/) ? 'angry' : has(/\bsad|cry|upset/) ? 'sad' : has(/shock|surpris|scared/) ? 'shock' : has(/happy|smile|laugh|cheer/) ? 'happy' : 'neutral',
         hairStyle: has(/twin ?tails?|pigtails/) ? 'twintails' : has(/pony ?tail/) ? 'ponytail' : has(/bob|short hair/) ? 'short bob' : 'long',
-        view: has(/back view|from behind|rear view/) ? 'back' : has(/side view|profile|from the side/) ? 'side' : 'front', move: has(/\b(walks?|walking)\b/) ? 'walk' : has(/\b(runs?|running|sprints?)\b/) ? 'run' : has(/\b(jumps?|jumping|leaps?)\b/) ? 'jump' : has(/\b(waves?|waving)\b/) ? 'wave' : has(/\b(punch|punches|punching)\b/) ? 'punch' : has(/\b(kick|kicks|kicking)\b/) ? 'kick' : has(/\b(block|blocks|blocking|guards?|defends?)\b/) ? 'block' : has(/\b(gets? hit|is hit|hit|hurt|flinch(?:es)?)\b/) ? 'hit' : has(/\b(gets? ?up|stands? ?up|rises?|getting up)\b/) ? 'getup' : has(/\b(falls?|falling|collapses?|knocked down|faints?)\b/) ? 'fall' : 'idle', talk: !!say || has(/\b(talks?|talking|says?|speaks?)\b/) };
+        view: has(/back view|from behind|rear view/) ? 'back' : has(/side view|profile|from the side/) ? 'side' : 'front', move: has(/\b(walks?|walking)\b/) ? 'walk' : has(/\b(runs?|running|sprints?)\b/) ? 'run' : has(/\b(jumps?|jumping|leaps?)\b/) ? 'jump' : has(/\b(waves?|waving)\b/) ? 'wave' : has(/\b(punch|punches|punching)\b/) ? 'punch' : has(/\b(kick|kicks|kicking)\b/) ? 'kick' : has(/\b(turns? around|turning around|rotates?|rotating|spins?|360|turnaround turn)\b/) ? 'turn' : has(/\b(block|blocks|blocking|guards?|defends?)\b/) ? 'block' : has(/\b(gets? hit|is hit|hit|hurt|flinch(?:es)?)\b/) ? 'hit' : has(/\b(gets? ?up|stands? ?up|rises?|getting up)\b/) ? 'getup' : has(/\b(falls?|falling|collapses?|knocked down|faints?)\b/) ? 'fall' : 'idle', talk: !!say || has(/\b(talks?|talking|says?|speaks?)\b/) };
       const sec = t / 8.4, trv = fo.view === 'side' ? ({ walk: [.22, .13], run: [.14, .3] }[fo.move]) : null;
-      A.frontGirl(c, W * (trv ? Math.min(.88, trv[0] + sec * trv[1]) : .5), gy2 + H * .06, H * .8, fo);
+      if (fo.move === 'turn') A.turnGirl(c, W * .5, gy2 + H * .06, H * .8, fo, sec); else A.frontGirl(c, W * (trv ? Math.min(.88, trv[0] + sec * trv[1]) : .5), gy2 + H * .06, H * .8, fo);
       if (say) { c.save(); c.font = 'bold ' + (H * .035) + 'px sans-serif'; const tw = Math.min(W * .34, c.measureText(say).width + H * .06), bx = W * .6, by = H * .07, bh = H * .1;
         c.fillStyle = '#fff'; c.strokeStyle = '#222'; c.lineWidth = H * .004; c.beginPath(); c.roundRect(bx, by, tw, bh, H * .03); c.fill(); c.stroke();
         c.beginPath(); c.moveTo(bx + H * .005, by + bh * .6); c.lineTo(W * .555, by + bh * 1.1); c.lineTo(bx + H * .04, by + bh - H * .004); c.fillStyle = '#fff'; c.fill(); c.stroke();
