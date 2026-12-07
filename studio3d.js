@@ -24,6 +24,7 @@
     (props.userData.extra || []).forEach(o => scene.remove(o)); props.userData.extra = [props.userData.moon, props.userData.stars].filter(Boolean); }
   // ---------- character ----------
   let R = null, cur = { opt: { hair: '#6a3a22', eye: '#1fb7a5', style: 'long' } };
+  let SP = null, SPm = null, SPt = 0;
   function make(opt) { if (R) scene.remove(R.group); R = L.build(opt); scene.add(R.group); G.R = R; return R; }
   // ---------- prompt parser ----------
   const COLS = { pink: '#ff8fc0', 'hot pink': '#ff3d94', blue: '#3b8dff', 'light blue': '#8fd0ff', navy: '#1b2f6e', black: '#1b1620', white: '#f4f4f8', silver: '#c9cfdb', grey: '#9aa0ad', gray: '#9aa0ad', red: '#d92f3c', crimson: '#b3122e', blonde: '#f3d36a', yellow: '#f6dc4a', gold: '#e8b93c', purple: '#8a4fd6', lavender: '#b9a2f0', violet: '#9b59e6', green: '#42c96a', mint: '#8ff0c8', teal: '#22b8b0', orange: '#ff9a3c', brown: '#7a4a2a', chestnut: '#9a5a3a', auburn: '#a2452a', cyan: '#4fe8ff', aqua: '#4fe8ff' };
@@ -34,7 +35,7 @@
   function parseShot(txt, prev) { const tx = txt.toLowerCase(), o = { opt: Object.assign({}, prev && prev.opt), txt }; const say = txt.match(/(?:says?|shouts?|whispers?)[: ]*["“'](.+?)["”']/i); if (say) o.say = say[1];
     const h = col(tx, '(?:hair|haired)'); if (h) o.opt.hair = h; const e = col(tx, 'eyes?'); if (e) o.opt.eye = e; const bz = col(tx, '(?:blazer|jacket|uniform)'); if (bz) o.opt.blazer = bz; const bw = col(tx, '(?:bow|ribbon)'); if (bw) o.opt.bow = bw; const sk = col(tx, '(?:skirt)'); if (sk) o.opt.skirt = sk;
     for (const [r, s] of STYLES) if (r.test(tx)) { o.opt.style = s; break; }
-    o.model = /anime model|fbx|3d model|model character|lowpoly|low-poly/.test(tx) ? 'fbx' : /luna|code character/.test(tx) ? 'luna' : null; o.motion = 'idle'; for (const [r, m] of MOVES) if (r.test(tx)) { o.motion = m; break; }
+    o.spider = /spider|arachnid/.test(tx) ? (/(die|dies|dead|defeated|killed)/.test(tx) ? 'die' : /(attack|lunge|bites?|strikes?)/.test(tx) ? 'attack' : /(jump|leap|pounce)/.test(tx) ? 'jump' : /(run|chase|rush)/.test(tx) ? 'run' : /(walk|crawl|approach)/.test(tx) ? 'walk' : 'idle') : null; o.model = /anime model|fbx|3d model|model character|lowpoly|low-poly/.test(tx) ? 'fbx' : /luna|code character/.test(tx) ? 'luna' : null; o.motion = 'idle'; for (const [r, m] of MOVES) if (r.test(tx)) { o.motion = m; break; }
     for (const [r, m] of EXPR) if (r.test(tx)) { o.expr = m; break; }
     o.weapon = /dual swords|two swords/.test(tx) ? 'dual' : /long ?sword|broadsword/.test(tx) ? 'longsword' : /dagger|knife/.test(tx) ? 'dagger' : /katana|sword|blade/.test(tx) ? 'katana' : /staff|wand/.test(tx) ? 'staff' : (prev && prev.weapon && !/no (sword|weapon)|unarmed|puts away/.test(tx) && /same|still|then/.test(tx) ? prev.weapon : null);
     if (o.weapon && o.motion === 'idle') o.motion = 'guard';
@@ -44,7 +45,7 @@
   function parse(src) { const parts = src.split(/;|\n/).map(s => s.trim()).filter(Boolean); const shots = []; let prev = null, title = null; for (const p of parts) { const tm = p.match(/^title:\s*(.+)$/i); if (tm) { title = tm[1]; continue; } if (/^end:/i.test(p)) { shots.push({ end: p.replace(/^end:\s*/i, '') }); continue; } const s = parseShot(p, prev); shots.push(s); prev = s; } return { title, shots }; }
   // ---------- camera ----------
   const camS = { az: 0, el: .12, dist: 4.2, ty: .85, tx: 0, user: false };
-  function viewCam(v, shot) { const m = shot && shot.motion; const wide = /walk|run|sprint|jump|flykick|dodge|combo|slash|spin|fall|dance|cheer|kick/.test(m || ''); const base = wide ? 4.6 : 3.9; const t = { front: [0, .1, base, .82], side: [-PI / 2, .08, base, .82], back: [PI, .1, base, .82], 34: [.65, .12, base * .95, .82], close: [0, .02, 1.25, 1.42] }[v || 'front']; return t; }
+  function viewCam(v, shot) { const m = shot && shot.motion; const wide = /walk|run|sprint|jump|flykick|dodge|combo|slash|spin|fall|dance|cheer|kick/.test(m || ''); const base = (wide ? 4.6 : 3.9) * (shot && shot.spider ? 1.35 : 1); const t = { front: [0, .1, base, .82], side: [-PI / 2, .08, base, .82], back: [PI, .1, base, .82], 34: [.65, .12, base * .95, .82], close: [0, .02, 1.25, 1.42] }[v || 'front']; return t; }
   // user orbit
   let drag = null; cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, az: camS.az, el: camS.el }; camS.user = true; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove', e => { if (!drag) return; camS.az = drag.az - (e.clientX - drag.x) * .008; camS.el = Math.max(-.2, Math.min(1.2, drag.el + (e.clientY - drag.y) * .006)); }); cv.addEventListener('pointerup', () => drag = null);
   cv.addEventListener('wheel', e => { camS.dist = Math.max(1, Math.min(12, camS.dist * (1 + e.deltaY * .001))); camS.user = true; }); let pinch = null; cv.addEventListener('touchmove', e => { if (e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pinch) camS.dist = Math.max(1, Math.min(12, camS.dist * pinch / d)); pinch = d; camS.user = true; } }, { passive: true }); cv.addEventListener('touchend', () => pinch = null);
@@ -59,6 +60,7 @@
   // ---------- playback ----------
   const P = { shots: [], i: -1, t: 0, st: 0, playing: false, free: true, motion: 'idle', scale: 1, dur: 3, speed: 1 };
   function applyShot(s) { if (s.end) { P.motion = 'idle'; hideR(true); hud('card', s.end); return; } hideR(false); const o = s.opt; setScene(s.scene); const needNew = !R || o.style !== cur.opt.style || o.hair !== cur.opt.hair || o.eye !== cur.opt.eye || o.blazer !== cur.opt.blazer || o.bow !== cur.opt.bow || o.skirt !== cur.opt.skirt; if (needNew) { make(Object.assign({ hair: '#6a3a22', eye: '#1fb7a5', style: 'long' }, o)); cur = { opt: Object.assign({}, o) }; }
+    if (L.spider) { if (!SP) { SP = L.spider(); scene.add(SP); } SP.visible = !!s.spider; SPm = s.spider; SP.position.set(-.5, 0, 1.05); SP.rotation.y = 2.5; SP.scale.setScalar(.55); SPt = 0; }
     useModel(s); L.weapon(R, s.weapon); if (s.expr) { L.setFace(R, s.expr); R.forceFace = 1; } else { L.setFace(R, 'neutral'); R.forceFace = 0; } R.talkOpen = null;
     P.motion = s.motion; P.cur = s; const v = viewCam(s.view, s); camS.target = v; camS.user = false; hud(s.say ? 'cap' : null, s.say); $('info').textContent = s.txt || ''; }
   function useModel(s) { const want = s.model || $('selChar').value; if (want === 'fbx' && L.makeModelRig) { if (!R.modelRig) L.makeModelRig(R); } else if (R.modelRig) { R.modelRig.model.visible = false; R.root.traverse(x => { if (x.isMesh) x.visible = true; }); R.modelRig = null; if (R.hairGroup) { } } if (R.modelRig) R.modelRig.model.visible = true; }
@@ -72,6 +74,7 @@
   function tick(dt) { if (!R) return; tAcc += dt; P.t += dt;
     if (P.playing && P.t > P.dur) next(); const sel = $('selView').value; if (sel && P.cur && !camS.user && P.playing === false) { }
     const t = P.t; if (R.group.visible) { if (P.cur && P.cur.say) { R.talkOpen = (Math.sin(t * 14) > 0) ? .9 : .35; } L.update(R, P.motion, t, dt); if (R.modelRig) L.syncModel(R); }
+    if (SP && SP.visible) { SPt += dt; L.spiderUpdate(SP, SPm || 'idle', SPt, dt); }
     // scrolling world for travel
     const tr = R.travel || 0; if (props.userData.bg) { props.userData.bg.position.z = -(tr % 40) * 0; props.userData.bg.position.x = -((tr * 1.0) % 2.2) * 0; } if (props.userData.stripes) props.userData.stripes.position.z = -(tr % 1.2) * -1;
     if (props.userData.bg && R.travel) { props.userData.bg.position.x = ((tr * (P.cur && P.cur.view === 'side' ? 1 : 0.0)) % 2.2) * -1; }
