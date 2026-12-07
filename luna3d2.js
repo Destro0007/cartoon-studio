@@ -16,7 +16,7 @@
         const ed = add(new T.BoxGeometry(.003, len, .009), new T.MeshBasicMaterial({ color: 0xffffff }), [.012, .11 + len / 2, 0]); }
       return g; };
     function toon2(c) { return new T.MeshToonMaterial({ color: c }); }
-    const place = (k) => { const w = mk(); const holder = R['hand' + k].userData.holder; w.rotation.z = (k === 'R' ? 1 : -1) * PI / 2; w.rotation.y = 0; holder.add(w); w.position.set(0, 0, 0); return w; };
+    const place = (k) => { const w = mk(); const holder = R['hand' + k].userData.holder; w.rotation.z = (k === 'R' ? 1 : -1) * 2.7; w.rotation.y = 0; holder.add(w); w.position.set(0, 0, 0); return w; };
     R.weaponObj = place('R'); if (kind === 'dual') R.weapon2 = place('L'); L.grip(R, 'R', .95); if (kind === 'dual') L.grip(R, 'L', .95);
     if (kind === 'katana' || kind === 'longsword') { /* two-handed support grip optional */ }
   };
@@ -79,7 +79,7 @@
       arm(R, 'L', .6 * (1 - cut) + .3, .5, 1.4); R.J.chest.rotation.y = (rev ? .6 : -.5) * wind + (rev ? -.8 : .9) * cut * (1 - rec); R.J.hips.rotation.y = -R.J.chest.rotation.y * .4; R.J.chest.rotation.x = -.1 + .35 * cut * (1 - rec);
       leg(R, 'L', .4 + .2 * cut, .08, .45, 0); leg(R, 'R', -.35, .12, .3); R.root.position.x = .0; R.faceMod = 'angry'; R.trail = cut > 0 && cut < 1 ? 1 : 0; },
     slash2: (R, t) => { L.MOTIONS.slash(R, t, { rev: true }); },
-    thrust: (R, t) => { const u = ph(t, 1.2), k = u < .3 ? sm(u / .3) : u < .5 ? 1 : 1 - sm((u - .5) / .4); stand(R, t); swordArm(R, 'R', 1.2 + .35 * k, .15, 2.3 * (1 - k) + .15, 0, PI * .5); arm(R, 'L', .4, .55, 1.4); R.J.chest.rotation.y = -.3 + .5 * k * -1 + .3; R.J.chest.rotation.x = .12 * k; leg(R, 'L', .55 * k + .2, .08, .55 * k); leg(R, 'R', -.5 * k, .1, .2); R.root.position.z = .12 * k; R.faceMod = 'angry'; },
+    thrust: (R, t) => { const u = ph(t, 1.2), k = u < .3 ? sm(u / .3) : u < .5 ? 1 : 1 - sm((u - .5) / .4); stand(R, t); swordArm(R, 'R', 1.2 + .35 * k, .15, 2.3 * (1 - k) + .15, 0, PI * .5); arm(R, 'L', .4, .55, 1.4); R.J.chest.rotation.y = -.3 + .5 * k * -1 + .3; R.J.chest.rotation.x = .12 * k; R.wpnRot = 3.05; leg(R, 'L', .55 * k + .2, .08, .55 * k); leg(R, 'R', -.5 * k, .1, .2); R.root.position.z = .12 * k; R.faceMod = 'angry'; },
     combo: (R, t) => { const n = Math.floor(t / 1.3) % 3; (n === 1 ? L.MOTIONS.slash2 : n === 2 ? L.MOTIONS.thrust : L.MOTIONS.slash)(R, t); },
   };
   L.MOTIONS.sword = L.MOTIONS.guard;
@@ -89,9 +89,10 @@
     dt = clamp(dt || 1 / 60, 1 / 240, 1 / 20); const st = R.state; const J = R.J;
     // reset transforms we drive
     for (const k in J) { const o = J[k]; if (!o.rotation || R.springs.some(s => s.chain.includes(o))) continue; o.rotation.set(0, 0, 0); } J.shR.position.y = J.shL.position.y = .16; J.hips.position.set(0, .82, 0);
-    R.root.position.set(0, 0, 0); R.root.rotation.set(0, 0, 0); R.ground = true; R.faceMod = null; R.travel = 0; R.aura = 0; R.trail = 0;
-    const fn = L.MOTIONS[motion] || L.MOTIONS.idle; fn(R, t);
+    R.root.position.set(0, 0, 0); R.root.rotation.set(0, 0, 0); R.ground = true; R.faceMod = null; R.travel = 0; R.aura = 0; R.trail = 0; R.wpnRot = null;
+    const fn = L.MOTIONS[motion] || L.MOTIONS.idle; fn(R, t); const _wr = R.wpnRot;
     if (R.weaponKind && R.weaponKind !== 'none') { for (const k of ['R', 'L']) { /* keep grip */ } }
+    if (R.weaponObj) R.weaponObj.rotation.z = R.wpnRot != null ? R.wpnRot : 2.7; if (R.weapon2) R.weapon2.rotation.z = -(R.wpnRot != null ? R.wpnRot : 2.7); R.wpnRot = null;
     // ground contact: raise/lower root so lowest foot touches floor (grounded motions)
     R.root.updateMatrixWorld(true);
     if (R.ground) { let low = 9; for (const k of ['anR', 'anL']) { J[k].getWorldPosition(v3); low = Math.min(low, v3.y - R.root.getWorldPosition(tmp).y * 0); } R.root.position.y += (.036 - low) * (R.group.position.y * 0 + 1); }
