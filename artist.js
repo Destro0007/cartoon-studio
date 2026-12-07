@@ -4,12 +4,13 @@
    Prompt examples:  "Kaito punches Vorn on a rooftop at night, rain"  |  "Mio laughs, sunrise"  |  "Vorn falls; Kaito stands. no background" */
 (function (root) {
   const A = root.ToonArtist = {};
-  const D = Math.PI / 180, OL = '#1b1838';
+  const D = Math.PI / 180; let OL = '#111018', LINE = false;   // manga ink; LINE = coloring-page mode (black lines on white)
   // ---------- colour helpers ----------
   const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
   const hex = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
   const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * t)); };
-  const shade = c => mix(c, '#2a1f5c', 0.34);           // the one cel-shadow tone: darker and slightly violet
+  const shade = c => LINE ? '#fff' : mix(c, '#3a2a6a', 0.3);
+const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker and slightly violet
   const lite = c => mix(c, '#ffffff', 0.35);
   const COLORS = { red: '#d6303a', blue: '#3a7bd5', green: '#3fae5a', yellow: '#f2c230', orange: '#ff8a1f', pink: '#e8527a', purple: '#6b4bb8', white: '#f4f4f4', black: '#23233a', silver: '#dfe6f5', grey: '#8a8fa0', gray: '#8a8fa0', brown: '#7a5238', teal: '#3fd0c0', gold: '#e0b84a', blonde: '#f2d36b', cyan: '#3fd0e0', navy: '#27306a' };
   // ---------- characters (recipes) ----------
@@ -71,7 +72,7 @@
     const out = [];
     for (const s of shots) {
       const spec = { text: s, bg, rain, zoom: 1, chars: [] };
-      if (/no background|transparent|isolated|pose sheet|white background/.test(s)) spec.bg = 'none';
+      if (/coloring page|line ?art|black and white|ink only|sketch/.test(s)) { spec.lineart = true; spec.bg = 'none'; } else if (/no background|transparent|isolated|pose sheet|white background/.test(s)) spec.bg = 'none';
       else for (const [k, re] of [['sunrise', /sunrise|sunset|dawn|golden/], ['night', /night|rooftop|moon|city/], ['day', /\bday\b|street|daylight|sunny|town/], ['forest', /forest|woods|trees|jungle/], ['room', /\broom\b|indoor|inside|house|home|dojo/]]) if (re.test(s)) { spec.bg = k; break; }
       if (/\brain|storm|drizzle/.test(s)) spec.rain = true; else if (/\bdry|clear sky|no rain/.test(s)) spec.rain = false;
       else if (spec.bg !== bg && spec.bg !== 'none') spec.rain = false;
@@ -135,14 +136,16 @@
   function shape(c, path, col, ol, k) {                  // outlined flat shape with one cel-shadow crescent
     c.lineJoin = 'round'; c.beginPath(); path(); c.lineWidth = ol * 2; c.strokeStyle = OL; c.stroke();
     c.fillStyle = shade(col); c.fill();
-    c.save(); c.beginPath(); path(); c.clip(); c.translate(-k, -k * 0.7); c.beginPath(); path(); c.fillStyle = col; c.fill(); c.restore();
+    c.save(); c.beginPath(); path(); c.clip();
+    c.strokeStyle = LINE ? 'rgba(17,16,24,.8)' : 'rgba(17,16,40,.38)'; c.lineWidth = Math.max(1, ol * .45); c.beginPath(); const bb = Math.max(k * 5, 30); for (let i = -bb * 6; i < bb * 6; i += Math.max(4, ol * 2.6)) { c.moveTo(i, -bb * 6); c.lineTo(i + bb * 6, bb * 6); } c.stroke();   // ink hatching in the shadow
+    c.translate(-k, -k * 0.7); c.beginPath(); path(); c.fillStyle = fc(col); c.fill(); c.restore();
   }
   function poly(c, pts) { return () => { c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); }; }
   function limbs(c, segs, col, ol) {                     // chain of thick round segments, one outline around the whole union
     c.lineCap = 'round'; c.lineJoin = 'round';
     for (const [p, q, w] of segs) { c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.lineWidth = w + ol * 2; c.strokeStyle = OL; c.stroke(); }
     for (const [p, q, w] of segs) { c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.lineWidth = w; c.strokeStyle = shade(col); c.stroke(); }
-    for (const [p, q, w] of segs) { c.beginPath(); c.moveTo(p[0] - w * .13, p[1] - w * .1); c.lineTo(q[0] - w * .13, q[1] - w * .1); c.lineWidth = w * .66; c.strokeStyle = col; c.stroke(); }
+    for (const [p, q, w] of segs) { c.beginPath(); c.moveTo(p[0] - w * .13, p[1] - w * .1); c.lineTo(q[0] - w * .13, q[1] - w * .1); c.lineWidth = w * .66; c.strokeStyle = fc(col); c.stroke(); }
   }
   function circle(c, x, y, r, col, ol) { shape(c, () => c.arc(x, y, r, 0, 7), col, ol, r * .3); }
 
@@ -161,7 +164,7 @@
 
   // ---------- head ----------
   function drawHead(c, d, j, face, H, ol, t, hipVel) {
-    const r = H * (d.build === 'kid' ? .14 : d.build === 'big' ? .098 : .108), dir = [Math.sin((j.head + 0) * D), -Math.cos(j.head * D)];
+    const r = H * (d.build === 'kid' ? .135 : d.build === 'big' ? .092 : .098), dir = [Math.sin((j.head + 0) * D), -Math.cos(j.head * D)];
     const lean = Math.atan2(j.up[0], -j.up[1]) / D, tilt = j.head - 0, hc = [j.neck[0] + j.up[0] * r * .95, j.neck[1] + j.up[1] * r * .95];
     c.save(); c.translate(hc[0], hc[1]); c.rotate((tilt - lean * .0) * D * .6 + (lean * D) * .4); c.scale(r, r);
     const o = ol / r, sk = d.skin, hair = d.hair, hl = hair;
@@ -180,14 +183,14 @@
       else if (face === 'hurt') { c.beginPath(); c.lineWidth = o * 1.5; c.lineCap = 'round'; c.strokeStyle = OL; c.moveTo(-w * .7, -h * .5); c.lineTo(w * .6, 0); c.lineTo(-w * .7, h * .5); c.stroke(); }
       else { const sc = face === 'shock' ? 1.18 : face === 'grit' ? .86 : 1;
         c.beginPath(); c.ellipse(0, 0, w * sc, h * sc, 0, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = o * .9; c.strokeStyle = OL; c.stroke();
-        c.beginPath(); c.ellipse(w * .12, h * .05, w * (face === 'shock' ? .45 : .72) * sc, h * (face === 'shock' ? .5 : .88) * sc, 0, 0, 7); c.fillStyle = d.eye; c.fill();
+        c.beginPath(); c.ellipse(w * .12, h * .05, w * (face === 'shock' ? .45 : .72) * sc, h * (face === 'shock' ? .5 : .88) * sc, 0, 0, 7); c.fillStyle = fc(d.eye); c.fill();
         c.beginPath(); c.ellipse(w * .15, h * .08, w * .3 * sc, h * .42 * sc, 0, 0, 7); c.fillStyle = OL; c.fill();
         c.beginPath(); c.arc(w * .02, -h * .25, w * .17, 0, 7); c.fillStyle = '#fff'; c.fill();
-        c.beginPath(); c.lineWidth = o * 1.8; c.strokeStyle = OL; c.arc(0, 0, w * sc, Math.PI * 1.05, Math.PI * 1.95); c.stroke(); }
+        c.beginPath(); c.lineWidth = o * 3.4; c.lineCap = 'round'; c.strokeStyle = OL; c.arc(0, 0, w * sc * 1.02, Math.PI * 1.02, Math.PI * 1.98); c.stroke(); c.beginPath(); c.arc(w * .3, h * .3, w * .1, 0, 7); c.fillStyle = '#fff'; c.fill(); }
       c.restore(); };
     eye(.12, .05, .2, .27); eye(.62, .06, .22, .3);
     // brows
-    const brow = (x, y, a, len) => { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(-len, 0); c.lineTo(len, 0); c.lineWidth = o * 1.6; c.lineCap = 'round'; c.strokeStyle = shade(hair); c.stroke(); c.restore(); };
+    const brow = (x, y, a, len) => { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(-len, 0); c.lineTo(len, 0); c.lineWidth = o * 2.4; c.lineCap = 'round'; c.strokeStyle = LINE ? OL : mix(hair, '#000000', .55); c.stroke(); c.restore(); };
     const ba = face === 'grit' ? .38 : face === 'sad' ? -.35 : face === 'hurt' ? .45 : face === 'shock' ? -.1 : 0;
     brow(.12, -.34, ba, .24); brow(.64, -.35, -ba, .26);
     // mouth
@@ -204,13 +207,16 @@
     if (d.style === 'long') shape(c, () => { c.moveTo(-1.02, .12); c.bezierCurveTo(-1.2, -1.6, 1.15, -1.65, 1.12, -.2); c.lineTo(.92, -.08); c.lineTo(.68, -.58); c.lineTo(.46, -.02); c.lineTo(.22, -.55); c.lineTo(-.04, .05); c.lineTo(-.3, -.5); c.bezierCurveTo(-.7, -.3, -.9, 0, -1.02, .12); c.closePath(); }, hair, o, .2);
     if (d.style === 'bob') { shape(c, () => { c.moveTo(-1.05, .35); c.bezierCurveTo(-1.3, -1.5, 1.2, -1.6, 1.12, -.1); c.lineTo(.85, -.05); c.lineTo(.6, -.5); c.lineTo(.3, -.05); c.lineTo(0, -.48); c.lineTo(-.3, 0); c.bezierCurveTo(-.6, -.2, -.8, .1, -1.05, .35); c.closePath(); }, hair, o, .2);
       shape(c, () => { c.moveTo(-.95, 0); c.bezierCurveTo(-1.15, .6, -1.0, 1.1, -.7, 1.2); c.lineTo(-.5, .5); c.lineTo(-.55, 0); c.closePath(); }, hair, o, .15); }
+    { c.strokeStyle = LINE ? OL : mix(hair, '#000000', .45); c.lineWidth = o * .8; c.lineCap = 'round';        // ink strands inside the hair
+      const tips = d.style === 'spiky' ? [[-.8, -1.4], [-.3, -1.55], [.2, -1.2], [.55, -1.45], [.9, -1.0]] : [[-.7, -1.2], [-.2, -1.35], [.3, -1.3], [.8, -1.0]];
+      tips.forEach(p => { c.beginPath(); c.moveTo(p[0] * .5, -.15); c.quadraticCurveTo(p[0] * .75 - .1, p[1] * .55, p[0], p[1] * .92); c.stroke(); }); }
     if (d.goggles) { c.beginPath(); c.moveTo(-1.0, -.62); c.quadraticCurveTo(0, -1.1, 1.05, -.6); c.lineWidth = .3; c.strokeStyle = OL; c.stroke(); c.lineWidth = .18; c.strokeStyle = '#34304a'; c.stroke(); circle(c, .05, -1.05, .42, '#3fd0c0', o); circle(c, .75, -.95, .36, '#3fd0c0', o); c.beginPath(); c.arc(-.05, -1.15, .12, 0, 7); c.fillStyle = '#fff'; c.fill(); }
     c.restore();
   }
 
   // ---------- full character ----------
   A.drawChar = function (c, ch, x, gy, dir, u, t) {
-    const def = ch.def || CH[ch.name] || CH.hero, H = def.H * u, ol = Math.max(2, H * .011), pv = ch.vec ? { v: ch.vec, face: A.pose(ch.pose).face, lie: A.pose(ch.pose).lie, air: A.pose(ch.pose).air } : A.pose(ch.pose);
+    const def = ch.def || CH[ch.name] || CH.hero, H = def.H * u, ol = Math.max(1.6, H * .0075), pv = ch.vec ? { v: ch.vec, face: A.pose(ch.pose).face, lie: A.pose(ch.pose).lie, air: A.pose(ch.pose).air } : A.pose(ch.pose);
     const face = ch.face || pv.face, j = skeleton(def, pv.v, pv.lie, pv.air, H), big = def.build === 'big', kid = def.build === 'kid';
     const aw = H * (big ? .1 : kid ? .07 : .058), lw = H * (big ? .12 : kid ? .085 : .075), sw = H * (big ? .3 : kid ? .19 : .21), ww = H * (big ? .22 : kid ? .17 : .15);
     c.save(); c.translate(x, gy); c.scale(dir, 1);
@@ -281,14 +287,16 @@
       c.fillStyle = '#3d3b58'; c.fillRect(0, gy, W, H - gy); c.fillStyle = '#5c5a7e'; c.fillRect(0, gy, W, H * .015); c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 2; for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(0, gy + (H - gy) * i / 6); c.lineTo(W, gy + (H - gy) * i / 6); c.stroke(); } }
     c.restore(); return gy;
   };
+  A.speed = function (c, W, H, fx, fy, t) { const r = rng(5 + (t | 0) % 3); c.save(); c.strokeStyle = LINE ? '#111018' : 'rgba(255,255,255,.3)'; for (let i = 0; i < 30; i++) { const a = r() * 6.283, r0 = H * (.32 + r() * .25), r1 = H * (.75 + r() * .4); c.lineWidth = Math.max(1, H * (.002 + r() * .004)); c.beginPath(); c.moveTo(fx + Math.cos(a) * r0, fy + Math.sin(a) * r0); c.lineTo(fx + Math.cos(a) * r1, fy + Math.sin(a) * r1); c.stroke(); } c.restore(); };
   A.rain = function (c, W, H, t) { const r = rng(99); c.save(); c.strokeStyle = 'rgba(190,210,255,.6)'; c.lineWidth = Math.max(1.5, H * .003); for (let i = 0; i < 150; i++) { const x = r() * W, y = ((r() * H) + t * H * .06 * (.6 + r() * .6)) % H; c.beginPath(); c.moveTo(x, y); c.lineTo(x - H * .012, y + H * .05); c.stroke(); } c.restore(); };
 
   // ---------- render a shot ----------
   A.render = function (cv, spec, W, H, t) {
-    cv.width = W; cv.height = H; const c = cv.getContext('2d'); t = t || 0; c.clearRect(0, 0, W, H);
+    cv.width = W; cv.height = H; const c = cv.getContext('2d'); t = t || 0; c.clearRect(0, 0, W, H); LINE = !!spec.lineart; OL = '#111018'; if (LINE) { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); }
     const zoom = spec.zoom || 1;
     c.save(); const f = spec.chars[0] ? spec.chars[0].x : .5; c.translate(W * .5, H * .5); c.scale(zoom, zoom); c.translate(-W * (zoom > 1 ? f : .5), -H * (zoom > 1 ? .36 : .5));
-    const gy = A.scene(c, W, H, spec, t), u = H / 1000;
+    const gy = LINE ? H * .8 : A.scene(c, W, H, spec, t), u = H / 1000;
+    const act = spec.chars.some(ch => ['punch', 'kick', 'run', 'jump', 'windup'].includes(ch.pose)); if (act && !(spec.chars.length > 1 && !spec.chars.some(ch => ['punch', 'kick'].includes(ch.pose)))) A.speed(c, W, H, W * (spec.chars.length > 1 ? .5 : spec.chars[0].x), H * .5, t);
     spec.chars.slice().sort((a, b) => (A.pose(a.pose).lie ? 0 : 1) - (A.pose(b.pose).lie ? 0 : 1)).forEach(ch => A.drawChar(c, ch, ch.x * W, gy + H * .06, ch.dir, u, t));
     if (spec.rain) A.rain(c, W, H, t);
     c.restore();
