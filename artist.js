@@ -302,11 +302,15 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
   A.artList = () => Object.keys(A.art);
   // ---------- full character ----------
   A.drawChar = function (c, ch, x, gy, dir, u, t) {
-    const key = ARTMAP[ch.pose] || 'stand', ar = A.art[ch.name + '_' + key], stArt = A.art[ch.name + '_stand'];
+    const key = ARTMAP[ch.pose] || 'stand', stArt = A.art[ch.name + '_stand'], own = A.art[ch.name + '_' + key], ar = own || stArt;     // only a standing drawing? animate it by moving the whole body
     if (ar && !LINE && !ch.noArt) {                                         // real drawing available: use it
       const dH = (CH[ch.name] || CH.hero).H * u, k = dH / (stArt ? stArt.h : ar.h), bob = key === 'stand' ? Math.sin(t / 6) * .006 * dH : 0, lift = ch.pose === 'jump' ? dH * .08 : 0;
       c.save(); c.translate(x, gy); c.scale(dir, 1); c.beginPath(); c.ellipse(0, 0, ar.w * k * .32, dH * .03, 0, 0, 7); c.fillStyle = 'rgba(10,8,30,.28)'; c.fill();
-      c.drawImage(ar.cv, -ar.w * k / 2, -ar.h * k - lift + bob, ar.w * k, ar.h * k); c.restore(); return; }
+      let rot = 0, sx = 0, sy = 0, sc = 1; if (!own) { const P = ch.pose, w6 = Math.sin(t / 3);
+        if (P === 'punch') { rot = .1; sx = dH * .06; } else if (P === 'windup') { rot = -.1; sx = -dH * .03; } else if (P === 'kick') { rot = -.14; sx = dH * .04; sy = -dH * .02; } else if (P === 'block') { rot = -.05; sx = -dH * .02; }
+        else if (P === 'hit') { rot = -.2; sx = -dH * .05 + w6 * dH * .01; } else if (P === 'fall') { rot = -1.45; sx = -dH * .25; } else if (P === 'jump') { sy = -dH * .12; } else if (P === 'run') { rot = .12; sy = -Math.abs(w6) * dH * .03; sx = w6 * dH * .01; }
+        else if (P === 'walk') { sy = -Math.abs(Math.sin(t / 4)) * dH * .012; rot = Math.sin(t / 4) * .02; } else if (P === 'laugh') { sy = -Math.abs(Math.sin(t / 2.5)) * dH * .03; rot = Math.sin(t / 2.5) * .03; } else if (P === 'shock') { sc = 1.05; sy = -dH * .02; } else if (P === 'sad') { rot = .05; sc = .985; } else if (P === 'wave') { rot = Math.sin(t / 3) * .03; } else if (P === 'guard') { rot = .03; sy = Math.sin(t / 3) * dH * .006; } }
+      c.translate(sx, sy); c.rotate(rot); c.scale(sc, sc); c.drawImage(ar.cv, -ar.w * k / 2, -ar.h * k - lift + bob, ar.w * k, ar.h * k); c.restore(); return; }
     const def = ch.def || CH[ch.name] || CH.hero, H = def.H * u, ol = Math.max(1.6, H * .0075), pv = ch.vec ? { v: ch.vec, face: A.pose(ch.pose).face, lie: A.pose(ch.pose).lie, air: A.pose(ch.pose).air } : A.pose(ch.pose);
     const face = ch.face || pv.face, j = skeleton(def, pv.v, pv.lie, pv.air, H), big = def.build === 'big', kid = def.build === 'kid';
     const aw = H * (big ? .1 : kid ? .07 : .058), lw = H * (big ? .12 : kid ? .085 : .075), sw = H * (big ? .3 : kid ? .19 : .21), ww = H * (big ? .22 : kid ? .17 : .15);
