@@ -51,7 +51,7 @@ const ease = t => t * t * (3 - 2 * t);
 
 // pose returns joint angles. Positive = forward (towards the way the character faces).
 function pose(action, s, talking) {
-  const P = { x: 0, y: 0, rot: 0, head: 0, hv: '', f: [0.1, 0.25], b: [0.0, 0.2], af: [0.1, 0.25], ab: [0.0, 0.2], sq: 1, alpha: 1, tail: Math.sin(s / 6) * 0.25 };
+  const P = { x: 0, y: 0, rot: 0, head: 0, hv: '', f: [0.1, 0.25], b: [0.0, 0.2], af: [0.1, 0.25], ab: [0.0, 0.2], sq: 1, sx: 1, alpha: 1, tail: Math.sin(s / 6) * 0.25 };
   const br = Math.sin(s / 12) * 0.02;
   switch (action) {
     case 'walk': { const ph = s / 12 * 2 * Math.PI, c = Math.cos(ph);
@@ -64,11 +64,12 @@ function pose(action, s, talking) {
       P.y = -Math.abs(Math.sin(ph)) * 0.035; P.rot = 0.24; P.head = -0.12; break; }
     case 'punch': { const p = (s % 18) / 18;
       const wind = seg(p, 0, 0.25), thr = seg(p, 0.25, 0.4), ret = seg(p, 0.62, 0.95);
-      const a = p < 0.25 ? lerp(0.1, -0.7, ease(wind)) : p < 0.62 ? lerp(-0.7, 1.22, ease(thr)) : lerp(1.22, 0.2, ease(ret));
+      const a = p < 0.25 ? lerp(0.1, -0.7, ease(wind)) : p < 0.62 ? lerp(-0.7, 1.08, ease(thr)) : lerp(1.08, 0.2, ease(ret));
       const e = p < 0.25 ? lerp(0.3, 2.1, ease(wind)) : p < 0.62 ? lerp(2.1, 0.05, ease(thr)) : lerp(0.05, 1.9, ease(ret));
       P.af = [a, e]; P.ab = [0.6, 1.9];
       P.rot = p < 0.25 ? lerp(0, -0.12, wind) : p < 0.62 ? lerp(-0.12, 0.28, ease(thr)) : lerp(0.28, 0.05, ease(ret));
       P.x = (p < 0.25 ? 0 : p < 0.62 ? lerp(0, 0.03, ease(thr)) : lerp(0.03, 0, ease(ret)));
+      P.sx = p < 0.25 ? 1 - 0.03 * wind : p < 0.62 ? 0.97 + 0.08 * ease(thr) : lerp(1.05, 1, ease(ret)); P.sq = 1 / P.sx;   // squash in the wind-up, stretch on the thrust
       { const bn = 0.5 + 0.5 * Math.sin(s / 2.5); P.f = [0.35, 0.3 + 0.045 * bn]; P.b = [-0.4, 0.25 + 0.045 * bn]; } P.head = -0.05; P.hv = (p > 0.25 && p < 0.62) ? 'head_angry' : ''; break; }
     case 'kick': { const p = (s % 18) / 18;
       const up = p < 0.2 ? lerp(0, -0.5, seg(p, 0, 0.2)) : p < 0.55 ? lerp(-0.5, 1.55, ease(seg(p, 0.2, 0.4))) : lerp(1.55, 0.1, ease(seg(p, 0.6, 0.95)));
@@ -76,7 +77,7 @@ function pose(action, s, talking) {
       P.f = [up, kn]; P.b = [0, 0.1]; P.rot = p > 0.2 && p < 0.6 ? -0.3 : 0; P.af = [-0.9, 0.6]; P.ab = [1.0, 0.5]; P.x = p > 0.2 && p < 0.6 ? 0.02 : 0; P.hv = 'head_angry'; break; }
     case 'block': P.af = [0.75, 2.2]; P.ab = [0.5, 2.4]; { const bn = 0.5 + 0.5 * Math.sin(s / 2.5); P.f = [0.3, 0.5 + 0.045 * bn]; P.b = [-0.3, 0.5 + 0.045 * bn]; } P.y = 0.03; P.rot = -0.06; P.x = Math.sin(s * 1.7) * 0.004; P.hv = 'head_shock'; break;
     case 'hit': { const p = Math.max(0, Math.min(1, ((s % 18) - 7) / 10)); const k = Math.sin(p * Math.PI);
-      P.rot = -0.45 * k; P.x = -0.12 * k * 1.0; P.af = [0.9 * k, 0.4]; P.ab = [0.7 * k, 0.4]; P.f = [0.2 * k, 0.5 * k + 0.2]; P.b = [-0.2 - 0.3 * k, 0.3 + 0.3 * k]; P.head = -0.3 * k; P.hv = 'head_shock'; break; }
+      P.rot = -0.45 * k; P.x = -0.12 * k * 1.0; P.af = [0.9 * k, 0.4]; P.ab = [0.7 * k, 0.4]; P.f = [0.2 * k, 0.5 * k + 0.2]; P.b = [-0.2 - 0.3 * k, 0.3 + 0.3 * k]; P.head = -0.3 * k; P.hv = 'head_shock'; P.sx = 1 + 0.09 * k; P.sq = 1 - 0.09 * k; break; }
     // lying on the back: torso back, legs forward along the ground, arms beside the body
     case 'trip': case 'ground': { const q = ease(Math.min(1, s / 14)), fl = Math.sin(s / 2.2) * (1 - q * 0.7);
       P.rot = -1.57 * q; P.y = 0.5 * q; P.f = [0.8 * fl * (1 - q) + 1.52 * q, 0.5 - 0.15 * q]; P.b = [-0.8 * fl * (1 - q) + 1.4 * q, 0.5 - 0.05 * q]; P.af = [1.2 * fl * (1 - q) + 0.35 * q, 0.8 - 0.4 * q]; P.ab = [-1.1 * fl * (1 - q) + 0.2 * q, 0.8 - 0.3 * q]; P.hv = 'head_shock'; P.head = -0.25 * q; P.x = -0.1 * q; break; }
@@ -137,7 +138,7 @@ function drawQuad(c, name, getImg, o) {
   // back limbs
   legs('b', true); arms('b', true);
   // torso (+ tail) rotates around the hip
-  c.save(); c.translate(hipJ[0], hipJ[1]); c.rotate(pz.rot); c.scale(1, pz.sq); c.translate(-hipJ[0], -hipJ[1]);
+  c.save(); c.translate(hipJ[0], hipJ[1]); c.rotate(pz.rot); c.scale(pz.sx || 1, pz.sq); c.translate(-hipJ[0], -hipJ[1]);
   if (P.tail) { c.save(); c.translate(quad ? -tw * 0.45 : -tw * 0.3, quad ? -th * 0.5 : -th * 0.15); c.rotate(pz.tail); const w = P.tail.w * k, h = P.tail.h * k; c.drawImage(P.tail.cv, -w * 0.9, -h * 0.5, w, h); c.restore(); }
   c.drawImage(P.torso.cv, -tw / 2, -th * 0.94, tw, th);
   // head on the neck
@@ -189,7 +190,7 @@ function draw(c, name, getImg, o) {
   const pt = f => [(f[0] - 0.5) * tw, (f[1] - 0.94) * th];
   const sF = pt(T.shoulderF), sB = pt(T.shoulderB), hF = pt(T.hipF), hB = pt(T.hipB), nk = pt(T.neck);
   const hipC = [(hF[0] + hB[0]) / 2, (hF[1] + hB[1]) / 2];
-  const body = fn => { c.save(); c.translate(hipC[0], hipC[1]); c.rotate(pz.rot); c.scale(1, pz.sq); c.translate(-hipC[0], -hipC[1]); fn(); c.restore(); };
+  const body = fn => { c.save(); c.translate(hipC[0], hipC[1]); c.rotate(pz.rot); c.scale(pz.sx || 1, pz.sq); c.translate(-hipC[0], -hipC[1]); fn(); c.restore(); };
   const leg = (h, a, dark, col) => { c.save(); c.translate(h[0], h[1]); limb(c, P.leg_upper, legLo, a[0], a[1], k, KL, dark, dbg, col); c.restore(); };
   const arm = (sh, a, dark, col) => { c.save(); c.translate(sh[0], sh[1]); limb(c, P.arm_upper, armLo, a[0], a[1], k, KA, dark, dbg, col); c.restore(); };
   leg(hB, pz.b, true, '#ff5252');
