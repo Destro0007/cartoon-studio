@@ -131,6 +131,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     s.zoom = a.zoom + (b.zoom - a.zoom) * e; return s;
   };
   A.sequence = function (prompt, tweens) {
+    if (/\bcombo\b/.test(prompt.toLowerCase())) { const nm = [...prompt.toLowerCase().matchAll(/\b(kaito|vorn|mio|luna|hero|villain|enemy|[a-z]+)\b/g)].map(m => m[1]).filter(w => CH[w] || Object.keys(A.art).some(k => k.startsWith(w + '_'))); const a = nm[0] || 'hero', b = nm[1] || 'villain', bgw = (prompt.toLowerCase().match(/(?:,|\bin\b|\bon\b)\s*([a-z ]*(?:rooftop|street|forest|mountain|sunrise|night|room|sakura)[a-z ]*)/) || [, 'night rooftop'])[1].trim(); prompt = [a + ' and ' + b + ' fight stance', a + ' winds up', a + ' punches ' + b, b + ' is hit', a + ' kicks ' + b, b + ' falls; ' + a + ' stands'].map(x => x + ', ' + bgw).join('; '); }
     const shots = A.parse(prompt), out = [];
     shots.forEach((s, i) => { s.key = true; out.push(s); if (shots[i + 1]) for (let k = 1; k <= tweens; k++) out.push(A.tween(s, shots[i + 1], k / (tweens + 1))); });
     return out;
@@ -308,10 +309,10 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       c.save(); c.translate(x, gy); c.scale(dir, 1); c.beginPath(); c.ellipse(0, 0, ar.w * k * .32, dH * .03, 0, 0, 7); c.fillStyle = 'rgba(10,8,30,.28)'; c.fill();
       const xf = P => { let rot = 0, sx = 0, sy = 0, sc = 1; const w6 = Math.sin(t / 3);
         if (P === 'punch') { rot = .1; sx = dH * .06; } else if (P === 'windup') { rot = -.1; sx = -dH * .03; } else if (P === 'kick') { rot = -.14; sx = dH * .04; sy = -dH * .02; } else if (P === 'block') { rot = -.05; sx = -dH * .02; }
-        else if (P === 'hit') { rot = -.2; sx = -dH * .05 + w6 * dH * .01; } else if (P === 'fall') { rot = -1.45; sx = -dH * .25; } else if (P === 'jump') { sy = -dH * .12; } else if (P === 'run') { rot = .12; sy = -Math.abs(w6) * dH * .03; sx = w6 * dH * .01; }
-        else if (P === 'walk') { sy = -Math.abs(Math.sin(t / 4)) * dH * .012; rot = Math.sin(t / 4) * .02; } else if (P === 'laugh') { sy = -Math.abs(Math.sin(t / 2.5)) * dH * .03; rot = Math.sin(t / 2.5) * .03; } else if (P === 'shock') { sc = 1.05; sy = -dH * .02; } else if (P === 'sad') { rot = .05; sc = .985; } else if (P === 'wave') { rot = Math.sin(t / 3) * .03; } else if (P === 'guard') { rot = .03; sy = Math.sin(t / 3) * dH * .006; } else if (P === 'talk') { sy = -Math.abs(Math.sin(t / 2)) * dH * .008; }
+        else if (P === 'hit') { rot = -.2; sx = -dH * .05 + w6 * dH * .01; } else if (P === 'fall') { rot = -1.45; sx = -dH * .25; } else if (P === 'jump') { sy = -dH * .12; } else if (P === 'run') { rot = .12; sy = -Math.abs(Math.sin(t / 1.1)) * dH * .04; sx = t * dH * .028; }
+        else if (P === 'walk') { sy = -Math.abs(Math.sin(t / 1.6)) * dH * .016; rot = Math.sin(t / 1.6) * .035; sx = t * dH * .011; } else if (P === 'laugh') { sy = -Math.abs(Math.sin(t / 2.5)) * dH * .03; rot = Math.sin(t / 2.5) * .03; } else if (P === 'shock') { sc = 1.05; sy = -dH * .02; } else if (P === 'sad') { rot = .05; sc = .985; } else if (P === 'wave') { rot = Math.sin(t / 3) * .03; } else if (P === 'guard') { rot = .03; sy = Math.sin(t / 3) * dH * .006; } else if (P === 'talk') { sy = -Math.abs(Math.sin(t / 2)) * dH * .008; }
         return [rot, sx, sy, sc]; };
-      let X = xf(ch.pose); if (!own && ch.pa && ch.pb) { const A1 = xf(ch.pa), B1 = xf(ch.pb); X = A1.map((v, i) => v + (B1[i] - v) * ch.e); } if (own) X = [0, 0, 0, 1]; const [rot, sx, sy, sc] = X;
+      const anim = !own || (key === 'stand' && ch.pose !== 'stand'); let X = xf(ch.pose); if (anim && ch.pa && ch.pb) { const A1 = xf(ch.pa), B1 = xf(ch.pb); X = A1.map((v, i) => v + (B1[i] - v) * ch.e); } if (!anim) X = [0, 0, 0, 1]; const [rot, sx, sy, sc] = X;
       c.translate(sx, sy); c.rotate(rot); c.scale(sc, sc);
       const oa = ch.pa && ch.pb && ch.pa !== ch.pb ? [A.art[ch.name + '_' + (ARTMAP[ch.pa] || 'stand')], A.art[ch.name + '_' + (ARTMAP[ch.pb] || 'stand')]] : null;
       if (oa && oa[0] && oa[1] && oa[0] !== oa[1]) { for (const [im, al] of [[oa[0], 1 - ch.e], [oa[1], ch.e]]) { c.globalAlpha = al; c.drawImage(im.cv, -im.w * k / 2, -im.h * k - lift + bob, im.w * k, im.h * k); } c.globalAlpha = 1; } else c.drawImage(ar.cv, -ar.w * k / 2, -ar.h * k - lift + bob, ar.w * k, ar.h * k); c.restore(); return; }
