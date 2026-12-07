@@ -15,6 +15,11 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
   const COLORS = A.COLORS = { red: '#d6303a', blue: '#3a7bd5', green: '#3fae5a', yellow: '#f2c230', orange: '#ff8a1f', pink: '#e8527a', purple: '#6b4bb8', white: '#f4f4f4', black: '#23233a', silver: '#dfe6f5', grey: '#8a8fa0', gray: '#8a8fa0', brown: '#7a5238', teal: '#3fd0c0', gold: '#e0b84a', blonde: '#f2d36b', cyan: '#3fd0e0', navy: '#27306a' };
   // ---------- characters (recipes) ----------
   const CH = {
+    aryan: { H: 585, build: 'slim', skin: '#a86d4f', hair: '#101116', style: 'spiky', eye: '#3b241a', top: '#a92f36', trim: '#651d26', pants: '#202126', boots: '#17191e', hoodie: true },
+    raghav: { H: 700, build: 'big', skin: '#b07a58', hair: '#3a2618', style: 'spiky', eye: '#3a2418', top: '#16161b', trim: '#8a8d96', pants: '#3a5a8a', boots: '#141418', coat: true },
+    dev: { H: 640, build: 'slim', skin: '#c99672', hair: '#14141a', style: 'bob', eye: '#2a2018', top: '#8a8d96', trim: '#6c6f78', pants: '#23232c', boots: '#eeeeee', hoodie: true },
+    kabir: { H: 540, build: 'big', skin: '#b07a58', hair: '#1b1612', style: 'spiky', eye: '#2a2018', top: '#2f5a3a', trim: '#24442c', pants: '#18181c', boots: '#5a3d2a', coat: true },
+    grandmaster: { H: 650, build: 'slim', skin: '#d9b9a3', hair: '#e8ecf4', style: 'long', eye: '#9fd2ff', top: '#14141c', trim: '#c9a44a', pants: '#101420', boots: '#14141c', coat: true },
     kaito: { H: 620, build: 'slim', skin: '#f4d2b8', hair: '#dfe6f5', style: 'spiky', eye: '#4aa8e8', top: '#23233a', trim: '#e0b84a', pants: '#1d1d30', boots: '#6b4a3a', scarf: '#d6303a', coat: true },
     vorn: { H: 760, build: 'big', skin: '#c98e6a', hair: '#5a3a8c', style: 'long', eye: '#e0a030', top: null, pants: '#26263a', boots: '#1d1d2a', wraps: true, sash: '#3a3a55' },
     mio: { H: 470, build: 'kid', skin: '#f7d9c4', hair: '#ff8a2a', style: 'bob', eye: '#c2561a', top: '#f2c230', pants: '#2a3a6a', boots: '#c89a30', goggles: true },
@@ -89,7 +94,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       bg = spec.bg === 'none' ? bg : spec.bg; rain = spec.rain;
       // find characters in order of mention
       const names = [], seen = [];
-      const extra = [...new Set(Object.keys(A.art).map(k => k.split('_')[0]))].filter(n => !/^(kaito|vorn|mio)$/.test(n)); const re = new RegExp('\\b(kaito|vorn|mio|hero|boy|man|guy|girl|woman|lady|kid|child|villain|monster|giant|enemy|brute' + extra.map(n => '|' + n).join('') + ')\\b', 'g'); let m;
+      const extra = [...new Set(Object.keys(A.art).map(k => k.split('_')[0]).concat(Object.keys(CH)))].filter(n => !/^(kaito|vorn|mio|hero|girl|brute)$/.test(n)); const re = new RegExp('\\b(kaito|vorn|mio|hero|boy|man|guy|girl|woman|lady|kid|child|villain|monster|giant|enemy|brute' + extra.map(n => '|' + n).join('') + ')\\b', 'g'); let m;
       while ((m = re.exec(s))) { const key = CH[m[1]] ? m[1] : ALIAS[m[1]]; if (!seen.includes(m[1])) { seen.push(m[1]); names.push({ word: m[1], key, at: m.index }); } }
       if (!names.length) chars.forEach(c => names.push({ word: c.name, key: c.name, at: 0, carried: true }));
       if (!names.length) names.push({ word: 'hero', key: 'hero', at: 0 });
