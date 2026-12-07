@@ -34,14 +34,13 @@ function shotAt(scene, t) {
 function puff(x, y, big) { fx.push({ k: 'puff', x, y, vx: (Math.random() - .5) * 2, vy: -0.6 - Math.random() * 0.8, r: big ? 22 : 12, life: 0, max: big ? 26 : 18 }); }
 function burst(x, y, setting, dizzy) {
   holdN = 4;
-  if (dizzy) for (let i = 0; i < 3; i++) fx.push({ k: 'orbit', cx: x, cy: y - 105, a: i * 2.09, r: 38, life: 0, max: 70 });
-  fx.push({ k: 'burst', x, y, r: 10, life: 0, max: 12 });
+  if (false) for (let i = 0; i < 3; i++) fx.push({ k: 'orbit', cx: x, cy: y - 105, a: i * 2.09, r: 38, life: 0, max: 70 });
+
   for (let i = 0; i < 6; i++) puff(x + (Math.random() - .5) * 120, y + 70, true);
   const kinds = { room: 'plate', desert: 'rock', city: 'plate', castle: 'star', snow: 'ball', beach: 'ball', forest: 'leaf', space: 'rock' };
-  const kind = kinds[setting] || 'star', pal = ['#ffd166', '#ef476f', '#06d6a0', '#4fc3f7', '#c77dff'];
-  for (let i = 0; i < 9; i++) fx.push({ k: kind, x, y: y - 20, vx: (Math.random() - .5) * 18, vy: -9 - Math.random() * 10, r: 9 + Math.random() * 9, rot: Math.random() * 6, vr: (Math.random() - .5) * .5, life: 0, max: 90, bounce: 0, col: pal[i % pal.length] });
+  const kind = 'rock', pal = ['#8a8f99', '#6c717c', '#a3a8b2'];   // studio look: grey rubble only, no cartoon stars or props
+  for (let i = 0; i < 0; i++) fx.push({ k: kind, x, y: y - 20, vx: (Math.random() - .5) * 18, vy: -9 - Math.random() * 10, r: 9 + Math.random() * 9, rot: Math.random() * 6, vr: (Math.random() - .5) * .5, life: 0, max: 90, bounce: 0, col: pal[i % pal.length] });
   shake = 14; flash = 3;
-  popText = { t: ['POW!', 'BONK!', 'WHAM!', 'SMACK!'][Math.floor(Math.random() * 4)], x, y: y - 90, life: 0 };
 }
 function star5(c, x, y, R, r, rot) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = rot + i * Math.PI / 5, rr = i % 2 ? r : R; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); }
 function poof(x, y) { for (let i = 0; i < 12; i++) fx.push({ k: 'puff', x: x + (Math.random() - .5) * 90, y: y + (Math.random() - .5) * 90, vx: (Math.random() - .5) * 3, vy: -1 - Math.random(), r: 26, life: 0, max: 34 }); flash = 2; popText = { t: 'POOF!', x, y: y - 70, life: 0 }; }
@@ -284,7 +283,7 @@ function c_render(scene, frame, fps, g, s, fx0, fy0, roll, blur, cam) {
       const ch = charByName(scene, e.who), ex = ch ? chX(scene, ch, frame, fps) : W / 2;
       if (e.type === 'impact' && ch) { burst(ex, g - 70, scene.setting, e.dizzy); if (scene.act === 'fight' || scene.hits) bigImpact(ex, g - 110, g); }
       else if (e.type === 'poof' && ch) poof(ex, g - 90);
-      else if (e.type === 'word') popText = { t: e.text, x: ex, y: g - 200, life: 0 };
+      else if (e.type === 'word') { /* no comic words on screen */ }
     }
   });
   if (frame % 9 === 4 && (scene._chars || []).some(ch => (ch.action === 'walk' || ch.action === 'run') && frame >= Math.round((ch.delay_seconds || 0) * fps))) cue('footstep');
@@ -300,9 +299,9 @@ function c_render(scene, frame, fps, g, s, fx0, fy0, roll, blur, cam) {
   drawScene(scene, frame);
   ctx.save(); ctx.translate(cam, 0); const LY = root._layer || null, fxOn = !LY || LY === 'fx'; if (fxOn) { drawFx(ctx); drawExtra(ctx, g); drawPop(ctx); }
   const chs = scene.characters || [];
-  if (fxOn && scene.tags && t < 2.2) scene.tags.forEach(tg => { const ch = chs.find(c2 => c2.name === tg.n); if (ch && frame >= Math.round((ch.delay_seconds || 0) * fps)) tag(ctx, tg.label, chX(scene, ch, frame, fps), topOf(ch, g, 215)); });
-  if (fxOn && scene.emote && t > 0.3) chs.forEach((ch, k) => { if (scene.act === 'angry' || scene.act === 'end' || k === 0 || scene.emote === 'note') emoteAt(ctx, scene.emote, chX(scene, ch, frame, fps) + 42, topOf(ch, g, 215) + 40, t); });
-  if (scene.emote === 'drops' && frame % 7 === 0 && chs[0]) fx.push({ k: 'drop', x: chX(scene, chs[0], frame, fps) + 28, y: g - 150, vx: 1, vy: -1, r: 7, life: 0, max: 40 });
+  if (false && scene.tags && t < 2.2) scene.tags.forEach(tg => { const ch = chs.find(c2 => c2.name === tg.n); if (ch && frame >= Math.round((ch.delay_seconds || 0) * fps)) tag(ctx, tg.label, chX(scene, ch, frame, fps), topOf(ch, g, 215)); });
+  if (false && scene.emote && t > 0.3) chs.forEach((ch, k) => { if (scene.act === 'angry' || scene.act === 'end' || k === 0 || scene.emote === 'note') emoteAt(ctx, scene.emote, chX(scene, ch, frame, fps) + 42, topOf(ch, g, 215) + 40, t); });
+  if (false && scene.emote === 'drops' && frame % 7 === 0 && chs[0]) fx.push({ k: 'drop', x: chX(scene, chs[0], frame, fps) + 28, y: g - 150, vx: 1, vy: -1, r: 7, life: 0, max: 40 });
   if (fxOn && scene.speaker && scene.say && t < (scene.speakSecs || 2) + 0.6) { const sp = chs.find(c2 => c2.name === scene.speaker); if (sp) bubble(ctx, scene.say, chX(scene, sp, frame, fps) + 20, topOf(sp, g, 190)); }
   ctx.restore();
   weatherStep(scene, frame); if (fxOn) weatherDraw(ctx, scene);
