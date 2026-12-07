@@ -18,7 +18,7 @@
         <textarea id="arPrompt" rows="2" placeholder="Describe the picture: Kaito punches Vorn on a rooftop at night, rain.  Use ; between shots for a sequence" style="flex:1;min-width:220px;border-radius:6px;border:0;padding:6px;font:14px sans-serif"></textarea>
         <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="arDraw">🤖 Draw</button><button id="arNew">➕ Draw as new frame</button>
         <button id="arSeq">🎞 Sequence → frames</button><label>in-betweens <select id="arTw"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
-        <select id="arEx"><option value="">Examples…</option></select><button id="arPng">🖼 Wide PNG</button><button id="arZip">🗜 Wide frames zip</button></div></div>
+        <select id="arBgSel"><option value="">Scene…</option></select><button id="arBgOnly">🏞 Background only</button><select id="arEx"><option value="">Examples…</option></select><button id="arPng">🖼 Wide PNG</button><button id="arZip">🗜 Wide frames zip</button></div></div>
       <div id="pbTl" style="display:none;gap:6px;padding:6px;align-items:center;flex-wrap:wrap;background:#33333a">
         <button id="tlPrev">⏮</button><span id="tlN">1/1</span><button id="tlNext">⏭</button><button id="tlAdd">➕ New</button><button id="tlDup">⧉ Copy</button><button id="tlDel">➖ Delete</button>
         <label><input type="checkbox" id="tlOnion" checked> Onion skin</label><label>FPS <input type="number" id="tlFps" value="12" min="1" max="30" style="width:48px"></label>
@@ -75,6 +75,8 @@
     const AR = root.ToonArtist, arP = ov.querySelector('#arPrompt'), tmp = document.createElement('canvas');
     ov.querySelectorAll('#pbArt button').forEach(b => b.style.cssText = 'padding:8px 10px;border-radius:6px;border:0;background:#5b46b0;color:#fff');
     const arEx = ov.querySelector('#arEx'); (AR ? AR.examples : []).forEach(e => { const o = document.createElement('option'); o.textContent = e; arEx.appendChild(o); }); arEx.onchange = () => { if (arEx.value) arP.value = arEx.value; };
+    const bgSel = ov.querySelector('#arBgSel'); (AR ? AR.scenes : []).forEach(n => { const o = document.createElement('option'); o.textContent = n; bgSel.appendChild(o); }); bgSel.onchange = () => { if (bgSel.value) arP.value = (arP.value ? arP.value.replace(/,?\s*$/, '') + ', ' : '') + bgSel.value; };
+    ov.querySelector('#arBgOnly').onclick = () => { if (!AR) return; const s = AR.parse(arP.value || bgSel.value || 'night rooftop')[0]; s.chars = []; snap(); paintShot(s); };
     const shotsOf = () => AR.parse(arP.value || arEx.value || 'Kaito stands');
     const paintShot = spec => { AR.render(tmp, spec, SIZE, SIZE, 3); ctx.clearRect(0, 0, SIZE, SIZE); ctx.drawImage(tmp, 0, 0); };
     ov.querySelector('#arDraw').onclick = () => { if (!AR) return; snap(); paintShot(shotsOf()[0]); };
