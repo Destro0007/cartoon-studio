@@ -126,6 +126,9 @@
     const th = grp(h, -.022 * side, -.025, .01); th.rotation.z = .6 * side; const th2 = grp(th, 0, -.02, 0); mesh(seg(.022, .0075, .0065), M.skin, th, null, null, .0012); mesh(seg(.018, .0065, .006), M.skin, th2, null, null, .001);
     h.userData = { fingers, thumb: [th, th2], holder: grp(h, 0, -.04, .012) }; return h;
   }
+  // per-finger curl: [thumb,index,middle,ring,pinky], each 0 (straight) .. 1 (fully curled)
+  L.curl = function (R, k, c) { const h = R['hand' + k]; if (!h) return; h.userData.fingers.forEach((f, i) => { const a = c[i + 1]; f[0].rotation.x = -a * 1.35; f[1].rotation.x = -a * 1.6; f[2].rotation.x = -a * 1.2; }); h.userData.thumb[0].rotation.x = -c[0] * .6; h.userData.thumb[1].rotation.x = -c[0] * .8; };
+  L.HAND_POSES = { relaxed: [.25, .22, .25, .28, .3], open: [0, 0, 0, 0, 0], fist: [.9, 1, 1, 1, 1], point: [.9, 0, 1, 1, 1], peace: [.9, 0, 0, 1, 1], thumbsup: [0, 1, 1, 1, 1], rock: [.2, 0, 1, 1, 0] };
   L.grip = function (R, k, amt) { const h = R['hand' + k]; h.userData.fingers.forEach(f => { f[0].rotation.x = -amt * 1.35; f[1].rotation.x = -amt * 1.6; f[2].rotation.x = -amt * 1.2; }); h.userData.thumb[0].rotation.x = -amt * .6; h.userData.thumb[1].rotation.x = -amt * .8; };
   // ---------- hair ----------
   function strand(parent, x, y, z, lens, r0, mat, R, opt) { opt = opt || {}; let p = parent, g0 = null; const chain = []; for (let i = 0; i < lens.length; i++) { const g = grp(p, i ? 0 : x, i ? -lens[i - 1] : y, i ? 0 : z); const rr = r0 * (1 - i * .22), r1 = r0 * (1 - (i + 1) * .22) * (i === lens.length - 1 ? .12 : 1); const m = mesh(seg(lens[i], rr, Math.max(r1, .001)), mat, g, null, [1, 1, opt.flat || .55], .0022); chain.push(g); p = g; if (!g0) g0 = g; } if (opt.rz) g0.rotation.z = opt.rz; if (opt.rx) g0.rotation.x = opt.rx; R.springs.push({ chain, k: opt.k || 22, d: opt.d || 4.2, w: opt.w || 1, ang: chain.map(() => [0, 0]), vel: chain.map(() => [0, 0]), base: chain.map(() => [0, 0]) }); return g0; }
