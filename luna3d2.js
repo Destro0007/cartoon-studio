@@ -26,7 +26,7 @@
   // arm: fwd (+ = raise forward), abd (+ = out/up sideways), elbow (+ = bend), roll
   const arm = (R, k, fwd, abd, bend, roll) => { const sh = R.J['sh' + k], el = R.J['el' + k], s = ARM[k]; sh.rotation.set(-fwd, roll || 0, s * abd); el.rotation.set(-bend, 0, 0); };
   const leg = (R, k, fwd, abd, bend, foot) => { const hp = R.J['hp' + k], kn = R.J['kn' + k], an = R.J['an' + k], s = ARM[k]; hp.rotation.set(-fwd, 0, s * abd); kn.rotation.set(bend, 0, 0); an.rotation.set(foot == null ? 0 : foot, 0, 0); };
-  const stand = (R, t) => { const b = S(t * 2) * .01; R.J.chest.rotation.x = -b; R.J.head.rotation.x = b * .5; arm(R, 'R', .02, .12, .12); arm(R, 'L', .02, .12, .12); };
+  const stand = (R, t) => { const b = S(t * 2) * .012; R.J.chest.rotation.x = -b; R.J.head.rotation.x = b * .6; R.J.chest.rotation.z = S(t * .9) * .015; R.J.head.rotation.z = -S(t * .9) * .02; R.J.head.rotation.y = S(t * .6) * .05; R.J.hips.rotation.z = -S(t * .9) * .012; arm(R, 'R', .04 + b, .14, .3 + S(t * 1.3) * .03); arm(R, 'L', .04 - b, .14, .3 + S(t * 1.3 + 1) * .03); };
   const walkCycle = (R, t, sp, amp, run) => { const a = S(t * sp), a2 = S(t * sp + PI); const bendF = x => Math.max(0, x);
     leg(R, 'L', a * amp, 0, bendF(-C(t * sp + .5)) * (run ? 1.5 : .8) * amp * 1.2 + (a > 0 ? 0 : 0), 0); leg(R, 'R', a2 * amp, 0, bendF(-C(t * sp + PI + .5)) * (run ? 1.5 : .8) * amp * 1.2, 0);
     arm(R, 'L', a2 * amp * (run ? 1.3 : .9), .1, run ? 1.4 : .25 + (a2 > 0 ? .2 : 0)); arm(R, 'R', a * amp * (run ? 1.3 : .9), .1, run ? 1.4 : .25 + (a > 0 ? .2 : 0));
@@ -39,7 +39,7 @@
     run: (R, t) => { walkCycle(R, t, 9.5, .85, true); R.travel = t * 2.8; },
     sprint: (R, t) => { walkCycle(R, t, 12, 1.0, true); R.J.chest.rotation.x = -.4; R.travel = t * 4; },
     jump: (R, t) => { const u = ph(t, 1.5), a = S(Math.min(1, u * 1.15) * PI), tk = clamp(u / .22, 0, 1) * (u < .22 ? 1 : 0) + (u > .85 ? (u - .85) / .15 : 0); R.ground = false; R.root.position.y = a * .75 - (u < .2 ? .09 * S(u / .2 * PI) : 0); const air = a > .08 ? 1 : 0;
-      leg(R, 'L', .5 * air + .3 * (1 - air), 0, 1.1 * air + .6 * (u < .2 ? 1 : 0), 0); leg(R, 'R', .8 * air + .3 * (1 - air), 0, 1.3 * air + .6 * (u < .2 ? 1 : 0), 0); arm(R, 'L', 1.2 * air - .5 * (1 - air), .9 * air, .3); arm(R, 'R', 1.2 * air - .5 * (1 - air), .9 * air, .3); R.J.chest.rotation.x = -.1 * air; },
+      leg(R, 'L', .5 * air + .3 * (1 - air), 0, 1.1 * air + .6 * (u < .2 ? 1 : 0), 0); leg(R, 'R', .8 * air + .3 * (1 - air), 0, 1.3 * air + .6 * (u < .2 ? 1 : 0), 0); arm(R, 'L', 1.0 * air - .4 * (1 - air), .7 * air + .1, .55 + .3 * air); arm(R, 'R', 1.0 * air - .4 * (1 - air), .7 * air + .1, .55 + .3 * air); R.J.chest.rotation.x = -.1 * air; },
     doublejump: (R, t) => { L.MOTIONS.jump(R, t * 1.3); },
     land: (R, t) => { const k = Math.max(0, 1 - t / .7); leg(R, 'L', .6 * k, .1, 1.2 * k); leg(R, 'R', .6 * k, .1, 1.2 * k); arm(R, 'L', -.5 * k, .6 * k, .3); arm(R, 'R', -.5 * k, .6 * k, .3); R.J.chest.rotation.x = -.3 * k; R.J.head.rotation.x = .2 * k; },
     wave: (R, t) => { stand(R, t); arm(R, 'R', .1, 2.5, 1.0 + S(t * 9) * .4, 0); R.J.shR.rotation.z = -(2.35 + S(t * 9) * .05); R.J.head.rotation.z = .07; R.J.wrR.rotation.z = S(t * 9) * .3; leg(R, 'L', 0, .04, 0); leg(R, 'R', 0, .04, 0); },
@@ -89,8 +89,14 @@
     dt = clamp(dt || 1 / 60, 1 / 240, 1 / 20); const st = R.state; const J = R.J;
     // reset transforms we drive
     for (const k in J) { const o = J[k]; if (!o.rotation || R.springs.some(s => s.chain.includes(o))) continue; o.rotation.set(0, 0, 0); } J.shR.position.y = J.shL.position.y = .16; J.hips.position.set(0, .82, 0);
-    R.root.position.set(0, 0, 0); R.root.rotation.set(0, 0, 0); R.ground = true; R.faceMod = null; R.travel = 0; R.aura = 0; R.trail = 0; R.wpnRot = null;
+    R.root.position.set(0, 0, 0); R.root.rotation.set(0, 0, 0); R.ground = true; R.faceMod = null; R.travel = 0; R.aura = 0; R.trail = 0; R.wpnRot = null; R.snap = !st.hadFrame; st.hadFrame = 1;
     const fn = L.MOTIONS[motion] || L.MOTIONS.idle; fn(R, t); const _wr = R.wpnRot;
+    // joint smoothing: every joint eases toward its target (follow-through + soft blends between poses)
+    const TAU = { spine: .07, chest: .08, neck: .09, head: .1, shL: .07, shR: .07, elL: .09, elR: .09, wrL: .14, wrR: .14, hpL: .05, hpR: .05, knL: .06, knR: .06, anL: .08, anR: .08 };
+    for (const k in TAU) { const o = J[k]; if (!o) continue; const c = o.userData.cur || (o.userData.cur = { x: o.rotation.x, y: o.rotation.y, z: o.rotation.z }); const a = R.snap ? 1 : 1 - Math.exp(-dt / TAU[k]); c.x += (o.rotation.x - c.x) * a; c.y += (o.rotation.y - c.y) * a; c.z += (o.rotation.z - c.z) * a; o.rotation.set(c.x, c.y, c.z); }
+    // soft hands: relaxed finger curl, wrists trail the forearm
+    if (!R.weaponKind || R.weaponKind === 'none') { const sw = (S(t * 1.7) + 1) * .05; L.grip(R, 'R', .22 + sw); L.grip(R, 'L', .22 + sw * .8); }
+    for (const k of ['R', 'L']) { const w = J['wr' + k]; w.rotation.x += -J['el' + k].rotation.x * .12 * 0 - (J['sh' + k].userData.cur ? (J['sh' + k].rotation.x - (J['sh' + k].userData.cur.x)) * 0 : 0) + .12; w.rotation.z += (k === 'L' ? -1 : 1) * .06; }
     if (R.weaponKind && R.weaponKind !== 'none') { for (const k of ['R', 'L']) { /* keep grip */ } }
     if (R.weaponObj) R.weaponObj.rotation.z = R.wpnRot != null ? R.wpnRot : 2.7; if (R.weapon2) R.weapon2.rotation.z = -(R.wpnRot != null ? R.wpnRot : 2.7); R.wpnRot = null;
     // ground contact: raise/lower root so lowest foot touches floor (grounded motions)
@@ -111,10 +117,12 @@
         v[0] += (s.k * (ttx - a[0]) - s.d * v[0]) * dt; v[1] += (s.k * (ttz - a[1]) - s.d * v[1]) * dt; a[0] += v[0] * dt; a[1] += v[1] * dt; seg.rotation.x = a[0]; seg.rotation.z = a[1]; } }
     // skirt
     const fl = (k) => { const h = J['hp' + k]; return { f: -h.rotation.x, a: h.rotation.z * (k === 'L' ? 1 : -1) }; }, lf = fl('L'), rf = fl('R'); const vy = st.vel.y;
-    for (const sp of R.skirtPanels) { const dx = S(sp.a), dz = C(sp.a); let lift = 0; for (const [fo, k] of [[lf, 1], [rf, -1]]) { const lx = S(fo.a) * k; lift = Math.max(lift, lx * dx + S(fo.f) * dz); }
+    for (const sp of R.skirtPanels) { const dx = S(sp.a), dz = C(sp.a); let lift = 0; for (const [fo, k] of [[lf, 1], [rf, -1]]) { const lx = S(fo.a) * k; lift = Math.max(lift, lx * dx + S(fo.f) * dz, Math.abs(fo.a) * .9 * Math.abs(dx) * 0 + Math.abs(fo.a) * .8, Math.abs(fo.f) * .45); }
       const target = -(.1 + clamp(lift, 0, 1.2) * .9 + clamp(vy, -2, 4) * .05 + clamp(-st.acc.y * .004, -.2, .3)); sp.vx += (90 * (target - sp.ang) - 11 * sp.vx) * dt; sp.ang += sp.vx * dt; sp.ang = clamp(sp.ang, -1.3, .3); }
+    const cap = []; { R.skirtMesh.parent.updateWorldMatrix(true, false); const sk = R.skirtMesh.parent; for (const k of ['L', 'R']) { const a = sk.worldToLocal(J['hp' + k].getWorldPosition(new T.Vector3())), b = sk.worldToLocal(J['kn' + k].getWorldPosition(new T.Vector3())); const ab = b.clone().sub(a); cap.push({ a, b: ab, l2: ab.lengthSq() || 1, r0: .056, r1: .04 }); } }
+    const P3 = new T.Vector3(), V2 = new T.Vector3(), V3 = new T.Vector3();
     { const m = R.skirtMesh, pos = m.geometry.attributes.position, base = m.userData.base, N = R.skirtPanels.length; for (let v = 0; v < pos.count; v++) { const bx = base[v * 3], by = base[v * 3 + 1], bz = base[v * 3 + 2]; const h = clamp(-by / .25, 0, 1); const a = Math.atan2(bx, bz), f = ((a < 0 ? a + PI * 2 : a) / (PI * 2)) * N, i0 = Math.floor(f) % N, i1 = (i0 + 1) % N, w = f - Math.floor(f); const fa = -(R.skirtPanels[i0].ang * (1 - w) + R.skirtPanels[i1].ang * w);
-        const r = .108 + h * h * .03 + h * fa * .16, y = by * (1 - .18 * fa * h); const sc = r / .108; pos.setXYZ(v, bx * sc, y, bz * sc); } pos.needsUpdate = true; m.geometry.computeVertexNormals(); }
+        const r = .108 + h * h * .03 + h * fa * .16, y = by * (1 - .18 * fa * h); const sc = r / .108; const pt = P3.set(bx * sc, y, bz * sc); for (const c of cap) { const ab = c.b, ap = V2.copy(pt).sub(c.a), tt = clamp(ap.dot(ab) / c.l2, 0, 1); const q2 = V3.copy(c.a).addScaledVector(ab, tt), d = V2.copy(pt).sub(q2), dl = d.length(), rr = c.r0 + (c.r1 - c.r0) * tt + .014; if (dl < rr && dl > 1e-5) pt.copy(q2).addScaledVector(d, rr / dl); } pos.setXYZ(v, pt.x, pt.y, pt.z); } pos.needsUpdate = true; m.geometry.computeVertexNormals(); }
     // root travel + shadow
     R.shadow.position.set(R.root.position.x, .004, R.root.position.z); R.shadow.scale.setScalar(1 - clamp(R.root.position.y * .6, 0, .5)); R.shadow.material.opacity = 1 - clamp(R.root.position.y, 0, .6);
   };

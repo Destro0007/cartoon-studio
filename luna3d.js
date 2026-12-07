@@ -82,7 +82,7 @@
     // face decal
     const fc = R.faceCanvas = document.createElement('canvas'); fc.width = FACE.w; fc.height = FACE.h; R.faceCtx = fc.getContext('2d');
     const ft = R.faceTex = new T.CanvasTexture(fc); ft.colorSpace = T.SRGBColorSpace;
-    const fg = new T.SphereGeometry(.1195, 48, 32, PI / 2 - .92, 1.84, PI / 2 - .55, 1.1); const fm = new T.Mesh(fg, new T.MeshBasicMaterial({ map: ft, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); fm.scale.set(1, 1, 1); fm.position.set(0, .0, 0); hd_add(hd, fm); function hd_add(p, c) { p.add(c); }
+    const fg = new T.SphereGeometry(.1195, 48, 32, PI / 2 - .92, 1.84, PI / 2 - .55, 1.1); const fm = new T.Mesh(fg, new T.MeshBasicMaterial({ map: ft, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); fm.scale.set(1, 1, 1); fm.position.set(0, .0, 0); hd_add(hd, fm); function hd_add(p, c) { p.add(c); }
     R.face = { eye: opt.eye, hair: '#' + new T.Color(opt.hair).getHexString(), open: 1, mouth: 'smile', expr: 'neutral' };
     L.setFace(R, 'neutral');
     mesh(new T.ConeGeometry(.012, .026, 6), M.skin, J.head, [0, .05, .122], [1, 1, .8], .0015).rotation.x = PI / 2 + .2;
@@ -110,7 +110,7 @@
     const skg = new T.CylinderGeometry(.108, .108, .25, SEG, ROWS, true); skg.translate(0, -.125, 0); const sm2 = toon(0xffffff, { map: plaid(opt.skirt), side: T.DoubleSide }); sm2.map.repeat.set(5, 1); M.skirt = sm2;
     const skm = new T.Mesh(skg, sm2); J.skirt.add(skm); skm.userData.base = skg.attributes.position.array.slice(); R.skirtMesh = skm; outline(skm, .002);
     for (let i = 0; i < N; i++) R.skirtPanels.push({ a: i / N * PI * 2, vx: 0, ang: 0, p: { rotation: { x: 0 } } });
-    const hem = new T.Mesh(new T.TorusGeometry(.12, .004, 6, 48), toon(0x1d2a55)); hem.rotation.x = PI / 2; hem.position.y = -.25; J.skirt.add(hem); R.skirtHem = hem;
+    const hem = new T.Mesh(new T.TorusGeometry(.12, .004, 6, 48), toon(0x1d2a55)); hem.rotation.x = PI / 2; hem.position.y = -.25; hem.visible = false; J.skirt.add(hem); R.skirtHem = hem;
     // shadow blob
     const sc = document.createElement('canvas'); sc.width = sc.height = 64; const sx = sc.getContext('2d'), sg = sx.createRadialGradient(32, 32, 2, 32, 32, 30); sg.addColorStop(0, 'rgba(0,0,0,.45)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); sx.fillStyle = sg; sx.fillRect(0, 0, 64, 64);
     const sh = R.shadow = new T.Mesh(new T.PlaneGeometry(.7, .7), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), transparent: true, depthWrite: false })); sh.rotation.x = -PI / 2; sh.position.y = .002; R.shadowHolder = sh;
@@ -138,7 +138,7 @@
     // fringe top: front cap piece over forehead
     const fr = new T.SphereGeometry(.128, 36, 16, PI / 2 - 1.15, 2.3, 0, 1.22); mesh(fr, new T.MeshToonMaterial({ color: R.opt.hair, gradientMap: grad, side: T.DoubleSide }), hg, [0, .012, .003], [1.02, 1.07, 1.03], .004);
     // bangs
-    const nb = 11; for (let i = 0; i < nb; i++) { const u = (i / (nb - 1) - .5) * 2; const bx = u * .095; const ln = .034 + (1 - Math.abs(u)) * .026 + (i % 2) * .012; const hl = .052 - Math.abs(u) * .02; const b = mesh(new T.ConeGeometry(.02, ln, 5), hm, hg, [bx * .98, hl - ln / 2, .116 - Math.abs(u) * .05], [1.1, 1, .45], .0018); b.rotation.z = -u * .25; b.rotation.x = .12; b.geometry = b.geometry.clone(); b.geometry.rotateX(PI); }
+    const nb = 11; for (let i = 0; i < nb; i++) { const u = (i / (nb - 1) - .5) * 2; const bx = u * .095; const ln = .034 + (1 - Math.abs(u)) * .026 + (i % 2) * .012; const hl = .052 - Math.abs(u) * .02; const b = mesh(new T.ConeGeometry(.02, ln, 5), hm, hg, [bx * .98, hl - ln / 2, .132 - Math.abs(u) * .05], [1.1, 1, .45], .0018); b.rotation.z = -u * .25; b.rotation.x = .12; b.geometry = b.geometry.clone(); b.geometry.rotateX(PI); }
     // ahoge
     const ah = mesh(new T.ConeGeometry(.01, .07, 5), hm, hg, [.01, .135, .03], [1, 1, .4], .0015); ah.rotation.z = -.5;
     // side locks (framing face)
