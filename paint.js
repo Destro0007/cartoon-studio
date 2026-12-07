@@ -17,7 +17,7 @@
       <div id="pbArt" style="display:flex;gap:6px;padding:6px;align-items:flex-start;flex-wrap:wrap;background:#2f2a45">
         <textarea id="arPrompt" rows="2" placeholder="Describe the picture: Kaito punches Vorn on a rooftop at night, rain.  Use ; between shots for a sequence" style="flex:1;min-width:220px;border-radius:6px;border:0;padding:6px;font:14px sans-serif"></textarea>
         <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="arDraw">🤖 Draw</button><button id="arNew">➕ Draw as new frame</button>
-        <button id="arSeq">🎞 Sequence → frames</button><label>in-betweens <select id="arTw"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+        <button id="arSeq">🎞 Sequence → frames</button><label>seconds per pose <input type="number" id="arSec" value="2.5" min="0.5" max="10" step="0.5" style="width:52px"></label><label>in-betweens <select id="arTw"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
         <select id="arBgSel"><option value="">Scene…</option></select><button id="arBgOnly">🏞 Background only</button><select id="arEx"><option value="">Examples…</option></select><button id="arPng">🖼 Wide PNG</button><button id="arZip">🗜 Wide frames zip</button><button id="arImp">📥 Import art</button><button id="arClr">🗑 Clear art</button><input type="file" id="arImpF" multiple accept="image/*,.zip" style="display:none"></div></div>
       <div id="pbTl" style="display:none;gap:6px;padding:6px;align-items:center;flex-wrap:wrap;background:#33333a">
         <button id="tlPrev">⏮</button><span id="tlN">1/1</span><button id="tlNext">⏭</button><button id="tlAdd">➕ New</button><button id="tlDup">⧉ Copy</button><button id="tlDel">➖ Delete</button>
@@ -85,7 +85,7 @@
     ov.querySelector('#arDraw').onclick = () => { if (!AR) return; snap(); paintShot(shotsOf()[0]); };
     ov.querySelector('#arNew').onclick = () => { if (!AR) return; store(); frames.splice(cur + 1, 0, null); cur++; show(); paintShot(shotsOf()[0]); store(); };
     ov.querySelector('#arSeq').onclick = () => { if (!AR) return; store(); const specs = AR.sequence(arP.value || arEx.value, +ov.querySelector('#arTw').value), wasEmpty = frames.length === 1 && !frames[0]; let i = 0;
-      for (const s of specs) { AR.render(tmp, s, SIZE, SIZE, i * 2); frames.splice(cur + 1 + i, 0, tmp.getContext('2d').getImageData(0, 0, SIZE, SIZE)); i++; }
+      for (const s of specs) { AR.render(tmp, s, SIZE, SIZE, i * 2); const im = tmp.getContext('2d').getImageData(0, 0, SIZE, SIZE); if (s.key) im.hold = +ov.querySelector('#arSec').value || 2.5; frames.splice(cur + 1 + i, 0, im); i++; }
       if (wasEmpty) frames.shift(); else cur++; show(); tl.style.display = 'flex'; };
     const wide = (spec, t) => { const c = document.createElement('canvas'); AR.render(c, spec, 1280, 720, t || 3); return c; };
     ov.querySelector('#arPng').onclick = () => { if (!AR) return; wide(shotsOf()[0]).toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'scene.png'; a.click(); }, 'image/png'); };
@@ -108,13 +108,13 @@
     ov.querySelector('#tlOnion').onchange = onion;
     const frameCanvas = i => { const c = document.createElement('canvas'); c.width = c.height = SIZE; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, SIZE, SIZE); if (frames[i]) { const t = document.createElement('canvas'); t.width = t.height = SIZE; t.getContext('2d').putImageData(frames[i], 0, 0); x.drawImage(t, 0, 0); } return c; };
     ov.querySelector('#tlPlay').onclick = async () => { if (playing) { playing = false; return; } store(); playing = true; const fps = +ov.querySelector('#tlFps').value || 12; ov.querySelector('#tlPlay').textContent = '⏹ Stop'; const save = cur;
-      while (playing && document.body.contains(ov)) for (let i = 0; i < frames.length && playing; i++) { cur = i; show(); await new Promise(r => setTimeout(r, 1000 / fps)); }
+      while (playing && document.body.contains(ov)) for (let i = 0; i < frames.length && playing; i++) { cur = i; show(); await new Promise(r => setTimeout(r, ((frames[i] && frames[i].hold) || 1 / fps) * 1000)); }
       playing = false; if (document.body.contains(ov)) { cur = save; show(); ov.querySelector('#tlPlay').textContent = '▶ Play'; } };
     ov.querySelector('#tlVid').onclick = async () => { store(); if (!window.MediaRecorder) { alert('Video recording is not supported on this device'); return; }
       const fps = +ov.querySelector('#tlFps').value || 12, out = document.createElement('canvas'); out.width = out.height = 720; const o = out.getContext('2d');
       const rec = new MediaRecorder(out.captureStream(fps), { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm' }), parts = []; rec.ondataavailable = e => parts.push(e.data);
       const done = new Promise(r => rec.onstop = r); rec.start();
-      for (let i = 0; i < frames.length; i++) { o.drawImage(frameCanvas(i), 0, 0, 720, 720); await new Promise(r => setTimeout(r, 1000 / fps)); }
+      for (let i = 0; i < frames.length; i++) { o.drawImage(frameCanvas(i), 0, 0, 720, 720); await new Promise(r => setTimeout(r, ((frames[i] && frames[i].hold) || 1 / fps) * 1000)); }
       rec.stop(); await done; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(parts, { type: 'video/webm' })); a.download = 'animation.webm'; a.click(); };
     ov.querySelector('#tlZip').onclick = async () => { store(); if (!root.JSZip) { alert('Zip library not loaded'); return; } const z = new JSZip();
       for (let i = 0; i < frames.length; i++) { const b = await new Promise(r => frameCanvas(i).toBlob(r, 'image/png')); z.file('frame_' + String(i + 1).padStart(4, '0') + '.png', b); }

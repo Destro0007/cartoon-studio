@@ -132,7 +132,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
   };
   A.sequence = function (prompt, tweens) {
     const shots = A.parse(prompt), out = [];
-    shots.forEach((s, i) => { out.push(s); if (shots[i + 1]) for (let k = 1; k <= tweens; k++) out.push(A.tween(s, shots[i + 1], k / (tweens + 1))); });
+    shots.forEach((s, i) => { s.key = true; out.push(s); if (shots[i + 1]) for (let k = 1; k <= tweens; k++) out.push(A.tween(s, shots[i + 1], k / (tweens + 1))); });
     return out;
   };
 
