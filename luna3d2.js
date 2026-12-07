@@ -82,6 +82,27 @@
     thrust: (R, t) => { const u = ph(t, 1.2), k = u < .3 ? sm(u / .3) : u < .5 ? 1 : 1 - sm((u - .5) / .4); stand(R, t); swordArm(R, 'R', 1.2 + .35 * k, .15, 2.3 * (1 - k) + .15, 0, PI * .5); arm(R, 'L', .4, .55, 1.4); R.J.chest.rotation.y = -.3 + .5 * k * -1 + .3; R.J.chest.rotation.x = .12 * k; R.wpnRot = 3.05; leg(R, 'L', .55 * k + .2, .08, .55 * k); leg(R, 'R', -.5 * k, .1, .2); R.root.position.z = .12 * k; R.faceMod = 'angry'; },
     combo: (R, t) => { const n = Math.floor(t / 1.3) % 3; (n === 1 ? L.MOTIONS.slash2 : n === 2 ? L.MOTIONS.thrust : L.MOTIONS.slash)(R, t); },
   };
+
+  // ---------- motion-capture playback (data learned from the Mixamo mannequin clips) ----------
+  const QZ = { L: new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), Math.PI / 2), R: new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), -Math.PI / 2) };
+  const _a = new T.Quaternion(), _b = new T.Quaternion(), _w = {};
+  function mcQ(c, bone, f0, f1, u, out) { const a = c.q[bone]; _a.set(a[f0 * 4] / 1000, a[f0 * 4 + 1] / 1000, a[f0 * 4 + 2] / 1000, a[f0 * 4 + 3] / 1000).normalize(); _b.set(a[f1 * 4] / 1000, a[f1 * 4 + 1] / 1000, a[f1 * 4 + 2] / 1000, a[f1 * 4 + 3] / 1000).normalize(); return out.slerpQuaternions(_a, _b, u); }
+  // opt: {loop:bool, speed:number}
+  L.mocap = function (R, name, t, opt) {
+    const c = window.MOCAP && window.MOCAP[name]; if (!c) return false; opt = opt || {}; const sp = opt.speed || 1; let tt = t * sp; tt = opt.loop === false ? Math.min(tt, c.dur) : (tt % c.dur); const fr = tt / c.dur * (c.n - 1), f0 = Math.floor(fr), f1 = Math.min(c.n - 1, f0 + 1), u = fr - f0, J = R.J;
+    const W = {}; const get = (b, k) => (W[b + k] || (W[b + k] = mcQ(c, b, f0, f1, u, new T.Quaternion())));
+    const hips = get('Hips', ''), spine = get('Spine1', ''), chest = get('Spine2', ''), neck = get('Neck', ''), head = get('Head', '');
+    const loc = (o, parentW, w) => { o.quaternion.copy(parentW).invert().multiply(w); };
+    loc(J.hips, new T.Quaternion(), hips); loc(J.spine, hips, spine); loc(J.chest, spine, chest); loc(J.neck, chest, neck); loc(J.head, neck, head);
+    for (const k of ['L', 'R']) { const side = k === 'L' ? 'Left' : 'Right', Q = QZ[k];
+      const sh = get(side + 'Arm', '').clone().multiply(Q), el = get(side + 'ForeArm', '').clone().multiply(Q), wr = get(side + 'Hand', '').clone().multiply(Q);
+      loc(J['sh' + k], chest, sh); loc(J['el' + k], sh, el); loc(J['wr' + k], el, wr);
+      const hp = get(side + 'UpLeg', ''), kn = get(side + 'Leg', ''), an = get(side + 'Foot', ''); loc(J['hp' + k], hips, hp); loc(J['kn' + k], hp, kn); loc(J['an' + k], kn, an); }
+    if (c.hy && c.hy.length) { const hy = c.hy[f0] + (c.hy[f1] - c.hy[f0]) * u; J.hips.position.y = .82 + hy * .96; }
+    return true; };
+  const mcWrap = (name, clip, o) => { const old = L.MOTIONS[name]; L.MOTIONS[name] = (R, t) => { if (!(window.MOCAP && L.mocap(R, clip, t, o))) { if (old) old(R, t); return; } if (o && o.travel) R.travel = t * o.travel; }; };
+  mcWrap('walk', 'Walk', { travel: 1.1 }); mcWrap('run', 'Run', { travel: 3 }); mcWrap('sprint', 'Run', { speed: 1.35, travel: 4.2 }); mcWrap('punch', 'Punch', {}); mcWrap('kick', 'Kick', {}); mcWrap('hit', 'Hit Reaction', {}); mcWrap('fall', 'Death', { loop: false }); mcWrap('bow', 'Bow', {}); mcWrap('dance', 'Dance', {});
+  [['sneak', 'Sneak', { travel: .5 }], ['pickup', 'Pick Up', {}], ['throw', 'Throw', {}], ['push', 'Push', {}], ['squat', 'Squat', {}], ['pushup', 'Push Up', {}], ['plank', 'Plank', {}], ['lookaround', 'Look Around', {}], ['talkphone', 'Talking On Phone', {}], ['backwalk', 'Walk Backward', {}]].forEach(([n, c, o]) => mcWrap(n, c, o));
   L.MOTIONS.sword = L.MOTIONS.guard;
   // ---------- apply + physics ----------
   const v3 = new T.Vector3(), q = new T.Quaternion(), tmp = new T.Vector3();

@@ -41,7 +41,7 @@ jobs:
           mkdir -p android/app/src/main/res/mipmap-xxxhdpi
           mkdir -p android/gradle/wrapper
 
-          cp index.html studio3d.html studio3d.js luna3d.js luna3d2.js creature.js modelrig.js manifest.webmanifest icon.svg service-worker.js toonmaker.js toonfx.js rig.js clips.js artist.js artist2.js paint.js studio.js inspector.js sfx-library.js music-engine.js jszip.min.js \
+          cp index.html studio3d.html studio3d.js luna3d.js luna3d2.js creature.js mocap.js modelrig.js manifest.webmanifest icon.svg service-worker.js toonmaker.js toonfx.js rig.js clips.js artist.js artist2.js paint.js studio.js inspector.js sfx-library.js music-engine.js jszip.min.js \
              android/app/src/main/assets/ 2>/dev/null || true
           mkdir -p android/app/src/main/assets/vendor android/app/src/main/assets/models && cp vendor/three.min.js vendor/FBXLoader.bundle.js android/app/src/main/assets/vendor/ && cp models/anime_data.js android/app/src/main/assets/models/
 
