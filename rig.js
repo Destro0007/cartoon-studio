@@ -77,8 +77,9 @@ function pose(action, s, talking) {
     case 'block': P.af = [0.75, 2.2]; P.ab = [0.5, 2.4]; { const bn = 0.5 + 0.5 * Math.sin(s / 2.5); P.f = [0.3, 0.5 + 0.045 * bn]; P.b = [-0.3, 0.5 + 0.045 * bn]; } P.y = 0.03; P.rot = -0.06; P.x = Math.sin(s * 1.7) * 0.004; P.hv = 'head_shock'; break;
     case 'hit': { const p = Math.max(0, Math.min(1, ((s % 18) - 7) / 10)); const k = Math.sin(p * Math.PI);
       P.rot = -0.45 * k; P.x = -0.12 * k * 1.0; P.af = [0.9 * k, 0.4]; P.ab = [0.7 * k, 0.4]; P.f = [0.2 * k, 0.5 * k + 0.2]; P.b = [-0.2 - 0.3 * k, 0.3 + 0.3 * k]; P.head = -0.3 * k; P.hv = 'head_shock'; break; }
+    // lying on the back: torso back, legs forward along the ground, arms beside the body
     case 'trip': case 'ground': { const q = ease(Math.min(1, s / 14)), fl = Math.sin(s / 2.2) * (1 - q * 0.7);
-      P.rot = -1.5 * q; P.y = 0.5 * q; P.f = [0.8 * fl + 0.3 * q, 0.5]; P.b = [-0.8 * fl, 0.5]; P.af = [1.2 * fl + 0.6 * q, 0.8]; P.ab = [-1.1 * fl + 0.8, 0.8]; P.hv = 'head_shock'; P.head = -0.25 * q; P.x = -0.1 * q; break; }
+      P.rot = -1.57 * q; P.y = 0.5 * q; P.f = [0.8 * fl * (1 - q) + 1.52 * q, 0.5 - 0.15 * q]; P.b = [-0.8 * fl * (1 - q) + 1.4 * q, 0.5 - 0.05 * q]; P.af = [1.2 * fl * (1 - q) + 0.35 * q, 0.8 - 0.4 * q]; P.ab = [-1.1 * fl * (1 - q) + 0.2 * q, 0.8 - 0.3 * q]; P.hv = 'head_shock'; P.head = -0.25 * q; P.x = -0.1 * q; break; }
     case 'jump': { const p = (s % 28) / 28, air = Math.sin(seg(p, 0.2, 0.9) * Math.PI);
       P.y = -air * 0.55 + (p < 0.2 ? Math.sin(p / 0.2 * Math.PI) * 0.05 : 0); P.sq = 1 - (p < 0.2 ? Math.sin(p / 0.2 * Math.PI) * 0.12 : 0) + air * 0.08;
       P.af = [2.4 * air + 0.1, 0.4]; P.ab = [2.2 * air, 0.4]; P.f = [0.4 * air, 1.0 * air]; P.b = [-0.3 * air, 0.9 * air]; P.hv = 'head_laugh'; break; }
@@ -168,7 +169,7 @@ function rawGap(name, getImg, o) {
 function groundGap(name, getImg, o) { let gap = rawGap(name, getImg, o); if (Math.abs(gap) < 2) gap = 0; return Math.max(-o.H * 0.07, Math.min(o.H * 0.07, gap)); }
 function draw(c, name, getImg, o) {
   const P = get(name, getImg); if (!P) return null;
-  if (!o._p && (o.action === 'trip' || o.action === 'ground') && typeof document !== 'undefined') { const gp = rawGap(name, getImg, Object.assign({}, o, { _p: 1 })); if (gp < -3) o = Object.assign({}, o, { g: o.g + Math.max(gp, -o.H * 0.4), _p: 1 }); }   // lying body must not sink below the ground line
+  if (!o._p && (o.action === 'trip' || o.action === 'ground') && typeof document !== 'undefined') { const gp = rawGap(name, getImg, Object.assign({}, o, { _p: 1 })); if (Math.abs(gp) > 3 && (gp < 0 || o.f >= 14)) o = Object.assign({}, o, { g: o.g + Math.max(-o.H * 0.4, Math.min(o.H * 0.5, gp)), _p: 1 }); }   // settled body rests on the ground (floating or sinking)   // lying body must not sink below the ground line
   if (!o._p && !FREE[o.action] && typeof document !== 'undefined') { const gap = groundGap(name, getImg, o); if (gap) o = Object.assign({}, o, { g: o.g + gap, _p: 1 }); }
   if (P.torso.w > P.torso.h * 1.25) return drawQuad(c, name, getImg, o);
   const S = skel(name), dbg = !!o.debug;
