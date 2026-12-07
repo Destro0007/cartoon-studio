@@ -716,14 +716,45 @@ c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-irx * .34, -ir * .36, irx * .27,
     c.globalAlpha = .5; c.lineWidth = lw * .55; c.beginPath(); c.moveTo(-W * .8, lidY * .78 - Hh * .22); c.bezierCurveTo(-W * .4, lidY * 1.25 - Hh * .2, W * .3, lidY * 1.3 - Hh * .2, W * .95, lidY * .6 - Hh * .15); c.stroke(); c.globalAlpha = 1;   // eyelid crease
     c.restore();
   };
-  // A.drawBrow(c, x, y, w, opts): w = half length. opts: side, color, expr, lw, up, thick
+  // A.drawBrow(c, x, y, w, opts): w = half length. opts: side, color, expr, lw, up, thick, t
+  // Tapered anime brow: soft base shape (thick at the nose, fine tail) + hair-like strokes, darker root tone, slight gradient.
   A.drawBrow = function (c, x, y, w, opts) {
-    const o = opts || {}, ex = o.expr || 'neutral', dir = o.side === 'L' ? -1 : 1, th = o.thick || o.lw || w * .1, col = o.color || '#6a4630';
-    const ang = ex === 'angry' ? .42 : ex === 'sad' ? -.38 : ex === 'shock' ? -.12 : ex === 'happy' ? -.08 : 0, lift = ex === 'shock' ? -w * .8 : ex === 'happy' ? -w * .25 : 0;
-    c.save(); c.translate(x, y + lift); if (o.up) c.scale(1, -1); c.scale(dir, 1); c.rotate(ang);
-    c.fillStyle = col; c.beginPath(); c.moveTo(-w, th * .2); c.quadraticCurveTo(-w * .2, -th * 2.2 - (ex === 'angry' ? 0 : w * .12), w, -th * .2 + w * .08);
-    c.quadraticCurveTo(-w * .1, -th * .6 - (ex === 'angry' ? 0 : w * .1), -w, th * 1.3); c.closePath(); c.fill();
-    c.strokeStyle = col; c.lineWidth = th * .3; c.lineCap = 'round'; c.stroke(); c.restore();
+    const o = opts || {}, ex = o.expr || 'neutral', dir = o.side === 'L' ? -1 : 1, th = o.thick || o.lw || w * .14, col = o.color || '#6a4630', T = o.t;
+    // per-expression: s = slant (outer end higher when >0, in units of w), arch = arch height, lift = whole-brow raise, tk = thickness mult, bend = inner-end drop shape
+    const P = { neutral: { s: .06, arch: .3, lift: 0, tk: 1 }, angry: { s: 1.2, arch: .08, lift: -.3, tk: 1.2 }, sad: { s: -.8, arch: .2, lift: .05, tk: .95 },
+      shock: { s: -.04, arch: .42, lift: .6, tk: .85 }, happy: { s: -.1, arch: .45, lift: .3, tk: .85 } };
+    const p = P[ex] || P.neutral;
+    let lift = p.lift * w, s = p.s;
+    if (T != null) { lift += Math.sin(T * 1.7 + (dir > 0 ? 0 : .6)) * w * .05; if (ex === 'angry') s += Math.sin(T * 2.3) * .02; }
+    const sy = o.up ? 1 : -1, N = 22, mixc = (a, b, k) => { const h = v => [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16)); if (!/^#[0-9a-f]{6}$/i.test(a)) return a; const A1 = h(a), B1 = h(b); return '#' + A1.map((v, i) => Math.round(v + (B1[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+    const dark = mixc(col, '#1a0e08', .3), soft = mixc(col, '#c9a98a', .25), tipc = mixc(col, '#d8c0a8', .35);
+    // centre line in visual coords (u outward, v up); inner end low, arch peaks ~60%
+    const cl = tt => { const u = -w + 2 * w * tt; const arch = Math.sin(Math.PI * Math.pow(tt, .85)) * w * p.arch; const slant = (tt - .5) * 2 * w * p.s * .5; const tail = tt > .75 ? -(tt - .75) * (tt - .75) * w * 2.2 : 0; return [u, arch + slant + tail + lift]; };
+    const wd = tt => th * p.tk * (tt < .14 ? .55 + tt * 3.2 : 1) * Math.pow(1 - tt, .9) * 2.3 + th * .06; // half-thickness profile
+    const pts = [], nrm = [];
+    for (let i = 0; i <= N; i++) { const tt = i / N, a = cl(tt), b = cl(Math.min(1, tt + .02)), a0 = cl(Math.max(0, tt - .02)), dx = b[0] - a0[0], dy = b[1] - a0[1], L = Math.hypot(dx, dy) || 1; pts.push(a); nrm.push([-dy / L, dx / L]); }
+    c.save(); c.translate(x, y); c.scale(dir, sy); c.lineCap = c.lineJoin = 'round';
+    // base soft shape with gradient (denser at the nose end, fading toward the tail)
+    c.beginPath();
+    for (let i = 0; i <= N; i++) { const tt = i / N, q = pts[i], n = nrm[i], h = wd(tt) * (1 + .2 * (1 - tt)); const px = q[0] + n[0] * h, py = q[1] + n[1] * h; i ? c.lineTo(px, py) : c.moveTo(px, py); }
+    for (let i = N; i >= 0; i--) { const tt = i / N, q = pts[i], n = nrm[i], h = wd(tt) * .8; c.lineTo(q[0] - n[0] * h, q[1] - n[1] * h); }
+    c.closePath();
+    const g = c.createLinearGradient(-w, 0, w, 0); g.addColorStop(0, soft); g.addColorStop(.12, col); g.addColorStop(.45, dark); g.addColorStop(.8, col); g.addColorStop(1, tipc);
+    c.globalAlpha = .97; c.fillStyle = g; c.fill(); c.globalAlpha = 1;
+    // hair strokes: each starts on the lower side, sweeps along the brow direction rising slightly (like real hair growth)
+    const M = 16; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < M; k++) {
+      const t0 = rnd() * .72, len = .22 + rnd() * .3, off = (rnd() * 2 - 1) * .7, t1 = Math.min(1, t0 + len), bt = 1 - t0;
+      const q0 = pts[Math.round(t0 * N)], n0 = nrm[Math.round(t0 * N)], h0 = wd(t0) * off, q1 = pts[Math.round(t1 * N)], n1 = nrm[Math.round(t1 * N)], h1 = wd(t1) * off * .6 + wd(t1) * .25;
+      const x0 = q0[0] + n0[0] * h0, y0 = q0[1] + n0[1] * h0, x1 = q1[0] + n1[0] * h1, y1 = q1[1] + n1[1] * h1, qm = pts[Math.round((t0 + t1) / 2 * N)], nm = nrm[Math.round((t0 + t1) / 2 * N)];
+      const cx = qm[0] + nm[0] * (h0 + h1) * .6, cy = qm[1] + nm[1] * (h0 + h1) * .6 + w * .03;
+      const gg = c.createLinearGradient(x0, y0, x1, y1); gg.addColorStop(0, col); gg.addColorStop(.55, col); gg.addColorStop(1, tipc);
+      c.strokeStyle = gg; c.globalAlpha = .4 + .3 * bt; c.lineWidth = Math.max(th * .1, th * .4 * (.5 + bt * .8)); c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(cx, cy, x1, y1); c.stroke();
+    }
+    // darker core along the thick inner half for body, and a fine top-edge line giving the arch definition
+    c.globalAlpha = .55; c.strokeStyle = dark; c.lineWidth = th * .55; c.beginPath();
+    for (let i = 0; i <= Math.round(N * .55); i++) { const q = pts[i], n = nrm[i], h = wd(i / N) * .1; i ? c.lineTo(q[0] + n[0] * h, q[1] + n[1] * h) : c.moveTo(q[0] + n[0] * h, q[1] + n[1] * h); } c.stroke();
+    c.globalAlpha = 1; c.restore();
   };
 
   // ---- Anime hair helpers (hair specialist). Coordinates: frontGirl space (fractions of body height, y up). ----
