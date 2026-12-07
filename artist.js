@@ -100,7 +100,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
         const def = Object.assign({}, CH[n.key]);
         const cm = clause.match(/\b(red|blue|green|yellow|orange|pink|purple|white|black|silver|grey|gray|brown|teal|gold|blonde|cyan|navy)\s+(hair|jacket|coat|shirt|top|pants|trousers|boots|eyes|skin|scarf)\b/g);
         (cm || []).forEach(x => { const [c, w] = x.split(/\s+/); const hx = COLORS[c]; if (w === 'hair') def.hair = hx; else if (/jacket|coat|shirt|top/.test(w)) def.top = hx; else if (/pants|trousers/.test(w)) def.pants = hx; else if (w === 'boots') def.boots = hx; else if (w === 'eyes') def.eye = hx; else if (w === 'scarf') def.scarf = hx; else if (w === 'skin') def.skin = hx; });
-        const sm = clause.match(/(?:says?|said|shouts?|yells?|asks?|whispers?|calls?|screams?)\s*[:,]?\s*["\u201c']([^"\u201d']{1,90})["\u201d']/i); if (sm && !pose) pose = 'talk'; spec.chars.push({ name: n.key, word: n.word, def, pose, clause, say: sm ? sm[1].trim() : '' });
+        const sm = clause.match(/(?:says?|said|shouts?|yells?|asks?|whispers?|calls?|screams?)\s*[:,]?\s*(?:"([^"]{1,90})"|\u201c([^\u201d]{1,90})\u201d|'([^']{1,90})')/i); if (sm) sm[1] = sm[1] || sm[2] || sm[3]; if (sm && !pose) pose = 'talk'; spec.chars.push({ name: n.key, word: n.word, def, pose, clause, say: sm ? sm[1].trim() : '' });
       });
       // keep earlier characters on screen when this shot only names some of them (same scene)
       const prevSpec = out[out.length - 1], samePlace = prevSpec && spec.bg === prevSpec.bg && spec.chars.every(c => prevSpec.chars.some(p => p.name === c.name));
