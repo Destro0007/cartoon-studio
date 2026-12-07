@@ -617,6 +617,6 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     c.restore();
   };
   A.scenes = ['mountain road', 'sakura street', 'sunrise', 'night rooftop', 'forest', 'day street', 'room'];
-  A.examples = ['Empty mountain road, no characters', 'Kaito walks in a sakura street at dusk', 'Kaito punches Vorn on a rooftop at night, rain', 'Kaito and Vorn fight stance, night, rain', 'Vorn kicks Kaito; Kaito falls; Vorn stands', 'Mio laughs at sunrise', 'Kaito, no background', 'Vorn blocks, close up, night', 'Hero walks in the forest then jumps'];
+  A.examples = ['girl character model sheet, A-pose, uniform', 'full body Kaito, A-pose, studio background', 'Luna says "We have to stop him!", sakura street', 'Luna walks in a sakura street then runs', 'Luna punches Kaito on a rooftop at night, rain', 'Kaito and Vorn fight stance, night, rain', 'Vorn kicks Kaito; Kaito falls; Vorn stands', 'Luna laughs, sunrise', 'Kaito, extreme close up, no background', 'Empty mountain road, no characters'];
   if (typeof Image !== 'undefined') A.loadArt();
 })(window);
