@@ -286,7 +286,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { const sx = ox + i, sy = oy + j; if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue; const p = sy * w + sx, o = p * 4, q = (j * cw + i) * 4; if (m[p] && reg[p]) { od.data[q] = d[o]; od.data[q + 1] = d[o + 1]; od.data[q + 2] = d[o + 2]; od.data[q + 3] = 255; } }
     oc.putImageData(od, 0, 0); out.toBlob(b => { A.art[name + '_stand'] = { cv: out, w: cw, h: ch }; if (!CH[name]) CH[name] = Object.assign({}, CH.hero); if (b) A.saveArt(name, 'stand', b); res(true); }); }; im.src = URL.createObjectURL(blob); });
   A.artKeys = ['stand', 'windup', 'punch', 'kick', 'block', 'hit', 'fall', 'jump'];
-  A.loadArt = () => { ['kaito', 'vorn', 'mio'].forEach(n => A.artKeys.forEach(k => A.addArt(n, k, 'characters/' + n + '/poses/' + n + '_pose_' + k + '.png'))); A.loadStored(); };
+  A.loadArt = () => { A.loadStored(); };
   const idb = () => new Promise((res, rej) => { try { const r = indexedDB.open('toonartist', 1); r.onupgradeneeded = () => r.result.createObjectStore('art'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
   A.saveArt = (name, key, blob) => idb().then(db => { db.transaction('art', 'readwrite').objectStore('art').put(blob, name + '_' + key); }).catch(() => {});
   A.loadStored = () => idb().then(db => { const q = db.transaction('art').objectStore('art').openCursor(); q.onsuccess = () => { const c = q.result; if (c) { const [n, k] = String(c.key).split('_'); A.addArt(n, k, URL.createObjectURL(c.value)); c.continue(); } }; }).catch(() => {});
@@ -294,6 +294,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     const take = async (fname, blob) => { const sm = /^(?:.*\/)?([a-z0-9]+)[_-]?sheet[^/]*\.(?:png|webp|jpe?g)$/i.exec(fname); if (sm) { if (await A.sliceSheet(blob, sm[1].toLowerCase())) ok++; else skipped.push(fname); return; } const m = /([a-z0-9]+)_pose_([a-z]+)\.(?:png|webp|jpe?g)$/i.exec(fname); if (!m) { skipped.push(fname); return; } const n = m[1].toLowerCase(), k = m[2].toLowerCase(); if (await A.addArt(n, k, URL.createObjectURL(blob))) { A.saveArt(n, k, blob); ok++; } else skipped.push(fname); };
     for (const f of files) { if (/\.zip$/i.test(f.name) && root.JSZip) { const z = await JSZip.loadAsync(f); for (const nm of Object.keys(z.files)) if (!z.files[nm].dir) await take(nm, await z.files[nm].async('blob')); } else await take(f.name, f); }
     return { ok, skipped }; };
+  A.clearArt = () => { Object.keys(A.art).forEach(k => delete A.art[k]); return idb().then(db => { db.transaction('art', 'readwrite').objectStore('art').clear(); }).catch(() => {}); };
   A.artList = () => Object.keys(A.art);
   // ---------- full character ----------
   A.drawChar = function (c, ch, x, gy, dir, u, t) {
