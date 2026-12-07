@@ -41,7 +41,7 @@ jobs:
           mkdir -p android/app/src/main/res/mipmap-xxxhdpi
           mkdir -p android/gradle/wrapper
 
-          cp index.html manifest.webmanifest icon.svg service-worker.js toonmaker.js toonfx.js rig.js clips.js studio.js inspector.js sfx-library.js music-engine.js jszip.min.js \
+          cp index.html manifest.webmanifest icon.svg service-worker.js toonmaker.js toonfx.js rig.js clips.js paint.js studio.js inspector.js sfx-library.js music-engine.js jszip.min.js \
              android/app/src/main/assets/ 2>/dev/null || true
 
       - name: Write Gradle files
