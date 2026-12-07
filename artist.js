@@ -224,8 +224,35 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     c.restore();
   }
 
+  // ---------- art library: your own detailed drawings replace the procedural figure wherever they exist ----------
+  A.art = {};
+  const ARTMAP = { stand: 'stand', guard: 'stand', windup: 'windup', punch: 'punch', kick: 'kick', block: 'block', hit: 'hit', fall: 'fall', jump: 'jump', run: 'jump', laugh: 'stand', shock: 'stand', sad: 'stand', walk: 'stand', wave: 'stand', talk: 'stand' };
+  A.addArt = (name, key, src) => new Promise(res => { const im = new Image(); im.onerror = () => res(false); im.onload = () => {
+    const w = im.naturalWidth, h = im.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+    const img = x.getImageData(0, 0, w, h), d = img.data;
+    if (d[3] > 250 && d[0] > 235 && d[1] > 235 && d[2] > 235) {                  // opaque white page: flood the white away from the borders
+      const seen = new Uint8Array(w * h), st = []; for (let i = 0; i < w; i++) st.push(i, 0, i, h - 1); for (let j = 0; j < h; j++) st.push(0, j, w - 1, j);
+      while (st.length) { const yy = st.pop(), xx = st.pop(), p = yy * w + xx; if (xx < 0 || yy < 0 || xx >= w || yy >= h || seen[p]) continue; const o = p * 4; if (d[o] < 225 || d[o + 1] < 225 || d[o + 2] < 225) continue; seen[p] = 1; d[o + 3] = 0; st.push(xx + 1, yy, xx - 1, yy, xx, yy + 1, xx, yy - 1); } x.putImageData(img, 0, 0); }
+    let x0 = w, y0 = h, x1 = 0, y1 = 0; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 12) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+    if (x1 <= x0) return res(false); const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1; out.getContext('2d').drawImage(cv, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+    A.art[name + '_' + key] = { cv: out, w: out.width, h: out.height }; res(true); }; im.src = src; });
+  A.artKeys = ['stand', 'windup', 'punch', 'kick', 'block', 'hit', 'fall', 'jump'];
+  A.loadArt = () => { ['kaito', 'vorn', 'mio'].forEach(n => A.artKeys.forEach(k => A.addArt(n, k, 'characters/' + n + '/poses/' + n + '_pose_' + k + '.png'))); A.loadStored(); };
+  const idb = () => new Promise((res, rej) => { try { const r = indexedDB.open('toonartist', 1); r.onupgradeneeded = () => r.result.createObjectStore('art'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
+  A.saveArt = (name, key, blob) => idb().then(db => { db.transaction('art', 'readwrite').objectStore('art').put(blob, name + '_' + key); }).catch(() => {});
+  A.loadStored = () => idb().then(db => { const q = db.transaction('art').objectStore('art').openCursor(); q.onsuccess = () => { const c = q.result; if (c) { const [n, k] = String(c.key).split('_'); A.addArt(n, k, URL.createObjectURL(c.value)); c.continue(); } }; }).catch(() => {});
+  A.importFiles = async files => { let ok = 0, skipped = [];
+    const take = async (fname, blob) => { const m = /([a-z0-9]+)_pose_([a-z]+)\.(?:png|webp|jpe?g)$/i.exec(fname); if (!m) { skipped.push(fname); return; } const n = m[1].toLowerCase(), k = m[2].toLowerCase(); if (await A.addArt(n, k, URL.createObjectURL(blob))) { A.saveArt(n, k, blob); ok++; } else skipped.push(fname); };
+    for (const f of files) { if (/\.zip$/i.test(f.name) && root.JSZip) { const z = await JSZip.loadAsync(f); for (const nm of Object.keys(z.files)) if (!z.files[nm].dir) await take(nm, await z.files[nm].async('blob')); } else await take(f.name, f); }
+    return { ok, skipped }; };
+  A.artList = () => Object.keys(A.art);
   // ---------- full character ----------
   A.drawChar = function (c, ch, x, gy, dir, u, t) {
+    const key = ARTMAP[ch.pose] || 'stand', ar = A.art[ch.name + '_' + key], stArt = A.art[ch.name + '_stand'];
+    if (ar && !LINE && !ch.noArt) {                                         // real drawing available: use it
+      const dH = (CH[ch.name] || CH.hero).H * u, k = dH / (stArt ? stArt.h : ar.h), bob = key === 'stand' ? Math.sin(t / 6) * .006 * dH : 0, lift = ch.pose === 'jump' ? dH * .08 : 0;
+      c.save(); c.translate(x, gy); c.scale(dir, 1); c.beginPath(); c.ellipse(0, 0, ar.w * k * .32, dH * .03, 0, 0, 7); c.fillStyle = 'rgba(10,8,30,.28)'; c.fill();
+      c.drawImage(ar.cv, -ar.w * k / 2, -ar.h * k - lift + bob, ar.w * k, ar.h * k); c.restore(); return; }
     const def = ch.def || CH[ch.name] || CH.hero, H = def.H * u, ol = Math.max(1.6, H * .0075), pv = ch.vec ? { v: ch.vec, face: A.pose(ch.pose).face, lie: A.pose(ch.pose).lie, air: A.pose(ch.pose).air } : A.pose(ch.pose);
     const face = ch.face || pv.face, j = skeleton(def, pv.v, pv.lie, pv.air, H), big = def.build === 'big', kid = def.build === 'kid';
     const aw = H * (big ? .1 : kid ? .07 : .058), lw = H * (big ? .12 : kid ? .085 : .075), sw = H * (big ? .3 : kid ? .19 : .21), ww = H * (big ? .22 : kid ? .17 : .15);
@@ -351,4 +378,5 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
   };
   A.scenes = ['mountain road', 'sakura street', 'sunrise', 'night rooftop', 'forest', 'day street', 'room'];
   A.examples = ['Empty mountain road, no characters', 'Kaito walks in a sakura street at dusk', 'Kaito punches Vorn on a rooftop at night, rain', 'Kaito and Vorn fight stance, night, rain', 'Vorn kicks Kaito; Kaito falls; Vorn stands', 'Mio laughs at sunrise', 'Kaito, no background', 'Vorn blocks, close up, night', 'Hero walks in the forest then jumps'];
+  if (typeof Image !== 'undefined') A.loadArt();
 })(window);
