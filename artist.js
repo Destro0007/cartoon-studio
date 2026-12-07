@@ -776,99 +776,99 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
   // ---- Anime hair helpers (hair specialist). Coordinates: frontGirl space (fractions of body height, y up). ----
   function hairKit(c, o) {
     const hair = o.hair || '#c98558';
-    return { c, t: o.t || 0, style: o.hairStyle || 'long', base: hair, sh: mix(hair, '#3a1a2a', .32), deep: mix(hair, '#1a0c12', .55), line: mix(hair, '#1a0c12', .62), hi: mix(hair, '#fff4dc', .5), hi2: mix(hair, '#ffffff', .75), L: .0028 };
+    const base = mix(hair, '#ffe2b4', .1);
+    return { c, t: o.t || 0, style: o.hairStyle || 'long', base: base, sh: mix(hair, '#8a4a30', .38), deep: mix(hair, '#7a4228', .5), line: mix(hair, '#4a2616', .6), hi: mix(base, '#fff1cf', .62), hi2: mix(base, '#ffffff', .85), L: .0026 };
   }
-  // one tapering strand clump: root (x0,y0) -> pointed tip (x1,y1); w root width, bend sideways bulge; rootDark = shadow near roots
-  function hairLock(k, x0, y0, x1, y1, w, bend, o2) {
-    o2 = o2 || {}; const c = k.c, mx = (x0 + x1) / 2, my = (y0 + y1) / 2, w2 = w * (o2.belly || .62), base = o2.col || k.base;
-    const path = () => { c.beginPath(); c.moveTo(x0 - w * .2, y0); c.bezierCurveTo(mx - w2 + bend, y0 + (my - y0) * .5, mx - w2 * .5 + bend, my + (y1 - my) * .45, x1, y1); c.bezierCurveTo(mx + w2 * .7 + bend, my + (y1 - my) * .2, mx + w2 + bend * .6, y0 + (my - y0) * .5, x0 + w * .2, y0); c.closePath(); };
-    c.save(); path();
-    const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, o2.dark || mix(k.sh, base, .5)); g.addColorStop(.3, base); g.addColorStop(.75, base); g.addColorStop(1, o2.dark || k.sh);
+  // flowing wavy ribbon (quadratic spine + S-wave) from (x0,y0) to a pointed tip (x1,y1). w = max width, bow = sideways bulge, amp/ph = S-wave
+  function hairLock(k, x0, y0, x1, y1, w, bow, o2) {
+    o2 = o2 || {}; const c = k.c, N = 26, amp = o2.amp || 0, ph = o2.ph || 0, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+    const cx = x0 + dx / 2 + nx * bow * 2, cy = y0 + dy / 2 + ny * bow * 2, Lp = [], Rp = [], Cp = [];
+    for (let i = 0; i <= N; i++) { const s = i / N, u = 1 - s;
+      let px = u * u * x0 + 2 * u * s * cx + s * s * x1, py = u * u * y0 + 2 * u * s * cy + s * s * y1;
+      const wv = amp * Math.sin(s * 6.28 * (o2.fr || 1) + ph) * Math.min(1, s * 3) * (1 - s * .25); px += nx * wv; py += ny * wv;
+      Cp.push([px, py]); }
+    for (let i = 0; i <= N; i++) { const s = i / N, a = Cp[Math.max(0, i - 1)], b = Cp[Math.min(N, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1, mx = -ty / tl, my = tx / tl;
+      const prof = (o2.root == null ? .78 : o2.root) + (1 - (o2.root == null ? .78 : o2.root)) * Math.sin(Math.min(1, s * 2.6) * 1.5708); const hw = w * .5 * prof * Math.pow(1 - s, o2.taper || .75) + (i === N ? 0 : .0006);
+      Lp.push([Cp[i][0] + mx * hw, Cp[i][1] + my * hw]); Rp.push([Cp[i][0] - mx * hw, Cp[i][1] - my * hw]); }
+    const path = () => { c.beginPath(); c.moveTo(Lp[0][0], Lp[0][1]); for (let i = 1; i <= N; i++) c.lineTo(Lp[i][0], Lp[i][1]); for (let i = N; i >= 0; i--) c.lineTo(Rp[i][0], Rp[i][1]); c.closePath(); };
+    const base = o2.col || k.base; c.save(); path();
+    const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, o2.dark || k.sh); g.addColorStop(.22, base); g.addColorStop(.8, base); g.addColorStop(1, mix(base, k.sh, .45));
     c.fillStyle = g; c.fill(); c.save(); c.clip();
-    // shadow side + clump shading, then a cel highlight band
-    c.strokeStyle = k.sh; c.globalAlpha = .75; c.lineWidth = w * .34; c.beginPath(); c.moveTo(x0 + w * .46, y0); c.bezierCurveTo(mx + w2 * .8 + bend, y0 + (my - y0) * .5, mx + w2 * .5 + bend, my, x1, y1); c.stroke();
-    if (!o2.noHi) { c.globalAlpha = .85; c.strokeStyle = k.hi; c.lineWidth = w * .17; c.beginPath(); c.moveTo(x0 - w * .12, y0 + (y1 - y0) * .1); c.bezierCurveTo(mx - w2 * .3 + bend, y0 + (my - y0) * .55, mx - w2 * .2 + bend, my + (y1 - my) * .2, x0 + (x1 - x0) * .8 + bend * .3, y0 + (y1 - y0) * .72); c.stroke(); }
-    c.globalAlpha = .55; c.strokeStyle = k.line; c.lineWidth = k.L * .55; for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(x0 + i * w * .2, y0); c.quadraticCurveTo(mx + i * w * .2 + bend * .8, my, x0 + (x1 - x0) * (.55 + i * .1) , y0 + (y1 - y0) * (.8 + i * .05)); c.stroke(); }
-    c.restore(); path(); if (!o2.closed) { c.beginPath(); c.moveTo(x0 - w * .2, y0); c.bezierCurveTo(mx - w2 + bend, y0 + (my - y0) * .5, mx - w2 * .5 + bend, my + (y1 - my) * .45, x1, y1); c.bezierCurveTo(mx + w2 * .7 + bend, my + (y1 - my) * .2, mx + w2 + bend * .6, y0 + (my - y0) * .5, x0 + w * .2, y0); } c.lineWidth = k.L * .9; c.strokeStyle = k.line; c.stroke(); c.restore();
+    // shadow along the right edge
+    c.strokeStyle = k.sh; c.globalAlpha = .55; c.lineWidth = w * .3; c.beginPath(); for (let i = 0; i <= N; i++) { const p = Rp[i]; i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.stroke();
+    // crisp highlight band
+    if (!o2.noHi) { const a = Math.round(N * .12), b = Math.round(N * (o2.hiEnd || .62)); c.globalAlpha = .9; c.strokeStyle = k.hi; c.lineWidth = w * .15; c.beginPath(); for (let i = a; i <= b; i++) { const p = Cp[i], q = Lp[i], f = .45; const X = p[0] + (q[0] - p[0]) * f, Y = p[1] + (q[1] - p[1]) * f; i > a ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.stroke(); }
+    // fine strand lines
+    c.globalAlpha = .4; c.strokeStyle = k.line; c.lineWidth = k.L * .4; for (const f of [-.22, .12]) { c.beginPath(); for (let i = 2; i <= N - 2; i++) { const p = Cp[i], q = Lp[i], X = p[0] + (q[0] - p[0]) * f * 2, Y = p[1] + (q[1] - p[1]) * f * 2; i > 2 ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.stroke(); }
+    c.restore(); path(); c.lineWidth = k.L * .8; c.strokeStyle = k.line; c.stroke(); c.restore();
   }
-  function hairTailPath(k, pts, w0) { // curved tail built from a spine of points; draws several clumps along it
-    const c = k.c, n = pts.length;
-    for (let s = -2; s <= 2; s++) { const a = pts.map((p, i) => [p[0] + s * w0 * .3 * (1 - i / (n)) + s * (i / n) * w0 * .45, p[1]]); const e = a[n - 1]; e[1] -= Math.abs(s) * .035 * (s % 2 ? 1 : .5) - .02;
-      c.save(); c.beginPath(); c.moveTo(a[0][0] - w0 * .22, a[0][1]); for (let i = 1; i < n; i++) c.lineTo(a[i][0] - w0 * .3 * (1 - i / n), a[i][1]); c.lineTo(e[0], e[1] - .01); for (let i = n - 2; i >= 0; i--) c.lineTo(a[i][0] + w0 * .3 * (1 - i / n), a[i][1]); c.closePath(); c.restore(); }
-  }
+  function hairTailPath() {}
   A.drawHairBack = function (c, o) {
-    o = o || {}; const k = hairKit(c, o), t = k.t, st = k.style, sw = (y, a) => Math.sin(t * 2.2 + y * 9) * (a || .004);
+    o = o || {}; const k = hairKit(c, o), t = k.t, st = k.style, sw = (a) => Math.sin(t * 2.2) * (a || .004);
     c.save(); c.lineJoin = c.lineCap = 'round';
+    const skull = () => { c.beginPath(); c.ellipse(0, .93, .069, .078, 0, 0, 7); c.fillStyle = k.deep; c.fill(); c.lineWidth = k.L; c.strokeStyle = k.line; c.stroke(); };
     if (st === 'twintails') {
-      for (const sg of [-1, 1]) { const ph = sg * .7;
-        const sx = sg * .1, sy = .975, ex = sg * (.185 + Math.sin(t * 2 + ph) * .008), ey = .5 + .015 * Math.sin(t * 2.4 + ph);
-        hairLock(k, sx, sy, ex, ey, .07, sg * .05, { belly: 1.1 });
-        hairLock(k, sx - sg * .01, sy, ex - sg * .045 + sw(.4, .004), ey + .08, .045, sg * .03, { belly: 1, noHi: true, dark: k.sh });
-        hairLock(k, sx + sg * .012, sy - .01, ex + sg * .04 + sw(.3, .005), ey + .12, .035, sg * .04, { belly: 1, noHi: true });
-        // tie
-        c.beginPath(); c.ellipse(sg * .102, .96, .012, .008, sg * .5, 0, 7); c.fillStyle = '#d23a4c'; c.fill(); c.lineWidth = k.L * .8; c.strokeStyle = k.line; c.stroke(); }
+      skull();
+      for (const sg of [-1, 1]) { const ph = sg * .7, sx = sg * .1, sy = .975, ex = sg * (.19 + Math.sin(t * 2 + ph) * .008), ey = .5 + .015 * Math.sin(t * 2.4 + ph);
+        hairLock(k, sx, sy, ex, ey, .06, sg * .04, { amp: sg * .014, ph: sg, noHi: false });
+        hairLock(k, sx, sy, ex - sg * .04, ey + .08, .04, sg * .03, { amp: -sg * .012, dark: k.sh, noHi: true });
+        c.beginPath(); c.ellipse(sg * .1, .965, .011, .008, sg * .5, 0, 7); c.fillStyle = '#d23a4c'; c.fill(); c.lineWidth = k.L * .8; c.strokeStyle = k.line; c.stroke(); }
       c.restore(); return;
     }
     if (st === 'ponytail') {
-      const ex = .12 + sw(.5, .01), ey = .52;
-      hairLock(k, .02, 1.0, ex, ey, .085, .06, { belly: 1.15 });
-      hairLock(k, .045, .99, ex + .035 + sw(.4, .008), ey + .09, .05, .05, { belly: 1, noHi: true, dark: k.sh });
-      hairLock(k, -.005, .99, ex - .04 + sw(.5, .008), ey + .05, .045, .05, { belly: 1, noHi: true });
+      skull(); const ex = .1 + sw(.01), ey = .5;
+      hairLock(k, .02, 1.0, ex, ey, .07, .05, { amp: .016 });
+      hairLock(k, .03, .99, ex + .04, ey + .09, .04, .04, { amp: -.012, dark: k.sh, noHi: true });
+      hairLock(k, -.005, .99, ex - .04, ey + .06, .035, .03, { amp: .01, noHi: true });
       c.restore(); return;
     }
-    if (st === 'short bob') { // rounded back mass to the jaw with pointed uneven ends
-      const ends = [-.1, -.075, -.045, -.015, .015, .045, .075, .1];
-      c.beginPath(); c.moveTo(-.072, .96); c.bezierCurveTo(-.13, .95, -.135, .85, -.118, .8); c.lineTo(.118, .8); c.bezierCurveTo(.135, .85, .13, .95, .072, .96); c.closePath(); c.fillStyle = k.sh; c.fill();
-      ends.forEach((x, i) => hairLock(k, x * .75, .93, x * 1.12 + sw(.8, .0025) * (i % 2 ? 1 : -1), .775 - (i % 3) * .012, .035, x * .1, { belly: .9, noHi: i % 2 }));
+    if (st === 'short bob') {
+      skull(); const n = 7;
+      for (let i = 0; i < n; i++) { const f = (i - 3) / 3; hairLock(k, f * .055, .95, f * .105 + sw(.003), .8 - (i % 3) * .012, .045, f * .02, { amp: f * .004, noHi: i % 2, dark: k.sh }); }
       c.restore(); return;
     }
-    // long: back mass flowing past the shoulders, pointed uneven layered tips
-    c.beginPath(); c.moveTo(-.07, .97); c.bezierCurveTo(-.14, .95, -.13, .78, -.14, .6); c.lineTo(-.12, .44); c.lineTo(.12, .44); c.lineTo(.14, .6); c.bezierCurveTo(.13, .78, .14, .95, .07, .97); c.closePath(); c.fillStyle = k.deep; c.fill();
-    const tips = [.56, .50, .6, .47, .58, .52, .45, .55, .48, .61, .5, .57, .53];
-    const xs = []; for (let i = -6; i <= 6; i++) xs.push(i);
-    xs.sort((a, b) => Math.abs(b) - Math.abs(a)).forEach((i, j) => {
-      const f = i / 6, rx = f * .072, tx = f * .15 * (1 + Math.abs(f) * .1), ty = tips[(i + 6) % tips.length] - Math.abs(f) * .02;
-      const wob = Math.sin(t * 2.2 + i * 1.3);
-      hairLock(k, rx, .95 - Math.abs(f) * .03, tx + wob * .006 * (.4 + Math.abs(f)), ty, .042 + .006 * (1 - Math.abs(f)), f * .02 + Math.sin(i * 2.1) * .012 + wob * .003, { belly: .95, noHi: Math.abs(i) % 3 === 1, dark: k.sh });
-    });
+    // long: slim mass behind the shoulders, wavy S-curves falling past the waist, tapering tips
+    skull();
+    const n = 9, order = [...Array(n).keys()].sort((a, b) => Math.abs(b - 4) - Math.abs(a - 4));
+    order.forEach(i => { const f = (i - 4) / 4, af = Math.abs(f), tipY = .46 + ((i * 37) % 7) * .016 + af * .05;
+      hairLock(k, f * .06, .96 - af * .02, f * .105 + Math.sin(t * 2 + i) * .004, tipY, .05 - af * .006, -f * .012, { amp: (i % 2 ? 1 : -1) * (.012 + af * .004), ph: i * .9, fr: 1.15, noHi: i % 3 === 1, dark: af > .6 ? k.sh : null, root: .9 }); });
     c.restore();
   };
   A.drawHairFront = function (c, o) {
-    o = o || {}; const k = hairKit(c, o), t = k.t, st = k.style, L = k.L, sw = (y, a) => Math.sin(t * 2.2 + y * 9) * (a || .004);
+    o = o || {}; const k = hairKit(c, o), t = k.t, st = k.style, L = k.L, sw = (a) => Math.sin(t * 2.2) * (a || .004);
     c.save(); c.lineJoin = c.lineCap = 'round';
-    // crown cap
-    const cap = () => { c.beginPath(); c.moveTo(-.075, .9); c.bezierCurveTo(-.095, 1.0, -.045, 1.025, 0, 1.025); c.bezierCurveTo(.045, 1.025, .095, 1.0, .075, .9); c.lineTo(.04, .93); c.lineTo(0, .965); c.lineTo(-.04, .93); c.closePath(); };
-    cap(); const g = c.createLinearGradient(0, 1.03, 0, .9); g.addColorStop(0, k.base); g.addColorStop(1, k.sh); c.fillStyle = g; c.fill();
+    // crown cap hugging the skull (no bulge)
+    const cap = () => { c.beginPath(); c.moveTo(-.066, .93); c.bezierCurveTo(-.068, .985, -.04, 1.012, 0, 1.012); c.bezierCurveTo(.04, 1.012, .068, .985, .066, .93); c.lineTo(.05, .955); c.lineTo(0, .975); c.lineTo(-.05, .955); c.closePath(); };
+    cap(); const g = c.createLinearGradient(0, 1.012, 0, .93); g.addColorStop(0, k.base); g.addColorStop(1, k.sh); c.fillStyle = g; c.fill();
     c.save(); cap(); c.clip();
-    // bright highlight band across the crown (cel shine) with a gap in the middle by the part
-    c.strokeStyle = k.hi; c.globalAlpha = .9; c.lineWidth = .009; for (const sg of [-1, 1]) { c.beginPath(); c.moveTo(sg * .012, 1.0); c.bezierCurveTo(sg * .04, 1.0, sg * .062, .985, sg * .072, .955); c.stroke(); }
-    c.strokeStyle = k.hi2; c.globalAlpha = .55; c.lineWidth = .003; for (const sg of [-1, 1]) { c.beginPath(); c.moveTo(sg * .02, .993); c.bezierCurveTo(sg * .045, .99, sg * .06, .975, sg * .067, .955); c.stroke(); }
-    c.globalAlpha = .6; c.strokeStyle = k.line; c.lineWidth = L * .5; for (let i = 1; i < 7; i++) for (const sg of [-1, 1]) { c.beginPath(); c.moveTo(sg * .004, 1.01); c.quadraticCurveTo(sg * (.012 + i * .008), 1.0 - i * .004, sg * (.03 + i * .0105), .95 - i * .004); c.stroke(); }
+    // crisp cel highlight band across the crown, broken at the part
+    c.strokeStyle = k.hi; c.globalAlpha = .95; c.lineWidth = .0085; c.lineCap = 'round'; for (const sg of [-1, 1]) { c.beginPath(); c.moveTo(sg * .014, 1.0); c.bezierCurveTo(sg * .033, 1.0, sg * .047, .99, sg * .054, .97); c.stroke(); }
+    c.strokeStyle = k.hi2; c.globalAlpha = .7; c.lineWidth = .0025; for (const sg of [-1, 1]) { c.beginPath(); c.moveTo(sg * .02, .993); c.bezierCurveTo(sg * .038, .994, sg * .05, .985, sg * .056, .968); c.stroke(); }
+    c.globalAlpha = .45; c.strokeStyle = k.line; c.lineWidth = L * .4; for (let i = 1; i < 6; i++) for (const sg of [-1, 1]) { c.beginPath(); c.moveTo(sg * .003, 1.01); c.quadraticCurveTo(sg * (.014 + i * .007), 1.0 - i * .003, sg * (.025 + i * .0075), .955 - i * .002); c.stroke(); }
     c.restore(); cap(); c.lineWidth = L; c.strokeStyle = k.line; c.stroke();
-    // centre part line
-    c.strokeStyle = k.deep; c.lineWidth = L * .8; c.beginPath(); c.moveTo(0, 1.024); c.lineTo(0, .965); c.stroke();
     for (const sg of [-1, 1]) {
-      // layered bangs parted at the centre, sweeping outward to frame the eyes
-      hairLock(k, sg * .008, .995, sg * .06, .94 + sw(.9, .002), .05, sg * .008, { belly: .9, dark: k.sh });
-      hairLock(k, sg * .03, .997, sg * .075, .935, .045, sg * .012, { belly: .9 });
-      hairLock(k, sg * .013, .99, sg * .03, .945 + sw(1, .002), .026, sg * .006, { belly: .9, noHi: true });
+      // bangs: swept outward from the centre part, ending above the eyes
+      hairLock(k, sg * .012, 1.0, sg * .064, .952 + sw(.002), .042, sg * .003, { dark: k.sh, root: .5, hiEnd: .7 });
+      hairLock(k, sg * .014, 1.0, sg * .04, .962, .03, sg * .002, { noHi: true, root: .5 });
+      hairLock(k, sg * .024, 1.003, sg * .067, .946, .026, sg * .003, { root: .5, noHi: true });
+      // face-framing thin strand
+      hairLock(k, sg * .064, .975, sg * (.068 + sw(.002)), .88, .011, sg * .006, { noHi: true, root: .25 });
     }
+    // side locks hanging beside the face
     if (st === 'twintails' || st === 'ponytail') {
-      for (const sg of [-1, 1]) hairLock(k, sg * .062, .98, sg * (.088 + sw(.6, .003)), .72, .02, sg * .01, { belly: .8 });
+      for (const sg of [-1, 1]) hairLock(k, sg * .066, .975, sg * (.085 + sw(.003)), .7, .02, sg * .01, { amp: sg * .005 });
     } else if (st === 'short bob') {
-      for (const sg of [-1, 1]) { hairLock(k, sg * .062, .985, sg * (.076 + sw(.8, .002)), .8, .03, sg * .01, { belly: .95 }); hairLock(k, sg * .06, .94, sg * .062, .85, .016, 0, { belly: .8, noHi: true }); }
+      for (const sg of [-1, 1]) hairLock(k, sg * .066, .975, sg * (.078 + sw(.002)), .8, .03, sg * .01);
     } else {
       for (const sg of [-1, 1]) {
-        hairLock(k, sg * .062, .985, sg * (.098 + sw(.7, .006)), .62 + .01 * Math.sin(t * 2 + sg), .034, sg * .014, { belly: .85 });
-        hairLock(k, sg * .06, .975, sg * (.07 + sw(.6, .004)), .7, .018, -sg * .004, { belly: .8, noHi: true, dark: k.sh });
-        hairLock(k, sg * .066, .97, sg * (.116 + sw(.5, .008)), .58, .018, sg * .016, { belly: .8, noHi: true });
-        // thin face-framing strand locks in front of the cheek
-        hairLock(k, sg * .058, .945, sg * .05, .87, .011, -sg * .004, { belly: .8, noHi: true });
+        hairLock(k, sg * .066, .975, sg * (.086 + sw(.004)), .6, .03, sg * .012, { amp: -sg * .007, ph: 0, root: .25 });
+        hairLock(k, sg * .07, .96, sg * (.108 + sw(.005)), .56, .02, sg * .01, { amp: sg * .006, ph: 2, noHi: true, dark: k.sh, root: .25 });
+        hairLock(k, sg * .064, .96, sg * (.074 + sw(.003)), .68, .013, -sg * .004, { amp: sg * .004, noHi: true });
       }
     }
     // flyaway strands
-    c.strokeStyle = k.hi; c.lineCap = 'round'; c.lineWidth = L * .5; c.globalAlpha = .8;
-    [[-.02, 1.02, -.05, 1.045, -.075, 1.03], [.03, 1.022, .06, 1.048, .08, 1.026], [-.078, .94, -.1, .99, -.115, 1.0 + sw(1, .004)], [.08, .95, .105, .985, .12, .99]].forEach(f => { c.beginPath(); c.moveTo(f[0], f[1]); c.quadraticCurveTo(f[2], f[3], f[4], f[5]); c.stroke(); });
+    c.strokeStyle = k.hi; c.lineCap = 'round'; c.lineWidth = L * .4; c.globalAlpha = .7;
+    [[-.01, 1.012, -.035, 1.03, -.058, 1.02], [.02, 1.012, .045, 1.028, .062, 1.016]].forEach(f => { c.beginPath(); c.moveTo(f[0], f[1]); c.quadraticCurveTo(f[2], f[3], f[4], f[5]); c.stroke(); });
     c.restore();
   };
 
