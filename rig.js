@@ -115,6 +115,33 @@ function limb(c, up, lo, a1, a2, k, K, dark, dbg, col) {
 }
 function dot(c, x, y, col) { c.save(); c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); c.stroke(); c.restore(); }
 
+
+// ---- KEY-POSE ART: if the character has full-body drawings in poses/, they replace the rig on key frames ----
+const pcache = {};
+function poseKey(action, f) {
+  const p = (f % 18) / 18;
+  if (action === 'punch') return p > 0.28 && p < 0.62 ? 'punch' : (p > 0.08 && p <= 0.28 ? 'windup' : null);
+  if (action === 'kick') return p > 0.3 && p < 0.58 ? 'kick' : null;
+  if (action === 'block') return 'block';
+  if (action === 'hit') { const q = ((f % 18) - 7) / 10; return q > 0.1 && q < 0.8 ? 'hit' : null; }
+  if (action === 'trip' || action === 'ground') return f >= 12 ? 'fall' : null;
+  if (action === 'jump') { const q = (f % 28) / 28; return q > 0.3 && q < 0.8 ? 'jump' : null; }
+  return null;
+}
+function poseArt(name, key, getImg) {
+  const id = name + '|' + key; if (id in pcache) return pcache[id];
+  const im = getImg('characters/' + name + '/poses/' + name + '_pose_' + key + '.png');
+  if (!im || !(im.naturalWidth || im.width)) return null;       // not loaded yet or not supplied: do not cache a miss
+  return (pcache[id] = trim(im));
+}
+function drawPoseArt(c, name, getImg, o) {
+  const key = poseKey(o.action, o.f); if (!key) return false;
+  const art = poseArt(name, key, getImg); if (!art) return false;
+  const st = poseArt(name, 'stand', getImg), k = o.H / (st ? st.h : art.h * 1.0);
+  c.drawImage(art.cv, o.x - art.w * k / 2, o.g - art.h * k, art.w * k, art.h * k);
+  return true;
+}
+
 // Draw the character. x = ground centre, g = ground y, H = wanted standing height in px.
 function drawQuad(c, name, getImg, o) {
   const P = get(name, getImg); if (!P) return null;
@@ -169,6 +196,7 @@ function rawGap(name, getImg, o) {
 }
 function groundGap(name, getImg, o) { let gap = rawGap(name, getImg, o); if (Math.abs(gap) < 2) gap = 0; return Math.max(-o.H * 0.07, Math.min(o.H * 0.07, gap)); }
 function draw(c, name, getImg, o) {
+  if (drawPoseArt(c, name, getImg, o)) return true;   // supplied key-pose drawing wins on key frames
   const P = get(name, getImg); if (!P) return null;
   if (!o._p && (o.action === 'trip' || o.action === 'ground') && typeof document !== 'undefined') { const gp = rawGap(name, getImg, Object.assign({}, o, { _p: 1 })); if (Math.abs(gp) > 3 && (gp < 0 || o.f >= 14)) o = Object.assign({}, o, { g: o.g + Math.max(-o.H * 0.4, Math.min(o.H * 0.5, gp)), _p: 1 }); }   // settled body rests on the ground (floating or sinking)   // lying body must not sink below the ground line
   if (!o._p && !FREE[o.action] && typeof document !== 'undefined') { const gap = groundGap(name, getImg, o); if (gap) o = Object.assign({}, o, { g: o.g + gap, _p: 1 }); }
