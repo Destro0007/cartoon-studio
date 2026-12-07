@@ -40,7 +40,8 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     sad: [0, 0.01, 12, 22, 6, 10, -4, -2, 2, 0, -6, -2, 'sad'],
     walk: [0, 0, 6, 0, 30, 14, -30, -12, 28, 8, -24, -34, 'neutral'],
     run: [0.02, 0.03, 20, 2, 60, 130, -55, 100, 55, -5, -45, -80, 'grit'],
-    wave: [0, 0, 0, 0, 150, 175, -6, -4, 4, 2, -6, -4, 'laugh']
+    wave: [0, 0, 0, 0, 150, 175, -6, -4, 4, 2, -6, -4, 'laugh'],
+    talk: [0, 0, 3, 3, 14, 60, -6, -4, 4, 2, -6, -4, 'talk']
   };
   const VERBS = [
     [/\b(?:knocked (?:down|out)|falls?|fell|lying|lies|defeated|collapses?|down on the ground)\b/, 'fall'],
@@ -56,6 +57,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     [/\b(?:runs?|running|sprints?|charging)\b/, 'run'],
     [/\b(?:walks?|walking|strolls?)\b/, 'walk'],
     [/\b(?:waves?|waving|greets?)\b/, 'wave'],
+    [/\b(?:talks?|talking|says?|speaks?|shouts?|tells?|asks?|replies)\b/, 'talk'],
     [/\b(?:fight stance|ready|guard|fights?|angry|battle)\b/, 'guard'],
     [/\b(?:stands?|standing|idle|waits?|looks?)\b/, 'stand']
   ];
@@ -200,6 +202,14 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     else if (face === 'hurt' || face === 'closed') { c.ellipse(.5, .66, .13, .1, 0, 0, 7); c.fillStyle = '#7a1f2e'; c.fill(); c.stroke(); }
     else if (face === 'grit') { c.moveTo(.2, .62); c.lineTo(.8, .58); c.stroke(); c.beginPath(); c.moveTo(.3, .62); c.lineTo(.7, .58); c.lineTo(.68, .72); c.lineTo(.34, .74); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.stroke(); }
     else if (face === 'sad') { c.moveTo(.25, .75); c.quadraticCurveTo(.5, .55, .78, .75); c.stroke(); }
+    else if (face === 'talk') {                                  // lip-sync: mouth shapes from the standard viseme charts (M, Ah, Ee, Oh, F, Uh)
+      const v = ['uh', 'ah', 'ee', 'm', 'oh', 'ah', 'f', 'ee'][Math.floor((t || 0) / 2) % 8], dark = '#7a1f2e';
+      if (v === 'm') { c.moveTo(.26, .64); c.lineTo(.78, .6); c.stroke(); }
+      else if (v === 'ah') { c.ellipse(.52, .7, .17, .22, 0, 0, 7); c.fillStyle = dark; c.fill(); c.stroke(); }
+      else if (v === 'ee') { c.moveTo(.22, .62); c.quadraticCurveTo(.5, .8, .8, .6); c.quadraticCurveTo(.5, .66, .22, .62); c.fillStyle = '#fff'; c.fill(); c.stroke(); }
+      else if (v === 'oh') { c.ellipse(.52, .68, .11, .14, 0, 0, 7); c.fillStyle = dark; c.fill(); c.stroke(); }
+      else if (v === 'f') { c.moveTo(.26, .62); c.lineTo(.78, .6); c.stroke(); c.beginPath(); c.moveTo(.32, .62); c.lineTo(.72, .6); c.lineTo(.7, .68); c.lineTo(.34, .7); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.stroke(); }
+      else { c.ellipse(.52, .68, .15, .1, 0, 0, 7); c.fillStyle = dark; c.fill(); c.stroke(); } }
     else { c.moveTo(.28, .62); c.quadraticCurveTo(.5, .74, .76, .6); c.stroke(); }
     c.beginPath(); c.moveTo(.42, .3); c.lineTo(.5, .4); c.lineTo(.42, .42); c.lineWidth = o; c.strokeStyle = shade(sk); c.stroke();   // nose
     // front hair
