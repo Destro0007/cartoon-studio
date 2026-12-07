@@ -620,8 +620,9 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     if (spec.bg === 'studio' && (!spec.zoom || spec.zoom === 1) && spec.chars.length === 1) { const hc = (CH[spec.chars[0].name] || {}).H || 620; spec.zoom = Math.max(1, Math.min(1.25, .74 / (hc / 1000))); spec.fy = .52; }
     if (spec.sheet) { const d1 = (spec.chars[0] && spec.chars[0].def) || {}; A.characterSheet(c, W, H, { name: spec.chars[0] && spec.chars[0].word }); return; }
     if (spec.front) { const gy2 = A.scene(c, W, H, spec, t); const d0 = (spec.chars[0] && spec.chars[0].def) || {}; const mm = (w) => { const m = (spec.text || '').match(new RegExp('\\b(red|blue|green|yellow|orange|pink|purple|white|black|silver|grey|gray|brown|teal|gold|blonde|cyan|navy)\\s+' + w, 'i')); return m ? COLORS[m[1].toLowerCase()] : null; }; A.frontGirl(c, W * .5, gy2 + H * .06, H * .8, { hair: mm('hair'), eye: mm('eyes') }); return; }
-    const zoom = spec.zoom || 1;
-    c.save(); const f = spec.chars[0] ? spec.chars[0].x : .5; c.translate(W * .5, H * .5); c.scale(zoom, zoom); c.translate(-W * (zoom > 1 ? f : .5), -H * (zoom > 1 ? (spec.fy || .36) : .5));
+    const hitShake = spec.chars.some(ch => ch.pose === 'hit' || ch.pose === 'fall') && t < 6 ? Math.sin(t * 9) * H * .007 * (1 - t / 6) : 0, zoom = (spec.zoom || 1) * (spec.push ? 1 + Math.min(t, 40) * .002 : 1);
+    c.save(); c.translate(hitShake, -hitShake * .6);
+    c.save(); const f = spec.chars[0] ? spec.chars[0].x : .5; c.translate(W * .5, H * .5); c.scale(zoom, zoom); c.translate(-W * ((spec.zoom || 1) > 1 ? f : .5), -H * ((spec.zoom || 1) > 1 ? (spec.fy || .36) : .5));
     const gy = LINE ? H * .8 : A.scene(c, W, H, spec, t), u = H / 1000;
     const act = spec.chars.some(ch => ['punch', 'kick', 'run', 'jump', 'windup'].includes(ch.pose)); if (act && !(spec.chars.length > 1 && !spec.chars.some(ch => ['punch', 'kick'].includes(ch.pose)))) A.speed(c, W, H, W * (spec.chars.length > 1 ? .5 : spec.chars[0].x), H * .5, t);
     spec.chars.slice().sort((a, b) => (A.pose(a.pose).lie ? 0 : 1) - (A.pose(b.pose).lie ? 0 : 1)).forEach(ch => A.drawChar(c, ch, ch.x * W, gy + H * .06, ch.dir, u, t));
@@ -630,6 +631,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       c.fillStyle = '#fff'; c.strokeStyle = '#111018'; c.lineWidth = Math.max(2, fs * .12); c.beginPath(); c.roundRect(x0, y0, bw, bh, fs * .6); c.fill(); c.stroke(); c.beginPath(); c.moveTo(bx - fs * .5, y0 + bh - 1); c.lineTo(bx, y0 + bh + fs * .8); c.lineTo(bx + fs * .5, y0 + bh - 1); c.fillStyle = '#fff'; c.fill(); c.stroke(); c.beginPath(); c.moveTo(bx - fs * .5 + 2, y0 + bh); c.lineTo(bx + fs * .5 - 2, y0 + bh); c.strokeStyle = '#fff'; c.lineWidth = fs * .2; c.stroke();
       c.fillStyle = '#111018'; c.textAlign = 'center'; c.textBaseline = 'middle'; lines.forEach((l, i) => c.fillText(l, x0 + bw / 2, y0 + fs * .45 + (i + .5) * fs * 1.25)); c.restore(); });
     if (spec.rain) A.rain(c, W, H, t);
+    c.restore();
     c.restore();
   };
   A.scenes = ['mountain road', 'sakura street', 'sunrise', 'night rooftop', 'forest', 'day street', 'room'];

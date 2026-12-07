@@ -89,7 +89,7 @@
     ov.querySelector('#arDraw').onclick = () => { if (!AR) return; snap(); paintShot(shotsOf()[0]); };
     ov.querySelector('#arNew').onclick = () => { if (!AR) return; store(); frames.splice(cur + 1, 0, null); cur++; show(); paintShot(shotsOf()[0]); store(); };
     ov.querySelector('#arSeq').onclick = () => { if (!AR) return; store(); const specs = AR.sequence(arP.value || arEx.value, +ov.querySelector('#arTw').value), wasEmpty = frames.length === 1 && !frames[0]; let i = 0;
-      for (const s of specs) { AR.render(tmp, s, SIZE, SIZE, i * 2); const im = tmp.getContext('2d').getImageData(0, 0, SIZE, SIZE); if (s.key) { im.hold = +ov.querySelector('#arSec').value || 2.5; im.spec = s; im.idx = i; } frames.splice(cur + 1 + i, 0, im); i++; }
+      for (const s of specs) { AR.render(tmp, s, SIZE, SIZE, i * 2); const im = tmp.getContext('2d').getImageData(0, 0, SIZE, SIZE); if (s.key) { im.hold = +ov.querySelector('#arSec').value || 2.5; s.push = true; im.spec = s; im.idx = i; } frames.splice(cur + 1 + i, 0, im); i++; }
       if (wasEmpty) frames.shift(); else cur++; show(); tl.style.display = 'flex'; };
     ov.querySelector('#arMake').onclick = async () => { if (!AR) return; ov.querySelector('#arSeq').onclick(); await new Promise(r => setTimeout(r, 150)); ov.querySelector('#tlVid').onclick(); };
     const wide = (spec, t) => { const c = document.createElement('canvas'); AR.render(c, spec, 1280, 720, t || 3); return c; };
