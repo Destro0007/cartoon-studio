@@ -492,6 +492,12 @@
     X.MV.sprint = { front: (t, P) => { Object.assign(P, gp('run', t * 1.4)); P.lean = .09; }, side: (t, P) => { Object.assign(P, sp('run', t * 1.4)); P.lean = .22; } };
     X.MV.victory = { front: (t, P) => { P.aR.abd = 2.9; P.aR.eb = .2; P.aL.abd = .5; P.aL.eb = -1.2; P.bob = Math.abs(Math.sin(t * 3)) * .006; },
       side: (t, P) => { P.sh = [3.0, .3]; P.el = [.15, 1.0]; P.lean = -.06; P.bob = Math.abs(Math.sin(t * 3)) * .006; P.hair = Math.sin(t * 3) * .3; } };
+    X.weaponFront = function (c, wp) { // drawn in hand-local space (fingers point -y); blade continues the arm line
+      c.save(); c.translate(0, -.02); c.rotate(Math.PI / 2 - .25); c.lineCap = c.lineJoin = 'round'; const ink = '#17121a'; c.lineWidth = .0016; c.strokeStyle = ink;
+      c.fillStyle = '#4a2c1c'; c.fillRect(-.06, -.007, .13, .014); c.strokeRect(-.06, -.007, .13, .014);
+      if (wp === 'staff') { c.fillStyle = '#6a4a2c'; c.fillRect(-.3, -.006, .9, .012); c.strokeRect(-.3, -.006, .9, .012); c.beginPath(); c.ellipse(.66, 0, .03, .022, 0, 0, 7); c.fillStyle = '#32dfff'; c.fill(); c.stroke(); }
+      else { const len = wp === 'longsword' ? .5 : wp === 'katana' ? .44 : .34; c.fillStyle = '#d5a94e'; c.fillRect(.07, -.024, .012, .048); c.strokeRect(.07, -.024, .012, .048); c.beginPath(); c.moveTo(.082, -.009); c.lineTo(.082 + len, -.007); c.lineTo(.082 + len + .04, 0); c.lineTo(.082 + len, .009); c.lineTo(.082, .009); c.closePath(); const g = c.createLinearGradient(0, -.009, 0, .009); g.addColorStop(0, '#f4f8ff'); g.addColorStop(1, '#9fb0c4'); c.fillStyle = g; c.fill(); c.stroke(); }
+      c.restore(); };
     // weapons held in the near hand (side view): blade follows the forearm
     X.weaponSide = function (c, o, w, ang, off, far) {
       const wp = o.x && o.x.weapon; if (!wp) return; const bd = ang + (off == null ? 1.2 : off), dx = Math.sin(bd), dy = -Math.cos(bd);

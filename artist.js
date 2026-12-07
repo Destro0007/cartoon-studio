@@ -479,7 +479,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     const P = (a) => { c.beginPath(); c.moveTo(a[0][0], a[0][1]); for (let i = 1; i < a.length; i++) c.bezierCurveTo(...a[i]); c.closePath(); };
     const F = (col, w) => { c.fillStyle = col; c.fill(); if (w !== 0) { c.lineWidth = w || L; c.strokeStyle = ink; c.stroke(); } };
     const ln = (x1, y1, x2, y2, col, w) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
-    const sym = (fn) => { for (const sd of [1, -1]) { for (let part = 0; part < (K && K.tf && K.splitY != null ? 2 : 1); part++) { c.save(); if (sd < 0) c.scale(-1, 1); if (K && K.tf) K.tf(sd);
+    const sym = (fn) => { for (const sd of [1, -1]) { for (let part = 0; part < (K && K.tf && K.splitY != null ? 2 : 1); part++) { c.save(); if (K) K._sd = sd; if (sd < 0) c.scale(-1, 1); if (K && K.tf) K.tf(sd);
         if (K && K.tf && K.splitY != null) { if (part && K.bend) K.bend(sd); c.beginPath(); if (part) c.rect(-1, -1, 3, K.splitY + 1.004); else c.rect(-1, K.splitY, 3, 2); c.clip(); }
         fn(); c.restore(); } } };
     // fill current clip with a "shadow strip": shape minus itself shifted by dx (cel shadow on the side the shape was shifted from)
@@ -579,6 +579,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     
     c.strokeStyle = 'rgba(170,95,90,.6)'; c.lineWidth = .0009; for (const t of [-.0128, -.0043, .0043, .0124]) { c.beginPath(); c.arc(t, -.0385, .0028, .3, 2.8); c.stroke(); }
     ln(.0185, -.036, .0178, -.012, 'rgba(255,255,255,.7)', .0012); // rim light on pinky edge
+    if (K.wpn && K._sd === -1 && A.ext && A.ext.weaponFront) A.ext.weaponFront(c, K.wpn);
     c.restore();
   };
 
@@ -1252,7 +1253,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     const sym = (fn) => { fn(); c.save(); c.scale(-1, 1); fn(); c.restore(); };
     const ln = (x1, y1, x2, y2, col, w) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
     if (o.view !== 'back') A.drawHairBack(c, Object.assign({}, o, { hair: hair }));
-    const K = { skin, skinSh, navy, navySh, skirt, shoe: o.shoe || shoe, ink, L, back: o.view === 'back', bow: o.bow, sock: o.sock, nobow: !!(o.x && (o.x.nobow || o.x.tie)), hstyle: o.hairStyle };
+    const K = { skin, skinSh, navy, navySh, skirt, shoe: o.shoe || shoe, ink, L, back: o.view === 'back', bow: o.bow, sock: o.sock, nobow: !!(o.x && (o.x.nobow || o.x.tie)), hstyle: o.hairStyle, wpn: o.x && o.x.weapon };
     if (mv) {
       K.tfArm = (sd) => { const p = sd > 0 ? mv.aR : mv.aL; c.translate(.088, .78); c.rotate(p.abd); c.scale(1, Math.cos(p.fwd) * p.ext); c.translate(-.088, -.78); };
       K.bendArm = (sd) => { const p = sd > 0 ? mv.aR : mv.aL; if (!p.eb && !p.ef) return; c.translate(.125, .66); c.rotate(p.eb || 0); c.scale(1, Math.cos(p.ef || 0)); c.translate(-.125, -.66); };
