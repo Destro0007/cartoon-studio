@@ -1026,7 +1026,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       P.aR.fwd = -s * (r ? 1 : .55); P.aL.fwd = s * (r ? 1 : .55); P.aR.ef = r ? 1 : .35; P.aL.ef = r ? 1 : .35; P.lR.kf = Math.max(0, s) * (r ? .9 : .5); P.lL.kf = Math.max(0, -s) * (r ? .9 : .5); P.aR.abd = P.aL.abd = r ? .55 : .08;
       P.bob = Math.abs(s) * (r ? .018 : .007); P.sway = s * (r ? .006 : .004); P.lean = r ? .05 : .0; }
     else if (move === 'jump') { const u = (t % 1.8) / 1.8, air = u > .2 && u < .8, a = air ? (u - .2) / .6 : 0, h = Math.sin(a * Math.PI);
-      P.bob = u < .2 ? -Math.sin(u / .2 * Math.PI) * .035 : u >= .8 ? -Math.sin((u - .8) / .2 * Math.PI) * .03 : h * .16;
+      P.bob = u < .2 ? -Math.sin(u / .2 * Math.PI) * .035 : u >= .8 ? -Math.sin((u - .8) / .2 * Math.PI) * .03 : h * .09;
       const tuck = air ? Math.min(1, h * 2.2) * .28 : (u < .2 ? Math.sin(u / .2 * Math.PI) * .12 : 0); P.lL.lift = P.lR.lift = tuck; P.lL.abd = -tuck * .25; P.lR.abd = tuck * .25;
       const up = air ? Math.min(1, h * 2.5) * 2.5 : (u < .2 ? -Math.sin(u / .2 * Math.PI) * .4 : 0); P.aL.abd = P.aR.abd = up; P.lL.kb = tuck * 1.5; P.lR.kb = -tuck * 1.5; P.lL.kf = P.lR.kf = tuck * 2; }
     else if (move === 'wave') { P.aR.abd = 2.3; P.aR.eb = Math.sin(t * 9) * .6; P.bob = Math.sin(t * 2) * .002; P.sway = Math.sin(t * 2) * .002; }
@@ -1052,7 +1052,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       if (move === 'punch') { P.sh[0] = 1.45 * k - .6 * w; P.el[0] = 2.1 * (1 - k) + .1; P.sh[1] = -.2 + .9 * (1 - k); P.el[1] = 1.9; P.lean = .1 * k; P.hip = [.45, -.45]; }
       else { P.hip[0] = -.5 * w + 1.5 * k + (1 - k) * .1; P.knee[0] = 1.2 * w * (1 - k) + .05; P.hip[1] = -.1; P.knee[1] = .15; P.sh[0] = -.6 * k; P.sh[1] = .9 * k; P.el[0] = P.el[1] = 1.5; P.lean = -.12 * k; P.bob = 0; } }
     else if (move === 'jump') { const u = (t % 1.8) / 1.8, air = u > .2 && u < .8, a = air ? (u - .2) / .6 : 0, h = Math.sin(a * Math.PI), cr = u < .2 ? Math.sin(u / .2 * Math.PI) : u >= .8 ? Math.sin((u - .8) / .2 * Math.PI) * .8 : 0;
-      P.bob = u < .2 || u >= .8 ? -cr * .05 : h * .17; const tk = air ? Math.min(1, h * 2.2) : 0; P.hip = [.3 + tk * .9 + cr * .6, .1 + tk * .5 + cr * .5]; P.knee = [.2 + tk * 1.3 + cr * 1.1, .3 + tk * 1.1 + cr * 1.1]; P.sh = [tk * 2.2 - cr * .6, tk * 2.4 - cr * .6]; P.el = [.4, .4]; P.lean = cr * .1; }
+      P.bob = u < .2 || u >= .8 ? -cr * .05 : h * .09; const tk = air ? Math.min(1, h * 2.2) : 0; P.hip = [.3 + tk * .9 + cr * .6, .1 + tk * .5 + cr * .5]; P.knee = [.2 + tk * 1.3 + cr * 1.1, .3 + tk * 1.1 + cr * 1.1]; P.sh = [tk * 1.5 - cr * .6, tk * 1.6 - cr * .6]; P.el = [.4, .4]; P.lean = cr * .1; }
     else if (move === 'block') { const k = Math.min(1, t / .25); P.sh = [1.6 * k, 1.5 * k]; P.el = [.12 + 2.3 * k, .12 + 2.1 * k]; P.hip = [.32 * k, -.3 * k]; P.knee = [.35 * k, .3 * k]; P.lean = -.05 * k; P.bob = -.012 * k + Math.sin(t * 14) * .002 * k; }
     else if (move === 'hit') { const k = Math.max(0, 1 - t / .7), w = Math.sin(Math.min(t, .7) / .7 * Math.PI); P.lean = -.28 * k; P.sh = [-1.0 * k, -.6 * k]; P.el = [.12 + .5 * k, .12 + .4 * k]; P.hip = [.25 * k, -.1 * k]; P.knee = [.3 * k, .2 * k]; P.bob = -.01 * w; P.hair = -.9 * k; }
     else if (move === 'fall' || move === 'getup') { const u0 = Math.min(1, t / 1.3), u = move === 'getup' ? 1 - u0 : u0, e = u * u * (3 - 2 * u), land = u0 > .62 && u0 < .9 ? Math.sin((u0 - .62) / .28 * Math.PI) * .012 : 0;
