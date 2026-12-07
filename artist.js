@@ -663,7 +663,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     if (o.blush !== false && !lineMode) { const bg = c.createRadialGradient(w * .1, h * 1.5, 0, w * .1, h * 1.5, w * 1.0); bg.addColorStop(0, 'rgba(255,110,130,.42)'); bg.addColorStop(.6, 'rgba(255,120,140,.2)'); bg.addColorStop(1, 'rgba(255,120,140,0)');
       c.save(); c.translate(w * .1, h * 1.5); c.scale(1, .5); c.translate(-w * .1, -h * 1.5); c.fillStyle = bg; c.beginPath(); c.arc(w * .1, h * 1.5, w * 1.0, 0, 7); c.fill(); c.restore();
       c.strokeStyle = 'rgba(255,90,110,.35)'; c.lineWidth = lw * .5; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(-w * .2 + k * w * .28, h * 1.65); c.lineTo(-w * .05 + k * w * .28, h * 1.3); c.stroke(); } }
-    const flick = () => { c.beginPath(); c.moveTo(w * .8, -h * .35); c.quadraticCurveTo(w * 1.15, -h * .45, w * 1.42, -h * .72); c.quadraticCurveTo(w * 1.2, -h * .2, w * 1.0, h * .08); c.closePath(); c.fillStyle = ink; c.fill(); };
+    const flick = () => { c.beginPath(); c.moveTo(w * .8, -h * .35); c.quadraticCurveTo(w * 1.05, -h * .4, w * 1.2, -h * .5); c.quadraticCurveTo(w * 1.08, -h * .15, w * 1.0, h * .08); c.closePath(); c.fillStyle = ink; c.fill(); };
     if (ex === 'happy' || ex === 'closed') {
       const dn = ex === 'closed'; const sy = dn ? 1 : -1;                         // closed = smile down-curve, happy = ^ arch
       const cy = dn ? -h * .05 : h * .45, pk = dn ? h * .75 : -h * .1;
@@ -1028,7 +1028,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     A.drawLegs(c, K); A.drawSkirt(c, K); A.drawBlazer(c, K);
     if (K.back) { A.drawBackBody(c, K, hair); c.restore(); return; }
     // head (slightly enlarged for anime proportions)
-    c.save(); c.translate(0, .862); c.scale(1.2, 1.2); c.translate(0, -.862);
+    c.save(); c.translate(0, .862); c.scale(1.1, 1.1); c.translate(0, -.862);
     A.drawFaceBase(c, { skin: skin, skinSh: skinSh, ink: ink, expr: o.expr || 'neutral', t: o.t || 0 });
     // eyes + brows (A.drawEye / A.drawBrow), optional o.expr and o.t (seconds) for blinking every ~3 s
     { const ex = o.expr || 'neutral', tt = o.t || 0, ph = tt % 3, bl = o.blink != null ? o.blink : (ph > 2.8 ? Math.max(0, 1 - Math.abs(ph - 2.9) / .1) : 0), lx = o.lookX || 0, ly = o.lookY || 0, bc = mix(hair, '#1a0e08', .35);
