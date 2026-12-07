@@ -272,16 +272,20 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     const img = x.getImageData(0, 0, w, h), d = img.data, N = w * h, bs = [[], [], []];
     for (let i = 0; i < w; i += 7) for (const j of [0, h - 1]) for (let k = 0; k < 3; k++) bs[k].push(d[(j * w + i) * 4 + k]); for (let j = 0; j < h; j += 7) for (const i of [0, w - 1]) for (let k = 0; k < 3; k++) bs[k].push(d[(j * w + i) * 4 + k]);
     const bg = bs.map(a => a.sort((p, q) => p - q)[a.length >> 1]), m = new Uint8Array(N);
-    for (let p = 0, o = 0; p < N; p++, o += 4) m[p] = Math.abs(d[o] - bg[0]) + Math.abs(d[o + 1] - bg[1]) + Math.abs(d[o + 2] - bg[2]) > 40 ? 1 : 0;
+    for (let p = 0, o = 0; p < N; p++, o += 4) m[p] = Math.abs(d[o] - bg[0]) + Math.abs(d[o + 1] - bg[1]) + Math.abs(d[o + 2] - bg[2]) > 36 ? 1 : 0;
     const box = (src, r, mode) => { const t = new Uint8Array(N), o2 = new Uint8Array(N);                      // separable min (erode) / max (dilate)
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let v = mode ? 0 : 1; for (let k = Math.max(0, i - r); k <= Math.min(w - 1, i + r); k++) { const q = src[j * w + k]; if (mode ? q : !q) { v = mode ? 1 : 0; break; } } t[j * w + i] = v; }
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let v = mode ? 0 : 1; for (let k = Math.max(0, j - r); k <= Math.min(h - 1, j + r); k++) { const q = t[k * w + i]; if (mode ? q : !q) { v = mode ? 1 : 0; break; } } o2[j * w + i] = v; } return o2; };
     const core = box(m, 4, 0), lab = new Int32Array(N); let n = 0, best = null;                                // erode kills text and thin leader lines
     for (let p0 = 0; p0 < N; p0++) { if (!core[p0] || lab[p0]) continue; n++; const st = [p0]; lab[p0] = n; let a = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
       while (st.length) { const p = st.pop(), i = p % w, j = (p / w) | 0; a++; if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; for (const q of [p - 1, p + 1, p - w, p + w]) if (q >= 0 && q < N && core[q] && !lab[q] && (Math.abs(q - p) !== 1 || ((q / w) | 0) === j)) { lab[q] = n; st.push(q); } }
-      const bh = y1 - y0 + 1, bw = x1 - x0 + 1; if (bh > bw * 1.6 && a > N * .004 && (!best || a > best.a)) best = { id: n, a, x0, x1, y0, y1 }; }
+      const bh = y1 - y0 + 1, bw = x1 - x0 + 1; if (bh > bw * 1.6 && a > N * .004 && (!best || bh > best.y1 - best.y0)) best = { id: n, a, x0, x1, y0, y1 }; }
     if (!best) return res(false);
-    const comp = new Uint8Array(N); for (let p = 0; p < N; p++) comp[p] = lab[p] === best.id ? 1 : 0; const reg = box(comp, 7, 1), px = 6;
+    const comp = new Uint8Array(N); for (let p = 0; p < N; p++) comp[p] = lab[p] === best.id ? 1 : 0; const reg = box(comp, 26, 1), px = 6; const m2 = new Uint8Array(N); for (let p = 0; p < N; p++) m2[p] = m[p] && reg[p] ? 1 : 0; const mo = box(box(m2, 3, 0), 4, 1);          // opening removes thin leader lines; dilation keeps fingertips
+    for (let p = 0; p < N; p++) m[p] = m2[p] && mo[p] ? 1 : 0;
+    { const out0 = new Uint8Array(N), st2 = []; const pushE = p => { if (!m[p] && !out0[p]) { out0[p] = 1; st2.push(p); } }; for (let i = 0; i < w; i++) { pushE(i); pushE((h - 1) * w + i); } for (let j = 0; j < h; j++) { pushE(j * w); pushE(j * w + w - 1); }
+      while (st2.length) { const p = st2.pop(), i = p % w; if (i > 0) pushE(p - 1); if (i < w - 1) pushE(p + 1); if (p >= w) pushE(p - w); if (p < N - w) pushE(p + w); }
+      const yCut = best.y0 + (best.y1 - best.y0) * .55; for (let p = 0; p < N; p++) if (!out0[p] && reg[p] && ((p / w) | 0) < yCut) m[p] = 1; }                                 // fill interior holes (white blouse, highlights)
     const cw = best.x1 - best.x0 + 1 + px * 4, ch = best.y1 - best.y0 + 1 + px * 4, ox = best.x0 - px * 2, oy = best.y0 - px * 2, out = document.createElement('canvas'); out.width = cw; out.height = ch; const oc = out.getContext('2d'), od = oc.createImageData(cw, ch);
     for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { const sx = ox + i, sy = oy + j; if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue; const p = sy * w + sx, o = p * 4, q = (j * cw + i) * 4; if (m[p] && reg[p]) { od.data[q] = d[o]; od.data[q + 1] = d[o + 1]; od.data[q + 2] = d[o + 2]; od.data[q + 3] = 255; } }
     oc.putImageData(od, 0, 0); out.toBlob(b => { A.art[name + '_stand'] = { cv: out, w: cw, h: ch }; if (!CH[name]) CH[name] = Object.assign({}, CH.hero); if (b) A.saveArt(name, 'stand', b); res(true); }); }; im.src = URL.createObjectURL(blob); });
