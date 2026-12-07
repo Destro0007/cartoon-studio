@@ -1033,8 +1033,8 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     // eyes + brows (A.drawEye / A.drawBrow), optional o.expr and o.t (seconds) for blinking every ~3 s
     { const ex = o.expr || 'neutral', tt = o.t || 0, ph = tt % 3, bl = o.blink != null ? o.blink : (ph > 2.8 ? Math.max(0, 1 - Math.abs(ph - 2.9) / .1) : 0), lx = o.lookX || 0, ly = o.lookY || 0, bc = mix(hair, '#1a0e08', .35);
       for (const sd of ['L', 'R']) { const sg = sd === 'R' ? 1 : -1;
-        A.drawEye(c, sg * .0285, .904, .0178, .0205, { side: sd, iris: eye, expr: ex, lookX: lx, lookY: ly, blink: bl, lw: .0013, up: true, ink: ink });
-        A.drawBrow(c, sg * .029, .929, .0165, { side: sd, expr: ex, color: bc, thick: .0024, up: true }); } }
+        A.drawEye(c, sg * .0285, .902, .0185, .0215, { side: sd, iris: eye, expr: ex, lookX: lx, lookY: ly, blink: bl, lw: .0013, up: true, ink: ink });
+        A.drawBrow(c, sg * .029, .934, .0165, { side: sd, expr: ex, color: bc, thick: .0024, up: true }); } }
     A.drawNose(c, { skin: skin, skinSh: skinSh, ink: ink, expr: o.expr || 'neutral' });
     A.drawMouth(c, { skin: skin, ink: ink, expr: o.expr || 'neutral', t: o.t || 0, talk: o.talk });
     A.drawHairFront(c, Object.assign({}, o, { hair: hair }));
