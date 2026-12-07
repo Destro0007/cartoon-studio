@@ -27,6 +27,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
   // angles are degrees from "straight down", positive toward the way the character faces. A = front limb, B = back limb.
   const POSE = {
     stand: [0, 0, 2, 0, 8, 14, -6, -4, 4, 2, -6, -4, 'neutral'],
+    apose: [0, 0, 0, 0, 26, 12, -26, -12, 5, 0, -5, 0, 'neutral'],
     guard: [0.01, 0.035, 9, 0, 55, 160, 35, 150, 30, 8, -24, -14, 'grit'],
     windup: [-0.02, 0.04, -6, -4, 20, 150, 60, 140, 14, 4, -30, -12, 'grit'],
     punch: [0.05, 0.055, 20, 3, 88, 90, 30, 150, 42, 8, -36, -12, 'grit'],
@@ -74,7 +75,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     const out = [];
     for (const s of shots) {
       const spec = { text: s, bg, rain, zoom: 1, chars: [] };
-      if (/coloring page|line ?art|black and white|ink only|sketch/.test(s)) { spec.lineart = true; spec.bg = 'none'; } else if (/no background|transparent|isolated|pose sheet|white background/.test(s)) spec.bg = 'none';
+      if (/coloring page|line ?art only|black and white|ink only|sketch/.test(s)) { spec.lineart = true; spec.bg = 'none'; } else if (/a-?pose|full body|model sheet|turnaround|studio background|light-?gr[ae]y|neutral pose/.test(s)) spec.bg = 'studio'; else if (/no background|transparent|isolated|pose sheet|white background/.test(s)) spec.bg = 'none';
       else for (const [k, re] of [['sakura', /sakura|cherry|blossom|japan|lantern|alley|old town/], ['mountain', /mountain|valley|road|highway|hills/], ['sunrise', /sunrise|sunset|dawn|golden/], ['night', /night|rooftop|moon|city/], ['day', /\bday\b|street|daylight|sunny|town/], ['forest', /forest|woods|trees|jungle/], ['room', /\broom\b|indoor|inside|house|home|dojo/]]) if (re.test(s)) { spec.bg = k; break; }
       if (/\brain|storm|drizzle/.test(s)) spec.rain = true; else if (/\bdry|clear sky|no rain/.test(s)) spec.rain = false;
       else if (spec.bg !== bg && spec.bg !== 'none') spec.rain = false;
@@ -89,6 +90,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       names.forEach((n, i) => {
         const end = i + 1 < names.length ? names[i + 1].at : s.length, clause = s.slice(n.at, end);
         let pose = null; for (const [rx, p] of VERBS) if (rx.test(clause)) { pose = p; break; }
+        if (!pose && /a-?pose|full body|model sheet|neutral pose|standing straight/.test(s)) pose = 'apose';
         const before = i === 0 ? s.slice(0, n.at) : ''; if (!pose && before) for (const [rx, p] of VERBS) if (rx.test(before)) { pose = p; break; }
         // colour words directly before a noun: "red hair", "blue jacket"
         const def = Object.assign({}, CH[n.key]);
@@ -253,7 +255,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     c.restore(); }
   // ---------- art library: your own detailed drawings replace the procedural figure wherever they exist ----------
   A.art = {};
-  const ARTMAP = { stand: 'stand', guard: 'stand', windup: 'windup', punch: 'punch', kick: 'kick', block: 'block', hit: 'hit', fall: 'fall', jump: 'jump', run: 'jump', laugh: 'stand', shock: 'stand', sad: 'stand', walk: 'stand', wave: 'stand', talk: 'stand' };
+  const ARTMAP = { apose: 'stand', stand: 'stand', guard: 'stand', windup: 'windup', punch: 'punch', kick: 'kick', block: 'block', hit: 'hit', fall: 'fall', jump: 'jump', run: 'jump', laugh: 'stand', shock: 'stand', sad: 'stand', walk: 'stand', wave: 'stand', talk: 'stand' };
   A.addArt = (name, key, src) => new Promise(res => { const im = new Image(); im.onerror = () => res(false); im.onload = () => {
     const w = im.naturalWidth, h = im.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
     const img = x.getImageData(0, 0, w, h), d = img.data;
@@ -431,6 +433,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     const gy = H * .8, r = rng(7), ol = Math.max(2, H * .004), bg = spec.bg;
     c.save();
     if (bg === 'none') { c.restore(); return gy; }
+    if (bg === 'studio') { c.fillStyle = '#d6d9de'; c.fillRect(0, 0, W, H); const sg = c.createRadialGradient(W * .5, gy, 0, W * .5, gy, H * .28); sg.addColorStop(0, 'rgba(60,60,80,.28)'); sg.addColorStop(1, 'rgba(60,60,80,0)'); c.fillStyle = sg; c.save(); c.translate(W * .5, gy + H * .06); c.scale(1, .16); c.translate(-W * .5, -(gy + H * .06)); c.beginPath(); c.arc(W * .5, gy + H * .06, H * .28, 0, 7); c.fill(); c.restore(); c.restore(); return gy; }
     if (bg === 'mountain') {                     // green valley road (ref: mountain road)
       skyDay(c, W, gy, '#5f9fd0', '#cfe8f2', H, r, 4, '#ffffff', '#b9d3e8');
       ridge(c, W, gy - H * .12, H * .5, '#6f93b4', 3, '#ffffff', gy); mist(c, W, gy - H * .2, H * .12, '210,230,240', .6);
@@ -472,6 +475,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
   // ---------- render a shot ----------
   A.render = function (cv, spec, W, H, t) {
     cv.width = W; cv.height = H; const c = cv.getContext('2d'); t = t || 0; c.clearRect(0, 0, W, H); LINE = !!spec.lineart; OL = '#111018'; if (LINE) { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); }
+    if (spec.bg === 'studio' && (!spec.zoom || spec.zoom === 1) && spec.chars.length === 1) { const hc = (CH[spec.chars[0].name] || {}).H || 620; spec.zoom = Math.max(1, Math.min(1.25, .74 / (hc / 1000))); spec.fy = .52; }
     const zoom = spec.zoom || 1;
     c.save(); const f = spec.chars[0] ? spec.chars[0].x : .5; c.translate(W * .5, H * .5); c.scale(zoom, zoom); c.translate(-W * (zoom > 1 ? f : .5), -H * (zoom > 1 ? (spec.fy || .36) : .5));
     const gy = LINE ? H * .8 : A.scene(c, W, H, spec, t), u = H / 1000;
