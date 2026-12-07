@@ -12,7 +12,11 @@
       <button id="pbUndo">↩ Undo</button><button id="pbRedo">↪ Redo</button><button id="pbClear">🗑 Clear</button>
       <label>Trace image <input type="file" id="pbRef" accept="image/*" style="width:90px"></label>
       <label>Trace <input type="range" id="pbRefA" min="0" max="100" value="35" style="width:70px"></label>
-      <button id="pbWhite">⬜ White→clear</button><button id="pbSave">💾 Save PNG</button><button id="pbClose">✖ Close</button></div>
+      <button id="pbWhite">⬜ White→clear</button><button id="pbSave">💾 Save PNG</button><button id="pbAnim">🎞 Frames</button><button id="pbClose">✖ Close</button></div>
+      <div id="pbTl" style="display:none;gap:6px;padding:6px;align-items:center;flex-wrap:wrap;background:#33333a">
+        <button id="tlPrev">⏮</button><span id="tlN">1/1</span><button id="tlNext">⏭</button><button id="tlAdd">➕ New</button><button id="tlDup">⧉ Copy</button><button id="tlDel">➖ Delete</button>
+        <label><input type="checkbox" id="tlOnion" checked> Onion skin</label><label>FPS <input type="number" id="tlFps" value="12" min="1" max="30" style="width:48px"></label>
+        <button id="tlPlay">▶ Play</button><button id="tlVid">🎬 Save video</button><button id="tlZip">🗜 Save frames (zip)</button></div>
       <div style="flex:1;overflow:auto;display:flex;justify-content:center;align-items:center;background:#555"><div id="pbWrap" style="position:relative;width:min(96vw,80vh);aspect-ratio:1;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/24px 24px">
       <canvas id="pbRefC" width="${SIZE}" height="${SIZE}" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.35"></canvas>
       <canvas id="pbC" width="${SIZE}" height="${SIZE}" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas></div></div>`;
@@ -54,6 +58,33 @@
     ov.querySelector('#pbRef').onchange = e => { const f = e.target.files[0]; if (!f) return; const im = new Image(); im.onload = () => { rctx.clearRect(0, 0, SIZE, SIZE); const s = Math.min(SIZE / im.width, SIZE / im.height); rctx.drawImage(im, (SIZE - im.width * s) / 2, (SIZE - im.height * s) / 2, im.width * s, im.height * s); }; im.src = URL.createObjectURL(f); };
     ov.querySelector('#pbWhite').onclick = () => { snap(); const img = ctx.getImageData(0, 0, SIZE, SIZE), d = img.data; for (let i = 0; i < d.length; i += 4) if (d[i] > 240 && d[i + 1] > 240 && d[i + 2] > 240) d[i + 3] = 0; ctx.putImageData(img, 0, 0); };
     ov.querySelector('#pbSave').onclick = () => { const name = prompt('File name', 'kaito_pose_punch.png') || 'drawing.png'; cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name.endsWith('.png') ? name : name + '.png'; a.click(); }, 'image/png'); };
-    ov.querySelector('#pbClose').onclick = () => ov.remove();
+    ov.querySelector('#pbClose').onclick = () => { playing = false; ov.remove(); };
+    // ---- frame-by-frame animation ----
+    let frames = [null], cur = 0, playing = false;       // frames[i] = ImageData or null (empty)
+    const tl = ov.querySelector('#pbTl'), tlN = ov.querySelector('#tlN'), onionC = document.createElement('canvas'); onionC.width = onionC.height = SIZE;
+    onionC.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.3'; cv.before(onionC);
+    const store = () => { frames[cur] = ctx.getImageData(0, 0, SIZE, SIZE); };
+    const show = () => { ctx.clearRect(0, 0, SIZE, SIZE); if (frames[cur]) ctx.putImageData(frames[cur], 0, 0); tlN.textContent = (cur + 1) + '/' + frames.length; onion(); undo = []; redo = []; };
+    const onion = () => { const o = onionC.getContext('2d'); o.clearRect(0, 0, SIZE, SIZE); if (ov.querySelector('#tlOnion').checked && cur > 0 && frames[cur - 1]) { const t = document.createElement('canvas'); t.width = t.height = SIZE; t.getContext('2d').putImageData(frames[cur - 1], 0, 0); o.drawImage(t, 0, 0); } };
+    ov.querySelector('#pbAnim').onclick = () => { tl.style.display = tl.style.display === 'none' ? 'flex' : 'none'; };
+    ov.querySelector('#tlPrev').onclick = () => { store(); cur = Math.max(0, cur - 1); show(); };
+    ov.querySelector('#tlNext').onclick = () => { store(); cur = Math.min(frames.length - 1, cur + 1); show(); };
+    ov.querySelector('#tlAdd').onclick = () => { store(); frames.splice(cur + 1, 0, null); cur++; show(); };
+    ov.querySelector('#tlDup').onclick = () => { store(); frames.splice(cur + 1, 0, frames[cur]); cur++; show(); };
+    ov.querySelector('#tlDel').onclick = () => { if (frames.length < 2) { frames = [null]; } else frames.splice(cur, 1); cur = Math.min(cur, frames.length - 1); show(); };
+    ov.querySelector('#tlOnion').onchange = onion;
+    const frameCanvas = i => { const c = document.createElement('canvas'); c.width = c.height = SIZE; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, SIZE, SIZE); if (frames[i]) { const t = document.createElement('canvas'); t.width = t.height = SIZE; t.getContext('2d').putImageData(frames[i], 0, 0); x.drawImage(t, 0, 0); } return c; };
+    ov.querySelector('#tlPlay').onclick = async () => { if (playing) { playing = false; return; } store(); playing = true; const fps = +ov.querySelector('#tlFps').value || 12; ov.querySelector('#tlPlay').textContent = '⏹ Stop'; const save = cur;
+      while (playing && document.body.contains(ov)) for (let i = 0; i < frames.length && playing; i++) { cur = i; show(); await new Promise(r => setTimeout(r, 1000 / fps)); }
+      playing = false; if (document.body.contains(ov)) { cur = save; show(); ov.querySelector('#tlPlay').textContent = '▶ Play'; } };
+    ov.querySelector('#tlVid').onclick = async () => { store(); if (!window.MediaRecorder) { alert('Video recording is not supported on this device'); return; }
+      const fps = +ov.querySelector('#tlFps').value || 12, out = document.createElement('canvas'); out.width = out.height = 720; const o = out.getContext('2d');
+      const rec = new MediaRecorder(out.captureStream(fps), { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm' }), parts = []; rec.ondataavailable = e => parts.push(e.data);
+      const done = new Promise(r => rec.onstop = r); rec.start();
+      for (let i = 0; i < frames.length; i++) { o.drawImage(frameCanvas(i), 0, 0, 720, 720); await new Promise(r => setTimeout(r, 1000 / fps)); }
+      rec.stop(); await done; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(parts, { type: 'video/webm' })); a.download = 'animation.webm'; a.click(); };
+    ov.querySelector('#tlZip').onclick = async () => { store(); if (!root.JSZip) { alert('Zip library not loaded'); return; } const z = new JSZip();
+      for (let i = 0; i < frames.length; i++) { const b = await new Promise(r => frameCanvas(i).toBlob(r, 'image/png')); z.file('frame_' + String(i + 1).padStart(4, '0') + '.png', b); }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(await z.generateAsync({ type: 'blob' })); a.download = 'frames.zip'; a.click(); };
   };
 })(window);
