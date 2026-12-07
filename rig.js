@@ -68,13 +68,13 @@ function pose(action, s, talking) {
       const e = p < 0.25 ? lerp(0.3, 2.1, ease(wind)) : p < 0.62 ? lerp(2.1, 0.05, ease(thr)) : lerp(0.05, 1.9, ease(ret));
       P.af = [a, e]; P.ab = [0.6, 1.9];
       P.rot = p < 0.25 ? lerp(0, -0.12, wind) : p < 0.62 ? lerp(-0.12, 0.28, ease(thr)) : lerp(0.28, 0.05, ease(ret));
-      P.x = (p < 0.25 ? 0 : p < 0.62 ? lerp(0, 0.1, ease(thr)) : lerp(0.1, 0, ease(ret)));
-      { const bn = 0.5 + 0.5 * Math.sin(s / 2.5); P.f = [0.35 + (p > 0.25 && p < 0.62 ? 0.15 : 0), 0.3 + 0.12 * bn]; P.b = [-0.4, 0.25 + 0.12 * bn]; } P.head = -0.05; P.hv = (p > 0.25 && p < 0.62) ? 'head_angry' : ''; break; }
+      P.x = (p < 0.25 ? 0 : p < 0.62 ? lerp(0, 0.03, ease(thr)) : lerp(0.03, 0, ease(ret)));
+      { const bn = 0.5 + 0.5 * Math.sin(s / 2.5); P.f = [0.35, 0.3 + 0.045 * bn]; P.b = [-0.4, 0.25 + 0.045 * bn]; } P.head = -0.05; P.hv = (p > 0.25 && p < 0.62) ? 'head_angry' : ''; break; }
     case 'kick': { const p = (s % 18) / 18;
       const up = p < 0.2 ? lerp(0, -0.5, seg(p, 0, 0.2)) : p < 0.55 ? lerp(-0.5, 1.55, ease(seg(p, 0.2, 0.4))) : lerp(1.55, 0.1, ease(seg(p, 0.6, 0.95)));
       const kn = p < 0.2 ? lerp(0.1, 1.5, seg(p, 0, 0.2)) : p < 0.55 ? lerp(1.5, 0.05, ease(seg(p, 0.2, 0.4))) : lerp(0.05, 0.3, seg(p, 0.6, 0.95));
-      P.f = [up, kn]; P.b = [0, 0.1]; P.rot = p > 0.2 && p < 0.6 ? -0.3 : 0; P.af = [-0.9, 0.6]; P.ab = [1.0, 0.5]; P.x = p > 0.2 && p < 0.6 ? 0.06 : 0; P.hv = 'head_angry'; break; }
-    case 'block': P.af = [0.75, 2.2]; P.ab = [0.5, 2.4]; { const bn = 0.5 + 0.5 * Math.sin(s / 2.5); P.f = [0.3, 0.5 + 0.12 * bn]; P.b = [-0.3, 0.5 + 0.12 * bn]; } P.y = 0.03; P.rot = -0.06; P.x = Math.sin(s * 1.7) * 0.004; P.hv = 'head_shock'; break;
+      P.f = [up, kn]; P.b = [0, 0.1]; P.rot = p > 0.2 && p < 0.6 ? -0.3 : 0; P.af = [-0.9, 0.6]; P.ab = [1.0, 0.5]; P.x = p > 0.2 && p < 0.6 ? 0.02 : 0; P.hv = 'head_angry'; break; }
+    case 'block': P.af = [0.75, 2.2]; P.ab = [0.5, 2.4]; { const bn = 0.5 + 0.5 * Math.sin(s / 2.5); P.f = [0.3, 0.5 + 0.045 * bn]; P.b = [-0.3, 0.5 + 0.045 * bn]; } P.y = 0.03; P.rot = -0.06; P.x = Math.sin(s * 1.7) * 0.004; P.hv = 'head_shock'; break;
     case 'hit': { const p = Math.max(0, Math.min(1, ((s % 18) - 7) / 10)); const k = Math.sin(p * Math.PI);
       P.rot = -0.45 * k; P.x = -0.12 * k * 1.0; P.af = [0.9 * k, 0.4]; P.ab = [0.7 * k, 0.4]; P.f = [0.2 * k, 0.5 * k + 0.2]; P.b = [-0.2 - 0.3 * k, 0.3 + 0.3 * k]; P.head = -0.3 * k; P.hv = 'head_shock'; break; }
     case 'trip': case 'ground': { const q = ease(Math.min(1, s / 14)), fl = Math.sin(s / 2.2) * (1 - q * 0.7);
@@ -85,7 +85,7 @@ function pose(action, s, talking) {
     case 'wave': P.af = [2.7, 0.4 + 0.6 * Math.sin(s / 3)]; P.ab = [0.05, 0.25]; P.hv = 'head_laugh'; P.head = 0.04; break;
     case 'laugh': { const b = Math.abs(Math.sin(s / 3.2));
       P.y = -b * 0.02; P.head = -0.25; P.hv = (Math.floor(s / 4) % 2) ? 'head_laugh' : 'head_talk'; P.af = [0.5, 1.8 + b * 0.2]; P.ab = [0.4, 1.8]; P.rot = -0.1 + Math.sin(s / 3.2) * 0.04; break; }
-    case 'angry': P.hv = 'head_angry'; P.af = [0.15, 2.0]; P.ab = [0.2, 2.0]; P.rot = 0.1 + Math.sin(s * 1.9) * 0.015; { const bn = 0.5 + 0.5 * Math.sin(s / 2.5); P.f = [0.3, 0.2 + 0.12 * bn]; P.b = [-0.3, 0.2 + 0.12 * bn]; } P.x = Math.sin(s * 2.3) * 0.004; break;
+    case 'angry': P.hv = 'head_angry'; P.af = [0.15, 2.0]; P.ab = [0.2, 2.0]; P.rot = 0.1 + Math.sin(s * 1.9) * 0.015; { const bn = 0.5 + 0.5 * Math.sin(s / 2.5); P.f = [0.3, 0.2 + 0.045 * bn]; P.b = [-0.3, 0.2 + 0.045 * bn]; } P.x = Math.sin(s * 2.3) * 0.004; break;
     case 'sad': P.hv = 'head_sad'; P.head = 0.28; P.rot = 0.12; P.af = [0.15, 0.1]; P.ab = [0.05, 0.1]; P.y = 0.01 + br; break;
     case 'shock': { const k = Math.min(1, s / 5); P.hv = 'head_shock'; P.y = -0.06 * Math.sin(k * Math.PI) * 1; P.rot = -0.12 * k; P.af = [0.9 * k, 0.3]; P.ab = [0.7 * k, 0.3]; P.x = -0.05 * k; break; }
     case 'talk': case 'stand': case 'idle': default: {
@@ -94,6 +94,7 @@ function pose(action, s, talking) {
       else { P.af = [0.08 + br, 0.25]; P.ab = [-0.03, 0.2]; }
       break; }
   }
+  [P.f, P.b, P.af, P.ab].forEach(j => { if (j) j[1] = Math.max(0, Math.min(2.6, j[1])); });
   return P;
 }
 
@@ -152,8 +153,23 @@ function drawQuad(c, name, getImg, o) {
   c.restore();
   return { k, h: total * k, w: tw };
 }
+// ---- physics rule: ground contact. Measure the real lowest foot pixel once per (character, action, frame) and snap it to the ground line.
+const gcache = {}; let gscratch = null;
+const FREE = { jump: 1, trip: 1, ground: 1, vanish: 1, shock: 1, laugh: 1, static: 1 };
+function rawGap(name, getImg, o) {
+  const key = 'r|' + name + '|' + o.action + '|' + Math.round(o.f) + '|' + Math.round(o.H); if (key in gcache) return gcache[key];
+  const w = Math.ceil(o.H * 2.4), h = Math.ceil(o.H * 1.7); if (!gscratch) gscratch = document.createElement('canvas'); gscratch.width = w; gscratch.height = h;
+  const c = gscratch.getContext('2d', { willReadFrequently: true }), g0 = o.H * 1.4; c.clearRect(0, 0, w, h);
+  draw(c, name, getImg, Object.assign({}, o, { x: w / 2, g: g0, _p: 1, debug: false }));
+  const d = c.getImageData(0, 0, w, h).data; let bottom = -1;
+  for (let y = h - 1; y >= 0 && bottom < 0; y--) for (let x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 40) { bottom = y; break; }
+  return (gcache[key] = bottom < 0 ? 0 : g0 - bottom);
+}
+function groundGap(name, getImg, o) { let gap = rawGap(name, getImg, o); if (Math.abs(gap) < 2) gap = 0; return Math.max(-o.H * 0.07, Math.min(o.H * 0.07, gap)); }
 function draw(c, name, getImg, o) {
   const P = get(name, getImg); if (!P) return null;
+  if (!o._p && (o.action === 'trip' || o.action === 'ground') && typeof document !== 'undefined') { const gp = rawGap(name, getImg, Object.assign({}, o, { _p: 1 })); if (gp < -3) o = Object.assign({}, o, { g: o.g + Math.max(gp, -o.H * 0.4), _p: 1 }); }   // lying body must not sink below the ground line
+  if (!o._p && !FREE[o.action] && typeof document !== 'undefined') { const gap = groundGap(name, getImg, o); if (gap) o = Object.assign({}, o, { g: o.g + gap, _p: 1 }); }
   if (P.torso.w > P.torso.h * 1.25) return drawQuad(c, name, getImg, o);
   const S = skel(name), dbg = !!o.debug;
   const legH = (P.leg_upper.h + (P.leg_lower ? P.leg_lower.h * 0.9 : 0)) * 0.9;
@@ -191,5 +207,5 @@ function draw(c, name, getImg, o) {
   c.restore();
   return { k, h: total * k, w: tw };
 }
-root.Rig = { draw, get, reset: () => { for (const k in cache) delete cache[k]; }, has: (n, g) => !!get(n, g), pose };
+root.Rig = { draw, get, reset: () => { for (const k in cache) delete cache[k]; for (const k in gcache) delete gcache[k]; }, has: (n, g) => !!get(n, g), pose, air: (n, g, o) => (typeof document === 'undefined' ? 0 : Math.max(0, rawGap(n, g, Object.assign({}, o, { _p: 1 })))) };
 })(window);

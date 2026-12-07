@@ -788,7 +788,7 @@ function drawCharacter(scene, ch, frame, fps) {
 
   if (window.Rig && Rig.has(name, getImg)) {
     const sc = 0.5 + depth * 0.5, Hh = 330 * sc;
-    drawShadow(x, groundY + 5, Hh * 0.22, 6);
+    { const air = ['jump', 'trip', 'ground', 'vanish', 'shock', 'laugh'].includes(action) ? Rig.air(name, getImg, { x, g: groundY, H: Hh, action, f: localFrame }) : 0, k = Math.min(0.7, air / Hh * 3); drawShadow(x, groundY - 1, Hh * 0.22 * (1 - k * 0.5), 7 * (1 - k * 0.5), 1 - k); }
     ctx.save();
     if (ch.face === 'left') { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
     if (action === 'vanish') ctx.globalAlpha = Math.max(0, 1 - localFrame / fps);
@@ -961,9 +961,9 @@ function drawCharacter(scene, ch, frame, fps) {
   }
 }
 
-function drawShadow(cx, cy, rx, ry) {
+function drawShadow(cx, cy, rx, ry, a) {
   ctx.save();
-  ctx.globalAlpha = 0.35;
+  ctx.globalAlpha = 0.35 * (a === undefined ? 1 : a);
   ctx.fillStyle = '#000';
   ctx.beginPath();
   ctx.ellipse(cx, cy, Math.max(rx, 10), Math.max(ry, 4), 0, 0, Math.PI * 2);

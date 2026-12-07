@@ -18,9 +18,9 @@
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
   const bboxOf = (cv) => { const d = cv.getContext('2d').getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1, n = 0, lowX = 0;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (d[(y * W + x) * 4 + 3] > 40) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) { y1 = y; lowX = x; } } }
-    if (!n) return null; let sx = 0, sn = 0; for (let y = Math.max(0, y1 - 10); y <= y1; y++) for (let x = x0; x <= x1; x++) if (d[(y * W + x) * 4 + 3] > 40) { sx += x; sn++; } return { x0, y0, x1, y1, n, lowX: sn ? sx / sn : lowX, d }; };
+    if (!n) return null; let sx = 0, sn = 0; for (let y = Math.max(0, y1 - 34); y <= y1; y++) for (let x = x0; x <= x1; x++) if (d[(y * W + x) * 4 + 3] > 40) { sx += x; sn++; } return { x0, y0, x1, y1, n, lowX: sn ? sx / sn : lowX, d }; };
   I.capture = (scene, f) => {                       // run the app's own render, record real Rig.draw calls
-    const calls = {}, orig = Rig.draw;
+    if (!Rig.__draw) Rig.__draw = Rig.draw; const calls = {}, orig = Rig.__draw;
     Rig.draw = (c, name, getImg, o) => { calls[name] = o; return orig.call(Rig, c, name, getImg, o); };
     try { ToonFX.reset(); const ev = scene.events; scene.events = []; ToonFX.render(scene, f); scene.events = ev; } finally { Rig.draw = orig; }
     return calls;

@@ -23,7 +23,15 @@
         say('Physics', 'Director', 'timing', { frame: b.frame, windup: heavy ? 6 : 4, recoilPx: heavy ? 90 : 40, hitStop: heavy ? 4 : 2, shake: heavy ? 24 : 12 });
         say('Physics', 'Lighting', 'impact', { frame: b.frame, strength: heavy ? 1 : 0.6 });
       });
-      say('Physics', 'all', 'rules', { feetOnGround: true, jointLimits: true });
+      say('Physics', 'all', 'rules', {
+        groundContact: 'lowest foot pixel is snapped to the ground line every frame (except jump, fall, startle hop)',
+        plantedFeet: 'feet do not slide during stand/block/punch/kick; the torso leans instead (max 10 px step)',
+        jointLimits: 'elbows and knees bend 0..2.6 rad one way only',
+        weight: 'heavy hit = longer windup, longer hit-stop, bigger shake and recoil than a normal hit',
+        momentum: 'knockback decelerates with friction; no instant stop',
+        gravity: 'jumps and hops follow a parabola, landing squashes the body',
+        contact: 'at a hit the fighters are within reach; fists land on the body, not through it'
+      });
     }
   };
   const Anatomy = {
