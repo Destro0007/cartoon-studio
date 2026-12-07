@@ -901,10 +901,69 @@ c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-irx * .34, -ir * .36, irx * .27,
 
   // ---- SLOT mouth (o.expr: neutral|happy|angry|sad|shock; o.t seconds for optional talking animation) ----
   A.drawMouth = function (c, o) {
-    c.save(); c.lineCap = 'round';
-    if (o.expr === 'happy') { c.beginPath(); c.moveTo(-.014, .875); c.quadraticCurveTo(0, .858, .014, .875); c.quadraticCurveTo(0, .879, -.014, .875); c.fillStyle = '#8a2a3a'; c.fill(); c.lineWidth = .0016; c.strokeStyle = o.ink; c.stroke(); }
-    else if (o.expr === 'shock') { c.beginPath(); c.ellipse(0, .871, .0055, .0075, 0, 0, 7); c.fillStyle = '#8a2a3a'; c.fill(); }
-    else { c.strokeStyle = '#b5555a'; c.lineWidth = .0022; c.beginPath(); c.moveTo(-.012, .874); c.quadraticCurveTo(0, .869, .012, .874); c.stroke(); }
+    const ink = o.ink || '#17121a', ex = o.expr || 'neutral', LIP = '#e0707a', LIPD = '#b8454f', IN = '#6e1f2e', TON = '#e98a90', Y = .8755;
+    const skinD = 'rgba(190,110,110,.35)';
+    c.save(); c.lineCap = c.lineJoin = 'round';
+    const line = (col, w, f) => { c.strokeStyle = col; c.lineWidth = w; f(); c.stroke(); };
+    const hi = (x, y, rx) => { c.beginPath(); c.ellipse(x, y, rx, rx * .45, 0, 0, 7); c.fillStyle = 'rgba(255,255,255,.75)'; c.fill(); };
+    const dot = (x, y, rx, ry, col) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fillStyle = col; c.fill(); };
+    const cheek = (x, y, dir) => { c.beginPath(); c.moveTo(x, y + .0025); c.quadraticCurveTo(x + dir * .0028, y + .0002, x + dir * .0016, y - .0028); c.strokeStyle = 'rgba(120,50,60,.7)'; c.lineWidth = .0011; c.stroke(); };
+    // open mouth shape: w half width, h open depth, teeth, tongue
+    const open = (w, h, teeth, tongue, curve) => {
+      const top = Y + .0012;
+      c.beginPath(); c.moveTo(-w, top + curve); c.quadraticCurveTo(0, top - .0012 + curve * .2, w, top + curve);
+      c.bezierCurveTo(w * .8, top - h, -w * .8, top - h, -w, top + curve); c.closePath();
+      c.save(); c.clip(); c.fillStyle = IN; c.fillRect(-w, top - h - .002, 2 * w, h + .004);
+      if (tongue) { c.beginPath(); c.ellipse(0, top - h * .95, w * .6, h * .5, 0, 0, 7); c.fillStyle = TON; c.fill(); c.beginPath(); c.moveTo(0, top - h * .55); c.lineTo(0, top - h * .95); c.strokeStyle = 'rgba(160,60,75,.6)'; c.lineWidth = .0005; c.stroke(); }
+      if (teeth) { c.fillStyle = '#fffaf4'; c.beginPath(); c.moveTo(-w, top + curve - .0004); c.quadraticCurveTo(0, top - .0012 + curve * .2 - .0004, w, top + curve - .0004); c.lineTo(w, top - teeth); c.quadraticCurveTo(0, top - teeth - .0004, -w, top - teeth); c.fill(); }
+      c.restore();
+      c.beginPath(); c.moveTo(-w, top + curve); c.quadraticCurveTo(0, top - .0012 + curve * .2, w, top + curve); c.strokeStyle = ink; c.lineWidth = .0016; c.stroke();
+      c.beginPath(); c.moveTo(-w, top + curve); c.bezierCurveTo(-w * .8, top - h, w * .8, top - h, w, top + curve); c.strokeStyle = LIPD; c.lineWidth = .0014; c.stroke();
+    };
+    const talkShapes = [[.0075, .0012, 0, 0], [.0085, .0042, .0013, 1], [.0058, .0058, 0, 1], [.0095, .0032, .0012, 1]];
+    if (o.talk) {
+      const t = (o.t || 0) * 9, i = Math.floor(t) % 4, j = (i + 1) % 4, f = t - Math.floor(t), s = f * f * (3 - 2 * f);
+      const a = talkShapes[i], b = talkShapes[j], m = (k) => a[k] + (b[k] - a[k]) * s;
+      const w = m(0), h = m(1);
+      if (h < .0018) { line(LIPD, .002, () => { c.beginPath(); c.moveTo(-w, Y + .0004); c.quadraticCurveTo(0, Y - .0008, w, Y + .0004); }); }
+      else open(w, h, (a[2] + (b[2] - a[2]) * s), h > .004, 0);
+      dot(0, Y - h - .0021, .0035, .0007, 'rgba(190,90,100,.35)');
+      c.restore(); return;
+    }
+    if (ex === 'happy') {
+      open(.0098, .0070, .0022, true, .0013);
+      cheek(-.0106, Y + .0014, -1); cheek(.0106, Y + .0014, 1);
+    } else if (ex === 'shock') {
+      c.beginPath(); c.ellipse(0, Y - .0012, .0055, .0075, 0, 0, 7); c.fillStyle = IN; c.fill();
+      c.save(); c.clip(); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(-.007, Y + .0, .014, .01); dot(0, Y - .0062, .0035, .0016, TON); c.restore();
+      c.beginPath(); c.ellipse(0, Y - .0012, .0055, .0075, 0, 0, 7); c.strokeStyle = LIPD; c.lineWidth = .0018; c.stroke();
+      c.beginPath(); c.ellipse(0, Y - .0012, .0063, .0083, 0, .15, Math.PI - .15); c.strokeStyle = skinD; c.lineWidth = .0008; c.stroke();
+      hi(.002, Y + .0055, .0013);
+    } else if (ex === 'angry') {
+      // tight downturned grit with teeth
+      c.beginPath(); c.moveTo(-.0125, Y - .0008); c.quadraticCurveTo(0, Y + .0034, .0125, Y - .0008); c.quadraticCurveTo(0, Y - .0022, -.0125, Y - .0008);
+      c.save(); c.clip(); c.fillStyle = '#fffaf4'; c.fillRect(-.014, Y - .004, .028, .008); c.restore();
+      line(ink, .0014, () => { c.beginPath(); c.moveTo(-.0125, Y - .0008); c.quadraticCurveTo(0, Y + .0034, .0125, Y - .0008); });
+      line(ink, .0011, () => { c.beginPath(); c.moveTo(-.0125, Y - .0008); c.quadraticCurveTo(0, Y - .0022, .0125, Y - .0008); });
+      for (let k = -2; k <= 2; k++) line('rgba(110,60,60,.55)', .0006, () => { c.beginPath(); c.moveTo(k * .0045, Y - .0004 + .0013 * (1 - Math.abs(k) * .25)); c.lineTo(k * .0045, Y + .0017 - Math.abs(k) * .0005); });
+      line(LIPD, .001, () => { c.beginPath(); c.moveTo(-.0125, Y - .0008); c.lineTo(-.0138, Y + .0006); }); line(LIPD, .001, () => { c.beginPath(); c.moveTo(.0125, Y - .0008); c.lineTo(.0138, Y + .0006); });
+    } else if (ex === 'sad') {
+      line(LIPD, .002, () => { c.beginPath(); c.moveTo(-.0085, Y - .0014); c.quadraticCurveTo(0, Y + .0034, .0085, Y - .0014); });
+      line('rgba(255,170,170,.35)', .0008, () => { c.beginPath(); c.moveTo(-.005, Y + .0007); c.quadraticCurveTo(0, Y + .0016, .005, Y + .0007); });
+      line(LIPD, .0008, () => { c.beginPath(); c.moveTo(-.0085, Y - .0014); c.lineTo(-.0092, Y - .0022); }); line(LIPD, .0008, () => { c.beginPath(); c.moveTo(.0085, Y - .0014); c.lineTo(.0092, Y - .0022); });
+      dot(0, Y - .0043, .003, .0005, skinD); // lip dimple under mouth
+      dot(0, Y - .0052, .0008, .0004, 'rgba(190,90,100,.4)');
+    } else if (ex === 'smirk') {
+      line(LIPD, .002, () => { c.beginPath(); c.moveTo(-.0095, Y - .0002); c.quadraticCurveTo(.002, Y - .0004, .0112, Y + .0016); });
+      cheek(.0118, Y + .0014, 1);
+      line('rgba(255,170,170,.55)', .0009, () => { c.beginPath(); c.moveTo(-.002, Y - .0016); c.quadraticCurveTo(.003, Y - .0016, .0075, Y - .0008); });
+      hi(.001, Y - .0014, .0012);
+    } else {
+      // neutral: small soft closed line + lower-lip shadow dot
+      line(LIPD, .0018, () => { c.beginPath(); c.moveTo(-.0085, Y + .0004); c.quadraticCurveTo(-.003, Y + .0012, 0, Y + .0002); c.quadraticCurveTo(.003, Y + .0012, .0085, Y + .0004); });
+      line(LIP, .0014, () => { c.beginPath(); c.moveTo(-.0045, Y - .0013); c.quadraticCurveTo(0, Y - .0021, .0045, Y - .0013); });
+      dot(0, Y - .0034, .0035, .0006, skinD); hi(.0008, Y - .0014, .0011);
+    }
     c.restore();
   };
 
@@ -930,7 +989,7 @@ c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-irx * .34, -ir * .36, irx * .27,
         A.drawEye(c, sg * .0285, .904, .0178, .0205, { side: sd, iris: eye, expr: ex, lookX: lx, lookY: ly, blink: bl, lw: .0013, up: true, ink: ink });
         A.drawBrow(c, sg * .029, .929, .0165, { side: sd, expr: ex, color: bc, thick: .0024, up: true }); } }
     A.drawNose(c, { skin: skin, skinSh: skinSh, ink: ink, expr: o.expr || 'neutral' });
-    A.drawMouth(c, { skin: skin, ink: ink, expr: o.expr || 'neutral', t: o.t || 0 });
+    A.drawMouth(c, { skin: skin, ink: ink, expr: o.expr || 'neutral', t: o.t || 0, talk: o.talk });
     A.drawHairFront(c, Object.assign({}, o, { hair: hair }));
     c.restore(); c.restore();
   };
