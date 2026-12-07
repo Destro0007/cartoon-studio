@@ -75,7 +75,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     const out = [];
     for (const s of shots) {
       const spec = { text: s, bg, rain, zoom: 1, chars: [] };
-      if (/coloring page|line ?art only|black and white|ink only|sketch/.test(s)) { spec.lineart = true; spec.bg = 'none'; } else if (/a-?pose|full body|model sheet|turnaround|studio background|light-?gr[ae]y|neutral pose/.test(s)) spec.bg = 'studio'; else if (/no background|transparent|isolated|pose sheet|white background/.test(s)) spec.bg = 'none';
+      if (/coloring page|line ?art only|black and white|ink only|sketch/.test(s)) { spec.lineart = true; spec.bg = 'none'; } else if (/a-?pose|full body|model sheet|turnaround|studio background|light-?gr[ae]y|neutral pose/.test(s)) { spec.bg = 'studio'; if (/\b(girl|schoolgirl|woman|female|student|uniform|blazer)\b/.test(s)) spec.front = true; } else if (/no background|transparent|isolated|pose sheet|white background/.test(s)) spec.bg = 'none';
       else for (const [k, re] of [['sakura', /sakura|cherry|blossom|japan|lantern|alley|old town/], ['mountain', /mountain|valley|road|highway|hills/], ['sunrise', /sunrise|sunset|dawn|golden/], ['night', /night|rooftop|moon|city/], ['day', /\bday\b|street|daylight|sunny|town/], ['forest', /forest|woods|trees|jungle/], ['room', /\broom\b|indoor|inside|house|home|dojo/]]) if (re.test(s)) { spec.bg = k; break; }
       if (/\brain|storm|drizzle/.test(s)) spec.rain = true; else if (/\bdry|clear sky|no rain/.test(s)) spec.rain = false;
       else if (spec.bg !== bg && spec.bg !== 'none') spec.rain = false;
@@ -429,6 +429,70 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     c.restore();
   };
 
+
+  // ---- front-facing full-body anime schoolgirl (model-sheet style) ----
+  A.frontGirl = function (c, cx, gy, S, o) {
+    o = o || {}; const hair = o.hair || '#c98558', hairSh = shade(hair, .22), hairHi = lite(hair), eye = o.eye || '#2aa6a0', skin = o.skin || '#fbdcc8', skinSh = shade(skin, .12),
+      navy = o.top || '#232c4c', navySh = shade(navy, .3), gold = '#d9a74a', skirt = o.skirt || '#5b2a44', sock = '#18181f', shoe = '#5c2a1d', ink = '#17121a', L = .0032;
+    c.save(); c.translate(cx, gy); c.scale(S, -S); c.lineJoin = c.lineCap = 'round';
+    const P = (a) => { c.beginPath(); c.moveTo(a[0][0], a[0][1]); for (let i = 1; i < a.length; i++) c.bezierCurveTo(...a[i]); c.closePath(); };
+    const F = (col, w) => { c.fillStyle = col; c.fill(); if (w !== 0) { c.lineWidth = w || L; c.strokeStyle = ink; c.stroke(); } };
+    const sym = (fn) => { fn(); c.save(); c.scale(-1, 1); fn(); c.restore(); };
+    const ln = (x1, y1, x2, y2, col, w) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.strokeStyle = col; c.lineWidth = w; c.stroke(); };
+    // back hair (long, past the waist)
+    P([[-.07, .975], [-.1, .98, -.115, .9, -.118, .8], [-.13, .66, -.15, .5, -.14, .34], [-.12, .32, -.095, .36, -.09, .5], [-.04, .52, .04, .52, .09, .5], [.095, .36, .12, .32, .14, .34], [.15, .5, .13, .66, .118, .8], [.115, .9, .1, .98, .07, .975], [.04, 1.0, -.04, 1.0, -.07, .975]]); F(shade(hair, .1));
+    for (let i = -4; i <= 4; i++) if (i) ln(i * .014, .86, i * .0235 + (i > 0 ? .006 : -.006), .4, shade(hair, .4), .0012);
+    // legs
+    sym(() => { P([[.012, .42], [.07, .42, .075, .3, .068, .24], [.07, .18, .064, .12, .06, .07], [.02, .07, .018, .18, .022, .24], [.014, .3, .012, .36, .012, .42]]); F(skin);
+      c.save(); c.clip(); c.fillStyle = 'rgba(190,120,110,.22)'; c.fillRect(.005, .2, .02, .25); c.restore();
+      P([[.017, .28], [.076, .28, .072, .2, .064, .16], [.066, .12, .064, .09, .06, .07], [.02, .07, .02, .1, .023, .16], [.016, .2, .012, .24, .017, .28]]); F(sock);
+      for (let k = 0; k < 6; k++) ln(.024 + k * .007, .09, .026 + k * .007, .27, 'rgba(255,255,255,.1)', .0014);
+      ln(.02, .275, .074, .277, 'rgba(255,255,255,.22)', .003);
+      P([[.012, .072], [.06, .078, .07, .068, .072, .046], [.092, .036, .096, .0, .07, .0], [.03, .0, .012, .0, .01, .0], [.007, .03, .008, .055, .012, .072]]); F(shoe);
+      c.beginPath(); c.moveTo(.03, .055); c.quadraticCurveTo(.05, .066, .066, .05); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = .0025; c.stroke(); ln(.012, .008, .088, .008, '#2a120c', .004); });
+    // skirt with pleats + plaid
+    P([[-.078, .56], [-.1, .5, -.15, .44, -.178, .385], [-.08, .36, .08, .36, .178, .385], [.15, .44, .1, .5, .078, .56], [.03, .565, -.03, .565, -.078, .56]]); F(skirt, L);
+    c.save(); c.clip(); for (let x = -.2; x < .2; x += .02) { ln(x, .6, x * 1.3, .3, 'rgba(230,90,100,.5)', .0016); } for (let x = -.19; x < .2; x += .04) ln(x, .6, x * 1.3, .3, 'rgba(240,190,90,.55)', .0012);
+    for (const y of [.54, .5, .46, .42, .39]) { ln(-.2, y, .2, y, 'rgba(230,90,100,.45)', .0018); ln(-.2, y - .012, .2, y - .012, 'rgba(240,190,90,.5)', .0011); }
+    for (let x = -.17; x < .18; x += .034) { ln(x * .75, .565, x * 1.1, .36, 'rgba(0,0,0,.28)', .0035); } c.restore(); P([[-.078, .56], [-.1, .5, -.15, .44, -.178, .385], [-.08, .36, .08, .36, .178, .385], [.15, .44, .1, .5, .078, .56], [.03, .565, -.03, .565, -.078, .56]]); c.lineWidth = L * 1.2; c.strokeStyle = ink; c.stroke();
+    // arms (A-pose) with cuffs and hands
+    sym(() => { P([[.07, .82], [.11, .84, .14, .805, .152, .77], [.17, .68, .19, .6, .2, .54], [.186, .525, .168, .525, .16, .535], [.13, .6, .11, .66, .085, .7]]); F(navy);
+      c.save(); c.clip(); c.fillStyle = navySh; c.beginPath(); c.moveTo(.16, .535); c.lineTo(.12, .7); c.lineTo(.086, .7); c.lineTo(.13, .54); c.fill(); c.restore();
+      P([[.162, .545], [.2, .55, .202, .55, .204, .545], [.206, .53, .2, .518, .16, .52]]); F('#f6f6fb');
+      P([[.164, .52], [.2, .522, .204, .522, .2, .512], [.216, .49, .228, .468, .222, .45], [.2, .455, .186, .48, .174, .495], [.166, .505, .162, .512, .164, .52]]); F(skin);
+      for (let k = 0; k < 3; k++) ln(.2 + k * .008, .505 - k * .008, .216 + k * .006, .462 - k * .004, 'rgba(160,90,80,.55)', .0012); });
+    // torso blazer
+    P([[-.088, .825], [-.102, .76, -.092, .66, -.078, .6], [-.088, .55, -.092, .52, -.088, .495], [0, .485, 0, .485, .088, .495], [.092, .52, .088, .55, .078, .6], [.092, .66, .102, .76, .088, .825], [.04, .845, -.04, .845, -.088, .825]]); F(navy);
+    c.save(); c.clip(); c.fillStyle = navySh; c.fillRect(.04, .48, .08, .4); c.fillRect(-.12, .48, .018, .4); c.restore();
+    // shirt, collar, neck
+    P([[-.034, .84], [-.024, .78, -.01, .72, 0, .66], [.01, .72, .024, .78, .034, .84], [.012, .855, -.012, .855, -.034, .84]]); F('#fafaff');
+    P([[-.022, .9], [-.022, .865, -.026, .85, -.032, .836], [-.01, .826, .01, .826, .032, .836], [.026, .85, .022, .865, .022, .9]]); F(skin); c.save(); c.clip(); c.fillStyle = skinSh; c.fillRect(-.03, .82, .06, .035); c.restore();
+    sym(() => { c.beginPath(); c.moveTo(.034, .84); c.lineTo(.062, .83); c.lineTo(.03, .8); c.closePath(); c.fillStyle = '#fafaff'; c.fill(); c.lineWidth = L; c.strokeStyle = ink; c.stroke();
+      c.beginPath(); c.moveTo(.044, .836); c.lineTo(.012, .66); c.strokeStyle = gold; c.lineWidth = .0035; c.stroke();
+      P([[.026, .5], [.05, .5, .05, .5, .056, .498], [.056, .488, .056, .486, .03, .486]]); c.lineWidth = .003; c.strokeStyle = gold; c.stroke(); });
+    for (const y of [.64, .58]) { c.beginPath(); c.arc(0, y, .0065, 0, 7); c.fillStyle = gold; c.fill(); c.lineWidth = L * .8; c.strokeStyle = ink; c.stroke(); }
+    // bow
+    sym(() => { P([[.004, .805], [.03, .83, .056, .826, .06, .8], [.056, .78, .03, .782, .004, .8]]); F('#b8283a'); ln(.01, .804, .05, .8, '#7c1424', .0025); });
+    P([[-.01, .812], [-.008, .822, .008, .822, .01, .812], [.01, .796, -.01, .796, -.01, .812]]); F('#d23a4c');
+    // head
+    P([[-.064, .95], [-.066, .9, -.05, .876, -.022, .864], [-.01, .86, .01, .86, .022, .864], [.05, .876, .066, .9, .064, .95], [.052, .99, -.052, .99, -.064, .95]]); F(skin);
+    // eyes
+    sym(() => { c.save(); c.translate(.032, .915); const w = .0215, h = .0225;
+      P([[-w, .002], [-w * .6, h * 1.0, w * .7, h * 1.05, w, h * .05], [w * .7, -h * .85, -w * .5, -h * .95, -w, .002]]); c.fillStyle = '#fff'; c.fill();
+      c.save(); c.clip(); const g = c.createLinearGradient(0, h, 0, -h); g.addColorStop(0, lite(eye)); g.addColorStop(.55, eye); g.addColorStop(1, shade(eye, .55)); c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, h * .85, h * 1.0, 0, 0, 7); c.fill();
+      c.fillStyle = '#0d1a2a'; c.beginPath(); c.ellipse(0, 0, h * .38, h * .55, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-h * .3, h * .35, h * .26, h * .3, 0, 0, 7); c.fill(); c.beginPath(); c.arc(h * .38, -h * .4, h * .12, 0, 7); c.fill();
+      c.fillStyle = 'rgba(30,20,50,.3)'; c.fillRect(-w, h * .45, w * 2, h * .7); c.restore();
+      c.strokeStyle = ink; c.lineWidth = .0042; c.beginPath(); c.moveTo(-w, .002); c.bezierCurveTo(-w * .6, h * 1.0, w * .7, h * 1.05, w, h * .05); c.stroke(); c.lineWidth = .0022; c.beginPath(); c.moveTo(w, h * .05); c.lineTo(w * 1.28, h * .3); c.stroke();
+      c.lineWidth = .0014; c.beginPath(); c.moveTo(-w * .7, -h * .55); c.quadraticCurveTo(0, -h * 1.0, w * .8, -h * .35); c.stroke(); c.restore();
+      c.fillStyle = 'rgba(255,120,130,.28)'; c.beginPath(); c.ellipse(.042, .89, .014, .007, 0, 0, 7); c.fill();
+      c.strokeStyle = shade(hair, .15); c.lineWidth = .0032; c.beginPath(); c.moveTo(.015, .953); c.quadraticCurveTo(.034, .962, .052, .952); c.stroke(); });
+    c.strokeStyle = 'rgba(150,80,80,.7)'; c.lineWidth = .0014; c.beginPath(); c.moveTo(-.004, .893); c.quadraticCurveTo(0, .889, .004, .893); c.stroke(); c.strokeStyle = '#b5555a'; c.lineWidth = .0022; c.beginPath(); c.moveTo(-.012, .874); c.quadraticCurveTo(0, .869, .012, .874); c.stroke();
+    // front hair: crown, parted bangs, side locks
+    P([[-.07, .91], [-.085, .985, -.04, 1.008, 0, 1.008], [.04, 1.008, .085, .985, .07, .91], [.068, .95, .054, .944, .04, .9], [.034, .935, .014, .955, 0, .962], [-.014, .955, -.034, .935, -.04, .9], [-.054, .944, -.068, .95, -.07, .91]]); F(hair);
+    sym(() => { P([[.066, .94], [.082, .9, .086, .8, .096, .68], [.084, .7, .074, .8, .066, .86], [.06, .9, .06, .93, .066, .94]]); F(hair); P([[.05, .96], [.062, .93, .056, .9, .046, .88], [.042, .91, .046, .94, .05, .96]]); F(hair, L * .8); ln(.076, .93, .088, .72, hairHi, .0022); ln(.02, 1.0, .052, .96, hairHi, .003); ln(.01, .99, .04, .952, hairHi, .002); });
+    c.restore();
+  };
+
   A.scene = function (c, W, H, spec, tt) {
     const gy = H * .8, r = rng(7), ol = Math.max(2, H * .004), bg = spec.bg;
     c.save();
@@ -476,6 +540,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
   A.render = function (cv, spec, W, H, t) {
     cv.width = W; cv.height = H; const c = cv.getContext('2d'); t = t || 0; c.clearRect(0, 0, W, H); LINE = !!spec.lineart; OL = '#111018'; if (LINE) { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); }
     if (spec.bg === 'studio' && (!spec.zoom || spec.zoom === 1) && spec.chars.length === 1) { const hc = (CH[spec.chars[0].name] || {}).H || 620; spec.zoom = Math.max(1, Math.min(1.25, .74 / (hc / 1000))); spec.fy = .52; }
+    if (spec.front) { const gy2 = A.scene(c, W, H, spec, t); const d0 = (spec.chars[0] && spec.chars[0].def) || {}; const mm = (w) => { const m = (spec.text || '').match(new RegExp('\\b(red|blue|green|yellow|orange|pink|purple|white|black|silver|grey|gray|brown|teal|gold|blonde|cyan|navy)\\s+' + w, 'i')); return m ? COLORS[m[1].toLowerCase()] : null; }; A.frontGirl(c, W * .5, gy2 + H * .06, H * .8, { hair: mm('hair'), eye: mm('eyes') }); return; }
     const zoom = spec.zoom || 1;
     c.save(); const f = spec.chars[0] ? spec.chars[0].x : .5; c.translate(W * .5, H * .5); c.scale(zoom, zoom); c.translate(-W * (zoom > 1 ? f : .5), -H * (zoom > 1 ? (spec.fy || .36) : .5));
     const gy = LINE ? H * .8 : A.scene(c, W, H, spec, t), u = H / 1000;
