@@ -138,7 +138,7 @@
     // fringe top: front cap piece over forehead
     const fr = new T.SphereGeometry(.128, 36, 16, PI / 2 - 1.15, 2.3, 0, 1.22); mesh(fr, new T.MeshToonMaterial({ color: R.opt.hair, gradientMap: grad, side: T.DoubleSide }), hg, [0, .012, .003], [1.02, 1.07, 1.03], .004);
     // bangs
-    const nb = 11; for (let i = 0; i < nb; i++) { const u = (i / (nb - 1) - .5) * 2; const bx = u * .095; const ln = .034 + (1 - Math.abs(u)) * .026 + (i % 2) * .012; const hl = .052 - Math.abs(u) * .02; const b = mesh(new T.ConeGeometry(.02, ln, 5), hm, hg, [bx * .98, hl - ln / 2, .132 - Math.abs(u) * .05], [1.1, 1, .45], .0018); b.rotation.z = -u * .25; b.rotation.x = .12; b.geometry = b.geometry.clone(); b.geometry.rotateX(PI); }
+    const nb = 11; for (let i = 0; i < nb; i++) { const u = (i / (nb - 1) - .5) * 2; const bx = u * .095; const ln = .02 + (1 - Math.abs(u)) * .012 + (i % 2) * .008; const hl = .066 - Math.abs(u) * .016; const b = mesh(new T.ConeGeometry(.02, ln, 5), hm, hg, [bx * .98, hl - ln / 2, .132 - Math.abs(u) * .05], [1.1, 1, .45], .0018); b.rotation.z = -u * .25; b.rotation.x = .12; b.geometry = b.geometry.clone(); b.geometry.rotateX(PI); }
     // ahoge
     const ah = mesh(new T.ConeGeometry(.01, .07, 5), hm, hg, [.01, .135, .03], [1, 1, .4], .0015); ah.rotation.z = -.5;
     // side locks (framing face)
