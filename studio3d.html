@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anime Character Studio — Code Edition</title>
+<style>
+:root{--bg:#10131b;--panel:#191f2b;--panel2:#222b3a;--line:#344155;--txt:#edf3ff;--muted:#9eabc0;--accent:#7c9cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.4 system-ui,Segoe UI,Arial}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#141925}
+h1{font-size:17px;margin:0;font-weight:700}header small{color:var(--muted)}
+main{display:grid;grid-template-columns:290px 1fr 280px;height:calc(100vh - 58px);min-height:600px}
+aside{padding:14px;overflow:auto;background:var(--panel)}aside.left{border-right:1px solid var(--line)}aside.right{border-left:1px solid var(--line)}
+#viewport{position:relative;min-width:0;background:radial-gradient(ellipse at 50% 35%,#29364d,#10131b 70%);overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+.section{padding:12px 0;border-bottom:1px solid var(--line)}.section:first-child{padding-top:0}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#aebddd;margin:0 0 10px}
+label{display:block;color:var(--muted);font-size:12px;margin:9px 0 4px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=color]{width:100%;height:30px;border:0;background:none}
+select,button{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--txt);margin:4px 0;cursor:pointer}
+button.primary{background:#536fce;border-color:#718cf0;font-weight:650}
+button:hover{filter:brightness(1.15)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.value{float:right;color:#dce6ff;font-variant-numeric:tabular-nums}
+#hint{position:absolute;left:14px;bottom:12px;color:#c3cee2;background:#151b27c9;padding:8px 11px;border:1px solid #ffffff20;border-radius:8px;font-size:12px}
+#status{color:#9fe3bd;font-size:12px;min-height:18px;margin-top:6px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 8px;color:var(--muted);font-size:11px}
+@media(max-width:950px){main{grid-template-columns:230px 1fr}.right{display:none} }
+@media(max-width:650px){main{display:flex;flex-direction:column;height:auto}.left{order:2;border-right:0!important}.right{display:block;order:3;border-left:0!important}#viewport{height:58vh;min-height:390px;order:1}}
+</style>
+</head>
+<body>
+<a href="index.html" style="position:fixed;top:6px;right:8px;z-index:99;background:#6559d9;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;font:600 13px Arial">← Back to Cartoon Studio</a>
+<header><div><h1>Anime Character Studio <span class="pill">CODE EDITION V1</span></h1><small>Procedural character • live posing • expressions • animation</small></div><small>Three.js · JavaScript · WebGL</small></header>
+<main>
+<aside class="left">
+ <div class="section">
+  <h2>Character generator</h2>
+  <button class="primary" id="generate">Generate character</button>
+  <div class="row"><button id="randomize">Random design</button><button id="reset">Reset</button></div>
+  <label>Body proportions <span class="value" id="heightVal">1.00</span></label><input id="height" type="range" min=".8" max="1.2" step=".01" value="1">
+  <label>Head size <span class="value" id="headVal">1.00</span></label><input id="headSize" type="range" min=".8" max="1.25" step=".01" value="1">
+  <label>Shoulder width <span class="value" id="shoulderVal">1.00</span></label><input id="shoulders" type="range" min=".75" max="1.3" step=".01" value="1">
+  <label>Hair style</label><select id="hairStyle"><option value="spiky">Layered spiky</option><option value="long">Long flowing</option><option value="bob">Anime bob</option><option value="ponytail">Ponytail</option></select>
+ </div>
+ <div class="section">
+  <h2>Appearance</h2>
+  <label>Hair colour</label><input id="hairColor" type="color" value="#20243c">
+  <label>Eye colour</label><input id="eyeColor" type="color" value="#39b9ff">
+  <label>Outfit colour</label><input id="outfitColor" type="color" value="#263e78">
+  <label>Skin tone</label><input id="skinColor" type="color" value="#f0bd9c">
+  <label>Accent colour</label><input id="accentColor" type="color" value="#d8b65c">
+ </div>
+ <div class="section">
+  <h2>Expressions</h2>
+  <select id="expression"><option value="neutral">Neutral</option><option value="happy">Happy</option><option value="angry">Angry</option><option value="sad">Sad</option><option value="surprised">Surprised</option><option value="determined">Determined</option></select>
+  <label>Blink</label><button id="blink">Blink eyes</button>
+ </div>
+</aside>
+<section id="viewport"><div id="hint">Drag to orbit · Scroll to zoom · Right-drag to pan</div></section>
+<aside class="right">
+ <div class="section"><h2>Animation</h2>
+  <select id="motion"><option value="idle">Idle breathing</option><option value="walk">Walk cycle</option><option value="run">Run cycle</option><option value="jump">Jump</option><option value="slash">Sword slash</option><option value="block">Defensive block</option><option value="victory">Victory pose</option></select>
+  <label>Animation speed <span class="value" id="speedVal">1.0×</span></label><input id="speed" type="range" min=".2" max="2.5" step=".1" value="1">
+  <label>Pose intensity <span class="value" id="intensityVal">1.0</span></label><input id="intensity" type="range" min="0" max="1.5" step=".05" value="1">
+ </div>
+ <div class="section"><h2>Equipment</h2>
+  <select id="weapon"><option value="sword">Katana</option><option value="staff">Magic staff</option><option value="none">No weapon</option></select>
+  <label>Weapon scale <span class="value" id="weaponVal">1.0</span></label><input id="weaponScale" type="range" min=".5" max="1.6" step=".05" value="1">
+ </div>
+ <div class="section"><h2>Camera</h2>
+  <div class="row"><button data-view="front">Front</button><button data-view="side">Side</button></div>
+  <div class="row"><button data-view="back">Back</button><button data-view="three">3/4 view</button></div>
+  <button id="home">Reset camera</button>
+ </div>
+ <div class="section"><h2>Project</h2>
+  <button id="save">Save character JSON</button>
+  <button id="load">Load character JSON</button><input id="file" type="file" accept=".json" hidden>
+  <button id="png">Export PNG image</button>
+  <div id="status"></div>
+ </div>
+ <div class="section"><h2>Build notes</h2><small style="color:var(--muted)">This V1 is a code-generated stylized character prototype. Meshes, proportions, expressions and motion are generated at runtime. It is not yet a production anatomical model or a full motion-capture/cloth simulation system.</small></div>
+</aside>
+</main>
+<script src="studio3d.bundle.js"></script>
+</body></html>
