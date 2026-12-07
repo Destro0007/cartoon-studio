@@ -120,12 +120,13 @@ function dot(c, x, y, col) { c.save(); c.fillStyle = col; c.strokeStyle = '#fff'
 const pcache = {};
 function poseKey(action, f) {
   const p = (f % 18) / 18;
-  if (action === 'punch') return p > 0.28 && p < 0.62 ? 'punch' : (p > 0.08 && p <= 0.28 ? 'windup' : null);
-  if (action === 'kick') return p > 0.3 && p < 0.58 ? 'kick' : null;
+  if (action === 'punch') return p < 0.08 ? 'stand' : p <= 0.28 ? 'windup' : p < 0.62 ? 'punch' : p < 0.8 ? 'windup' : 'stand';
+  if (action === 'kick') return p < 0.12 ? 'stand' : p < 0.3 ? 'windup' : p < 0.6 ? 'kick' : p < 0.8 ? 'windup' : 'stand';
   if (action === 'block') return 'block';
-  if (action === 'hit') { const q = ((f % 18) - 7) / 10; return q > 0.1 && q < 0.8 ? 'hit' : null; }
-  if (action === 'trip' || action === 'ground') return f >= 12 ? 'fall' : null;
-  if (action === 'jump') { const q = (f % 28) / 28; return q > 0.3 && q < 0.8 ? 'jump' : null; }
+  if (action === 'hit') { const q = ((f % 18) - 7) / 10; return q > 0.05 && q < 0.85 ? 'hit' : 'stand'; }
+  if (action === 'trip' || action === 'ground') return f >= 8 ? 'fall' : 'hit';
+  if (action === 'jump') { const q = (f % 28) / 28; return q > 0.25 && q < 0.85 ? 'jump' : 'stand'; }
+  if (action === 'stand' || action === 'idle' || action === 'angry') return 'stand';
   return null;
 }
 function poseArt(name, key, getImg) {
@@ -138,7 +139,8 @@ function drawPoseArt(c, name, getImg, o) {
   const key = poseKey(o.action, o.f); if (!key) return false;
   const art = poseArt(name, key, getImg); if (!art) return false;
   const st = poseArt(name, 'stand', getImg), k = o.H / (st ? st.h : art.h * 1.0);
-  c.drawImage(art.cv, o.x - art.w * k / 2, o.g - art.h * k, art.w * k, art.h * k);
+  const br = key === 'stand' ? Math.sin(o.f / 6) : 0, sy = 1 + 0.012 * br, hh = art.h * k * sy;   // breathing on the standing drawing
+  c.drawImage(art.cv, o.x - art.w * k / 2, o.g - hh, art.w * k, hh);
   return true;
 }
 
