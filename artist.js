@@ -96,7 +96,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
         const def = Object.assign({}, CH[n.key]);
         const cm = clause.match(/\b(red|blue|green|yellow|orange|pink|purple|white|black|silver|grey|gray|brown|teal|gold|blonde|cyan|navy)\s+(hair|jacket|coat|shirt|top|pants|trousers|boots|eyes|skin|scarf)\b/g);
         (cm || []).forEach(x => { const [c, w] = x.split(/\s+/); const hx = COLORS[c]; if (w === 'hair') def.hair = hx; else if (/jacket|coat|shirt|top/.test(w)) def.top = hx; else if (/pants|trousers/.test(w)) def.pants = hx; else if (w === 'boots') def.boots = hx; else if (w === 'eyes') def.eye = hx; else if (w === 'scarf') def.scarf = hx; else if (w === 'skin') def.skin = hx; });
-        spec.chars.push({ name: n.key, word: n.word, def, pose, clause });
+        const sm = clause.match(/(?:says?|said|shouts?|yells?|asks?|whispers?|calls?|screams?)\s*[:,]?\s*["\u201c']([^"\u201d']{1,90})["\u201d']/i); if (sm && !pose) pose = 'talk'; spec.chars.push({ name: n.key, word: n.word, def, pose, clause, say: sm ? sm[1].trim() : '' });
       });
       // keep earlier characters on screen when this shot only names some of them (same scene)
       const prevSpec = out[out.length - 1], samePlace = prevSpec && spec.bg === prevSpec.bg && spec.chars.every(c => prevSpec.chars.some(p => p.name === c.name));
@@ -605,6 +605,10 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     const gy = LINE ? H * .8 : A.scene(c, W, H, spec, t), u = H / 1000;
     const act = spec.chars.some(ch => ['punch', 'kick', 'run', 'jump', 'windup'].includes(ch.pose)); if (act && !(spec.chars.length > 1 && !spec.chars.some(ch => ['punch', 'kick'].includes(ch.pose)))) A.speed(c, W, H, W * (spec.chars.length > 1 ? .5 : spec.chars[0].x), H * .5, t);
     spec.chars.slice().sort((a, b) => (A.pose(a.pose).lie ? 0 : 1) - (A.pose(b.pose).lie ? 0 : 1)).forEach(ch => A.drawChar(c, ch, ch.x * W, gy + H * .06, ch.dir, u, t));
+    spec.chars.forEach(ch => { if (!ch.say) return; const hh = (CH[ch.name] || CH.hero).H * u, bx = ch.x * W, by = gy + H * .06 - hh - H * .03, fs = Math.max(16, H * .035); c.save(); c.font = '700 ' + fs + 'px sans-serif'; const words = ch.say.split(/\s+/), lines = []; let cur = ''; words.forEach(w => { if ((cur + ' ' + w).length > 22 && cur) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); lines.push(cur);
+      const bw = Math.max(...lines.map(l => c.measureText(l).width)) + fs * 1.4, bh = lines.length * fs * 1.25 + fs * .9, x0 = Math.min(W - bw - 8, Math.max(8, bx - bw / 2)), y0 = Math.max(8, by - bh - fs * .8);
+      c.fillStyle = '#fff'; c.strokeStyle = '#111018'; c.lineWidth = Math.max(2, fs * .12); c.beginPath(); c.roundRect(x0, y0, bw, bh, fs * .6); c.fill(); c.stroke(); c.beginPath(); c.moveTo(bx - fs * .5, y0 + bh - 1); c.lineTo(bx, y0 + bh + fs * .8); c.lineTo(bx + fs * .5, y0 + bh - 1); c.fillStyle = '#fff'; c.fill(); c.stroke(); c.beginPath(); c.moveTo(bx - fs * .5 + 2, y0 + bh); c.lineTo(bx + fs * .5 - 2, y0 + bh); c.strokeStyle = '#fff'; c.lineWidth = fs * .2; c.stroke();
+      c.fillStyle = '#111018'; c.textAlign = 'center'; c.textBaseline = 'middle'; lines.forEach((l, i) => c.fillText(l, x0 + bw / 2, y0 + fs * .45 + (i + .5) * fs * 1.25)); c.restore(); });
     if (spec.rain) A.rain(c, W, H, t);
     c.restore();
   };
