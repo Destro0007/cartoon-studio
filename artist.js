@@ -1241,7 +1241,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     // head (slightly enlarged for anime proportions)
     c.save(); c.translate(0, .862); c.scale(1.1, 1.1); c.translate(0, -.862); const yaw = o.yaw || 0, pitch = o.pitch || 0; if (yaw) { c.translate(yaw * .008, .862); c.scale(1 - .1 * Math.abs(yaw), 1); c.translate(0, -.862); } if (pitch) c.translate(0, pitch * .006);
     A.drawFaceBase(c, { skin: skin, skinSh: skinSh, ink: ink, expr: o.expr || 'neutral', t: o.t || 0 });
-    c.save(); if (yaw) { c.translate(yaw * .022, 0); c.scale(1 - .08 * Math.abs(yaw), 1); } if (pitch) { c.translate(0, pitch * .011); }
+    c.save(); if (yaw) { c.translate(yaw * .03, 0); c.scale(1 - .1 * Math.abs(yaw), 1); } if (pitch) { c.translate(0, pitch * .011); }
     // eyes + brows (A.drawEye / A.drawBrow), optional o.expr and o.t (seconds) for blinking every ~3 s
     { const ex = o.expr || 'neutral', tt = o.t || 0, ph = tt % 3, bl = o.blink != null ? o.blink : (ph > 2.8 ? Math.max(0, 1 - Math.abs(ph - 2.9) / .1) : 0), lx = o.lookX || 0, ly = o.lookY || 0, bc = mix(hair, '#1a0e08', .35);
       for (const sd of ['L', 'R']) { const sg = sd === 'R' ? 1 : -1;
