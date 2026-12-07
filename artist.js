@@ -880,7 +880,22 @@ c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-irx * .34, -ir * .36, irx * .27,
 
   // ---- SLOT nose ----
   A.drawNose = function (c, o) {
-    c.save(); c.lineCap = 'round'; c.strokeStyle = 'rgba(150,80,80,.7)'; c.lineWidth = .0014; c.beginPath(); c.moveTo(-.004, .893); c.quadraticCurveTo(0, .889, .004, .893); c.stroke(); c.restore();
+    const ang = o.expr === 'angry', sc = ang ? 1 : 0, sh = o.skinSh || 'rgba(150,80,80,1)';
+    c.save(); c.lineCap = c.lineJoin = 'round';
+    // soft shadow wedge on the right of the tip
+    const g = c.createLinearGradient(.002, .894, .009, .886); g.addColorStop(0, 'rgba(176,100,96,.0)'); g.addColorStop(1, 'rgba(176,100,96,.34)');
+    c.beginPath(); c.moveTo(.0025, .8945); c.quadraticCurveTo(.0082, .8925, .0078, .8885); c.quadraticCurveTo(.0045, .8878 - sc * .0004, .0, .8882); c.quadraticCurveTo(.004, .8905, .0025, .8945); c.closePath(); c.fillStyle = g; c.fill();
+    // short curved bridge/tip line (very faint)
+    c.strokeStyle = 'rgba(165,95,90,.4)'; c.lineWidth = .0007;
+    c.beginPath(); c.moveTo(-.0038, .8884); c.quadraticCurveTo(-.0030, .8897, -.0006, .8893 + sc * .0003); c.stroke();
+    // nostril hints
+    c.fillStyle = 'rgba(150,76,76,.3)';
+    for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * (.0046 - sc * .0004), .8882 - sc * .0003, .0010, .00055, s * .35, 0, 7); c.fill(); }
+    // highlight dot
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(-.0012, .8913, .0013, .0009, -.4, 0, 7); c.fill();
+    // angry scrunch: tiny bridge wrinkles
+    if (ang) { c.strokeStyle = 'rgba(160,88,84,.35)'; c.lineWidth = .0008; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * .0035, .8985); c.quadraticCurveTo(s * .0022, .8972, s * .0036, .8960); c.stroke(); } }
+    c.restore();
   };
 
 
