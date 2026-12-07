@@ -290,6 +290,20 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     const cw = best.x1 - best.x0 + 1 + px * 4, ch = best.y1 - best.y0 + 1 + px * 4, ox = best.x0 - px * 2, oy = best.y0 - px * 2, out = document.createElement('canvas'); out.width = cw; out.height = ch; const oc = out.getContext('2d'), od = oc.createImageData(cw, ch);
     for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { const sx = ox + i, sy = oy + j; if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue; const p = sy * w + sx, o = p * 4, q = (j * cw + i) * 4; if (m[p] && reg[p]) { od.data[q] = d[o]; od.data[q + 1] = d[o + 1]; od.data[q + 2] = d[o + 2]; od.data[q + 3] = 255; } }
     oc.putImageData(od, 0, 0); out.toBlob(b => { A.art[name + '_stand'] = { cv: out, w: cw, h: ch }; if (!CH[name]) CH[name] = Object.assign({}, CH.hero); if (b) A.saveArt(name, 'stand', b); res(true); }); }; im.src = URL.createObjectURL(blob); });
+
+  // ---- free art generator (no key, no login): Pollinations anonymous endpoint, then AI Horde anonymous queue ----
+  A.generate = async (prompt, opt) => {
+    opt = opt || {}; const say = opt.onStatus || (() => {}), full = prompt + ', anime style, clean black lineart, flat cel shading, plain flat light-gray background, no text, no watermark', errs = [];
+    const toBlob = async r => { if (!r.ok) throw new Error('HTTP ' + r.status); const b = await r.blob(); if (!/image/.test(b.type) || b.size < 3000) throw new Error('not an image'); return b; };
+    if (opt.via !== 'horde') { try { say('Asking the quick free generator…'); const seed = Math.floor(Math.random() * 1e6), u = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(full) + '?width=' + (opt.w || 768) + '&height=' + (opt.h || 1024) + '&nologo=true&seed=' + seed; return await toBlob(await fetch(u)); } catch (e) { errs.push('quick: ' + e.message); } }
+    try { say('Joining the free community queue (can take 1-3 min)…'); const H = 'https://aihorde.net/api/v2', hd = { apikey: '0000000000', 'Content-Type': 'application/json', 'Client-Agent': 'CartoonStudio:1:anon' };
+      let model = null; try { const ms = await (await fetch(H + '/status/models?type=image&min_count=1')).json(); const pick = ms.filter(m => /anime|anything|counterfeit|waifu|hassaku|meina/i.test(m.name) && !/xl/i.test(m.name)).sort((a, b) => b.count - a.count)[0]; if (pick) model = pick.name; } catch (e) { }
+      const body = { prompt: full + ' ### lowres, bad anatomy, extra fingers, text, watermark, cropped', params: { width: 512, height: 768, steps: 25, cfg_scale: 7, sampler_name: 'k_euler_a', n: 1 }, nsfw: false, censor_nsfw: true, r2: true, slow_workers: true }; if (model) body.models = [model];
+      const r = await fetch(H + '/generate/async', { method: 'POST', headers: hd, body: JSON.stringify(body) }), j = await r.json(); if (!j.id) throw new Error(j.message || 'queue refused');
+      for (let i = 0; i < 120; i++) { await new Promise(res => setTimeout(res, 3000)); const c = await (await fetch(H + '/generate/check/' + j.id)).json(); say('In queue… position ' + (c.queue_position != null ? c.queue_position : '?') + ', wait ~' + (c.wait_time || '?') + 's'); if (c.faulted) throw new Error('generation failed'); if (c.done) break; }
+      const st = await (await fetch(H + '/generate/status/' + j.id)).json(), g = st.generations && st.generations[0]; if (!g) throw new Error('no image returned'); if (/^https?:/.test(g.img)) return await toBlob(await fetch(g.img)); const bin = atob(g.img), u8 = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k); return new Blob([u8], { type: 'image/webp' });
+    } catch (e) { errs.push('queue: ' + e.message); }
+    throw new Error(errs.join(' | ') + '. Needs internet; try again in a minute.'); };
   A.artKeys = ['stand', 'windup', 'punch', 'kick', 'block', 'hit', 'fall', 'jump'];
   A.loadArt = () => { A.loadStored(); };
   const idb = () => new Promise((res, rej) => { try { const r = indexedDB.open('toonartist', 1); r.onupgradeneeded = () => r.result.createObjectStore('art'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
