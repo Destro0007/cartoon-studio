@@ -83,7 +83,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       bg = spec.bg === 'none' ? bg : spec.bg; rain = spec.rain;
       // find characters in order of mention
       const names = [], seen = [];
-      const re = /\b(kaito|vorn|mio|hero|boy|man|guy|girl|woman|lady|kid|child|villain|monster|giant|enemy|brute)\b/g; let m;
+      const extra = [...new Set(Object.keys(A.art).map(k => k.split('_')[0]))].filter(n => !/^(kaito|vorn|mio)$/.test(n)); const re = new RegExp('\\b(kaito|vorn|mio|hero|boy|man|guy|girl|woman|lady|kid|child|villain|monster|giant|enemy|brute' + extra.map(n => '|' + n).join('') + ')\\b', 'g'); let m;
       while ((m = re.exec(s))) { const key = CH[m[1]] ? m[1] : ALIAS[m[1]]; if (!seen.includes(m[1])) { seen.push(m[1]); names.push({ word: m[1], key, at: m.index }); } }
       if (!names.length) chars.forEach(c => names.push({ word: c.name, key: c.name, at: 0, carried: true }));
       if (!names.length) names.push({ word: 'hero', key: 'hero', at: 0 });
@@ -264,14 +264,34 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       while (st.length) { const yy = st.pop(), xx = st.pop(), p = yy * w + xx; if (xx < 0 || yy < 0 || xx >= w || yy >= h || seen[p]) continue; const o = p * 4; if (d[o] < 225 || d[o + 1] < 225 || d[o + 2] < 225) continue; seen[p] = 1; d[o + 3] = 0; st.push(xx + 1, yy, xx - 1, yy, xx, yy + 1, xx, yy - 1); } x.putImageData(img, 0, 0); }
     let x0 = w, y0 = h, x1 = 0, y1 = 0; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 12) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
     if (x1 <= x0) return res(false); const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1; out.getContext('2d').drawImage(cv, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
-    A.art[name + '_' + key] = { cv: out, w: out.width, h: out.height }; res(true); }; im.src = src; });
+    A.art[name + '_' + key] = { cv: out, w: out.width, h: out.height }; if (!CH[name]) CH[name] = Object.assign({}, CH.hero); res(true); }; im.src = src; });
+
+  // ---- character-sheet slicer: cut the main full-body figure out of a model sheet (grey/white background) ----
+  A.sliceSheet = (blob, name) => new Promise(res => { const im = new Image(); im.onerror = () => res(false); im.onload = () => {
+    const w = im.naturalWidth, h = im.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+    const img = x.getImageData(0, 0, w, h), d = img.data, N = w * h, bs = [[], [], []];
+    for (let i = 0; i < w; i += 7) for (const j of [0, h - 1]) for (let k = 0; k < 3; k++) bs[k].push(d[(j * w + i) * 4 + k]); for (let j = 0; j < h; j += 7) for (const i of [0, w - 1]) for (let k = 0; k < 3; k++) bs[k].push(d[(j * w + i) * 4 + k]);
+    const bg = bs.map(a => a.sort((p, q) => p - q)[a.length >> 1]), m = new Uint8Array(N);
+    for (let p = 0, o = 0; p < N; p++, o += 4) m[p] = Math.abs(d[o] - bg[0]) + Math.abs(d[o + 1] - bg[1]) + Math.abs(d[o + 2] - bg[2]) > 40 ? 1 : 0;
+    const box = (src, r, mode) => { const t = new Uint8Array(N), o2 = new Uint8Array(N);                      // separable min (erode) / max (dilate)
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let v = mode ? 0 : 1; for (let k = Math.max(0, i - r); k <= Math.min(w - 1, i + r); k++) { const q = src[j * w + k]; if (mode ? q : !q) { v = mode ? 1 : 0; break; } } t[j * w + i] = v; }
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let v = mode ? 0 : 1; for (let k = Math.max(0, j - r); k <= Math.min(h - 1, j + r); k++) { const q = t[k * w + i]; if (mode ? q : !q) { v = mode ? 1 : 0; break; } } o2[j * w + i] = v; } return o2; };
+    const core = box(m, 4, 0), lab = new Int32Array(N); let n = 0, best = null;                                // erode kills text and thin leader lines
+    for (let p0 = 0; p0 < N; p0++) { if (!core[p0] || lab[p0]) continue; n++; const st = [p0]; lab[p0] = n; let a = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
+      while (st.length) { const p = st.pop(), i = p % w, j = (p / w) | 0; a++; if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; for (const q of [p - 1, p + 1, p - w, p + w]) if (q >= 0 && q < N && core[q] && !lab[q] && (Math.abs(q - p) !== 1 || ((q / w) | 0) === j)) { lab[q] = n; st.push(q); } }
+      const bh = y1 - y0 + 1, bw = x1 - x0 + 1; if (bh > bw * 1.6 && a > N * .004 && (!best || a > best.a)) best = { id: n, a, x0, x1, y0, y1 }; }
+    if (!best) return res(false);
+    const comp = new Uint8Array(N); for (let p = 0; p < N; p++) comp[p] = lab[p] === best.id ? 1 : 0; const reg = box(comp, 7, 1), px = 6;
+    const cw = best.x1 - best.x0 + 1 + px * 4, ch = best.y1 - best.y0 + 1 + px * 4, ox = best.x0 - px * 2, oy = best.y0 - px * 2, out = document.createElement('canvas'); out.width = cw; out.height = ch; const oc = out.getContext('2d'), od = oc.createImageData(cw, ch);
+    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { const sx = ox + i, sy = oy + j; if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue; const p = sy * w + sx, o = p * 4, q = (j * cw + i) * 4; if (m[p] && reg[p]) { od.data[q] = d[o]; od.data[q + 1] = d[o + 1]; od.data[q + 2] = d[o + 2]; od.data[q + 3] = 255; } }
+    oc.putImageData(od, 0, 0); out.toBlob(b => { A.art[name + '_stand'] = { cv: out, w: cw, h: ch }; if (!CH[name]) CH[name] = Object.assign({}, CH.hero); if (b) A.saveArt(name, 'stand', b); res(true); }); }; im.src = URL.createObjectURL(blob); });
   A.artKeys = ['stand', 'windup', 'punch', 'kick', 'block', 'hit', 'fall', 'jump'];
   A.loadArt = () => { ['kaito', 'vorn', 'mio'].forEach(n => A.artKeys.forEach(k => A.addArt(n, k, 'characters/' + n + '/poses/' + n + '_pose_' + k + '.png'))); A.loadStored(); };
   const idb = () => new Promise((res, rej) => { try { const r = indexedDB.open('toonartist', 1); r.onupgradeneeded = () => r.result.createObjectStore('art'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
   A.saveArt = (name, key, blob) => idb().then(db => { db.transaction('art', 'readwrite').objectStore('art').put(blob, name + '_' + key); }).catch(() => {});
   A.loadStored = () => idb().then(db => { const q = db.transaction('art').objectStore('art').openCursor(); q.onsuccess = () => { const c = q.result; if (c) { const [n, k] = String(c.key).split('_'); A.addArt(n, k, URL.createObjectURL(c.value)); c.continue(); } }; }).catch(() => {});
   A.importFiles = async files => { let ok = 0, skipped = [];
-    const take = async (fname, blob) => { const m = /([a-z0-9]+)_pose_([a-z]+)\.(?:png|webp|jpe?g)$/i.exec(fname); if (!m) { skipped.push(fname); return; } const n = m[1].toLowerCase(), k = m[2].toLowerCase(); if (await A.addArt(n, k, URL.createObjectURL(blob))) { A.saveArt(n, k, blob); ok++; } else skipped.push(fname); };
+    const take = async (fname, blob) => { const sm = /^(?:.*\/)?([a-z0-9]+)[_-]?sheet[^/]*\.(?:png|webp|jpe?g)$/i.exec(fname); if (sm) { if (await A.sliceSheet(blob, sm[1].toLowerCase())) ok++; else skipped.push(fname); return; } const m = /([a-z0-9]+)_pose_([a-z]+)\.(?:png|webp|jpe?g)$/i.exec(fname); if (!m) { skipped.push(fname); return; } const n = m[1].toLowerCase(), k = m[2].toLowerCase(); if (await A.addArt(n, k, URL.createObjectURL(blob))) { A.saveArt(n, k, blob); ok++; } else skipped.push(fname); };
     for (const f of files) { if (/\.zip$/i.test(f.name) && root.JSZip) { const z = await JSZip.loadAsync(f); for (const nm of Object.keys(z.files)) if (!z.files[nm].dir) await take(nm, await z.files[nm].async('blob')); } else await take(f.name, f); }
     return { ok, skipped }; };
   A.artList = () => Object.keys(A.art);
