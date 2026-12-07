@@ -835,9 +835,46 @@ c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-irx * .34, -ir * .36, irx * .27,
 
   // ---- SLOT face: head/face shape, jaw, cheeks, skin shading ----
   A.drawFaceBase = function (c, o) {
+    const sk = o.skin, sh = o.skinSh, ink = o.ink;
+    const shp = () => { c.beginPath(); c.moveTo(0, .986);
+      c.bezierCurveTo(.036, .986, .062, .968, .0635, .936);   // forehead -> temple
+      c.bezierCurveTo(.0655, .912, .063, .894, .054, .879);   // soft cheek
+      c.bezierCurveTo(.047, .870, .027, .8605, .0105, .8575);  // jaw to small pointed chin
+      c.quadraticCurveTo(0, .8548, -.0105, .8575);
+      c.bezierCurveTo(-.027, .8605, -.047, .870, -.054, .879);
+      c.bezierCurveTo(-.063, .894, -.0655, .912, -.0635, .936);
+      c.bezierCurveTo(-.062, .968, -.036, .986, 0, .986); c.closePath(); };
     c.save(); c.lineJoin = c.lineCap = 'round';
-    c.beginPath(); c.moveTo(-.064, .95); c.bezierCurveTo(-.066, .9, -.05, .876, -.022, .864); c.bezierCurveTo(-.01, .86, .01, .86, .022, .864); c.bezierCurveTo(.05, .876, .066, .9, .064, .95); c.bezierCurveTo(.052, .99, -.052, .99, -.064, .95); c.closePath();
-    c.fillStyle = o.skin; c.fill(); c.lineWidth = .0028; c.strokeStyle = o.ink; c.stroke(); c.restore();
+    // ears (behind face)
+    for (const sg of [-1, 1]) { c.save(); c.scale(sg, 1); c.beginPath(); c.moveTo(.0615, .915); c.bezierCurveTo(.071, .917, .0725, .905, .066, .894); c.bezierCurveTo(.0635, .89, .061, .889, .059, .89); c.closePath();
+      c.fillStyle = sk; c.fill(); c.lineWidth = .0014; c.strokeStyle = ink; c.stroke();
+      c.beginPath(); c.moveTo(.0655, .91); c.quadraticCurveTo(.0685, .904, .0655, .898); c.strokeStyle = 'rgba(200,120,110,.55)'; c.lineWidth = .0010; c.stroke(); c.restore(); }
+    // base
+    shp(); c.fillStyle = sk; c.fill();
+    c.save(); shp(); c.clip();
+    // shadow under fringe (soft, then a crisp cel edge)
+    let g = c.createLinearGradient(0, .972, 0, .925); g.addColorStop(0, 'rgba(150,90,80,.34)'); g.addColorStop(1, 'rgba(150,90,80,0)');
+    c.fillStyle = g; c.fillRect(-.07, .92, .14, .07);
+    c.beginPath(); c.moveTo(-.07, .958); c.bezierCurveTo(-.03, .943, -.012, .952, 0, .949); c.bezierCurveTo(.012, .952, .03, .943, .07, .958); c.lineTo(.07, .99); c.lineTo(-.07, .99); c.closePath(); c.fillStyle = 'rgba(190,120,105,.16)'; c.fill();
+    // cel shadow along jaw / neck side (crisp edge, warm)
+    c.beginPath(); c.moveTo(-.07, .889); c.bezierCurveTo(-.05, .884, -.03, .872, -.008, .869); c.quadraticCurveTo(0, .8685, .008, .869); c.bezierCurveTo(.03, .872, .05, .884, .07, .889); c.lineTo(.07, .85); c.lineTo(-.07, .85); c.closePath();
+    c.fillStyle = 'rgba(215,140,120,.30)'; c.fill();
+    // left-side cel shadow (light from upper right)
+    c.beginPath(); c.moveTo(-.0645, .93); c.bezierCurveTo(-.0605, .915, -.0585, .895, -.047, .876); c.lineTo(-.07, .86); c.lineTo(-.07, .93); c.closePath(); c.fillStyle = 'rgba(215,140,120,.28)'; c.fill();
+    // blush
+    for (const sg of [-1, 1]) { c.save(); c.translate(sg * .042, .8935); c.scale(1, .55); const rg = c.createRadialGradient(0, 0, 0, 0, 0, .017); rg.addColorStop(0, 'rgba(244,120,130,.38)'); rg.addColorStop(.6, 'rgba(244,130,140,.25)'); rg.addColorStop(1, 'rgba(244,130,140,0)'); c.fillStyle = rg; c.beginPath(); c.arc(0, 0, .017, 0, 7); c.fill(); c.restore();
+      c.strokeStyle = 'rgba(235,100,115,.4)'; c.lineWidth = .0007; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(sg * (.0335 + i * .0045), .8865); c.lineTo(sg * (.0355 + i * .0045), .8925); c.stroke(); } }
+    // rim light on the lit (right) cheek/jaw edge
+    c.restore();
+    c.beginPath(); c.moveTo(.0605, .93); c.bezierCurveTo(.0625, .912, .0605, .896, .0525, .882); c.lineWidth = .0012; c.strokeStyle = 'rgba(255,255,255,.85)'; c.stroke();
+    // outline with varying weight: thin on top, heavier at jaw/chin
+    const seg = (pts, w) => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.bezierCurveTo(...pts[i]); c.lineWidth = w; c.strokeStyle = ink; c.stroke(); };
+    for (const sg of [-1, 1]) { c.save(); c.scale(sg, 1);
+      seg([[0, .986], [.036, .986, .062, .968, .0635, .936]], .0017);
+      seg([[.0635, .936], [.0655, .912, .063, .894, .054, .879]], .0021);
+      seg([[.054, .879], [.047, .870, .027, .8605, .0105, .8575]], .0027);
+      c.beginPath(); c.moveTo(.0105, .8575); c.quadraticCurveTo(0, .8548, 0, .8548); c.lineWidth = .0027; c.stroke(); c.restore(); }
+    c.restore();
   };
 
 
