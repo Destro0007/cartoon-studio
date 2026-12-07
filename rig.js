@@ -126,7 +126,7 @@ function poseKey(action, f) {
   if (action === 'hit') { const q = ((f % 18) - 7) / 10; return q > 0.05 && q < 0.85 ? 'hit' : 'stand'; }
   if (action === 'trip' || action === 'ground') return f >= 8 ? 'fall' : 'hit';
   if (action === 'jump') { const q = (f % 28) / 28; return q > 0.25 && q < 0.85 ? 'jump' : 'stand'; }
-  if (action === 'stand' || action === 'idle' || action === 'angry') return 'stand';
+  if (['stand', 'idle', 'angry', 'laugh', 'shock', 'sad', 'wave', 'vanish'].includes(action)) return 'stand';   // drawn standing art for every calm action; walk, run and talk keep the rig
   return null;
 }
 function poseArt(name, key, getImg) {
@@ -140,7 +140,8 @@ function drawPoseArt(c, name, getImg, o) {
   const art = poseArt(name, key, getImg); if (!art) return false;
   const st = poseArt(name, 'stand', getImg), k = o.H / (st ? st.h : art.h * 1.0);
   const br = key === 'stand' ? Math.sin(o.f / 6) : 0, sy = 1 + 0.012 * br, hh = art.h * k * sy;   // breathing on the standing drawing
-  c.drawImage(art.cv, o.x - art.w * k / 2, o.g - hh, art.w * k, hh);
+  const hop = o.action === 'laugh' ? -Math.abs(Math.sin(o.f / 3)) * 0.015 * o.H : o.action === 'shock' ? -Math.max(0, 1 - o.f / 5) * 0.03 * o.H : 0;
+  c.drawImage(art.cv, o.x - art.w * k / 2, o.g - hh + hop, art.w * k, hh);
   return true;
 }
 

@@ -11,6 +11,7 @@
       <input type="color" id="pbCol" value="#222222"><input type="range" id="pbSize" min="1" max="60" value="6" title="Size">
       <button id="pbUndo">↩ Undo</button><button id="pbRedo">↪ Redo</button><button id="pbClear">🗑 Clear</button>
       <label>Trace image <input type="file" id="pbRef" accept="image/*" style="width:90px"></label>
+      <span id="pbPal" style="display:flex;gap:3px;flex-wrap:wrap;max-width:260px"></span>
       <label>Trace <input type="range" id="pbRefA" min="0" max="100" value="35" style="width:70px"></label>
       <button id="pbWhite">⬜ White→clear</button><button id="pbSave">💾 Save PNG</button><button id="pbAnim">🎞 Frames</button><button id="pbClose">✖ Close</button></div>
       <div id="pbTl" style="display:none;gap:6px;padding:6px;align-items:center;flex-wrap:wrap;background:#33333a">
@@ -42,7 +43,7 @@
     }
     cv.addEventListener('pointerdown', e => {
       e.preventDefault(); cv.setPointerCapture(e.pointerId); const p = pos(e);
-      if (tool === 'pick') { const d = ctx.getImageData(p[0], p[1], 1, 1).data; if (d[3]) col.value = '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join(''); return; }
+      if (tool === 'pick') { let d = ctx.getImageData(p[0], p[1], 1, 1).data; if (!d[3]) d = rctx.getImageData(p[0], p[1], 1, 1).data; if (d[3]) col.value = '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join(''); return; }
       snap(); if (tool === 'fill') { bucket(p[0], p[1]); return; }
       drawing = true; last = p; line(p, [p[0] + 0.01, p[1]], (+size.value) * (e.pressure && e.pointerType === 'pen' ? 0.4 + e.pressure : 1));
     });
@@ -55,7 +56,13 @@
     ov.querySelector('#pbRedo').onclick = () => { if (!redo.length) return; undo.push(ctx.getImageData(0, 0, SIZE, SIZE)); ctx.putImageData(redo.pop(), 0, 0); };
     ov.querySelector('#pbClear').onclick = () => { snap(); ctx.clearRect(0, 0, SIZE, SIZE); };
     ov.querySelector('#pbRefA').oninput = e => { rc.style.opacity = e.target.value / 100; };
-    ov.querySelector('#pbRef').onchange = e => { const f = e.target.files[0]; if (!f) return; const im = new Image(); im.onload = () => { rctx.clearRect(0, 0, SIZE, SIZE); const s = Math.min(SIZE / im.width, SIZE / im.height); rctx.drawImage(im, (SIZE - im.width * s) / 2, (SIZE - im.height * s) / 2, im.width * s, im.height * s); }; im.src = URL.createObjectURL(f); };
+    ov.querySelector('#pbRef').onchange = e => { const f = e.target.files[0]; if (!f) return; const im = new Image(); im.onload = () => { rctx.clearRect(0, 0, SIZE, SIZE); const s = Math.min(SIZE / im.width, SIZE / im.height); rctx.drawImage(im, (SIZE - im.width * s) / 2, (SIZE - im.height * s) / 2, im.width * s, im.height * s); palette(); }; im.src = URL.createObjectURL(f); };
+    function palette() {                                  // 12 main colours of the trace image become swatches
+      const d = rctx.getImageData(0, 0, SIZE, SIZE).data, bins = {};
+      for (let i = 0; i < d.length; i += 64) { if (d[i + 3] < 200) continue; const k = (d[i] >> 5) << 6 | (d[i + 1] >> 5) << 3 | (d[i + 2] >> 5); const b = bins[k] || (bins[k] = [0, 0, 0, 0]); b[0]++; b[1] += d[i]; b[2] += d[i + 1]; b[3] += d[i + 2]; }
+      const top = Object.values(bins).sort((a, b) => b[0] - a[0]).slice(0, 12), pal = ov.querySelector('#pbPal'); pal.innerHTML = '';
+      top.forEach(b => { const h = '#' + [b[1], b[2], b[3]].map(v => Math.round(v / b[0]).toString(16).padStart(2, '0')).join(''); const sw = document.createElement('div'); sw.style.cssText = 'width:22px;height:22px;border-radius:4px;border:1px solid #fff;background:' + h; sw.onclick = () => { col.value = h; }; pal.appendChild(sw); });
+    }
     ov.querySelector('#pbWhite').onclick = () => { snap(); const img = ctx.getImageData(0, 0, SIZE, SIZE), d = img.data; for (let i = 0; i < d.length; i += 4) if (d[i] > 240 && d[i + 1] > 240 && d[i + 2] > 240) d[i + 3] = 0; ctx.putImageData(img, 0, 0); };
     ov.querySelector('#pbSave').onclick = () => { const name = prompt('File name', 'kaito_pose_punch.png') || 'drawing.png'; cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name.endsWith('.png') ? name : name + '.png'; a.click(); }, 'image/png'); };
     ov.querySelector('#pbClose').onclick = () => { playing = false; ov.remove(); };
