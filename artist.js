@@ -78,7 +78,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       else for (const [k, re] of [['sakura', /sakura|cherry|blossom|japan|lantern|alley|old town/], ['mountain', /mountain|valley|road|highway|hills/], ['sunrise', /sunrise|sunset|dawn|golden/], ['night', /night|rooftop|moon|city/], ['day', /\bday\b|street|daylight|sunny|town/], ['forest', /forest|woods|trees|jungle/], ['room', /\broom\b|indoor|inside|house|home|dojo/]]) if (re.test(s)) { spec.bg = k; break; }
       if (/\brain|storm|drizzle/.test(s)) spec.rain = true; else if (/\bdry|clear sky|no rain/.test(s)) spec.rain = false;
       else if (spec.bg !== bg && spec.bg !== 'none') spec.rain = false;
-      if (/close ?up|zoom/.test(s)) spec.zoom = 2.2; else if (/wide|far/.test(s)) spec.zoom = 0.8;
+      if (/extreme close/.test(s)) { spec.zoom = 4.2; spec.fy = .25; } else if (/close ?up|zoom/.test(s)) spec.zoom = 2.2; else if (/wide|far/.test(s)) spec.zoom = 0.8;
       bg = spec.bg === 'none' ? bg : spec.bg; rain = spec.rain;
       // find characters in order of mention
       const names = [], seen = [];
@@ -179,23 +179,31 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     // ear + face
     circle(c, -.88, .12, .2, sk, o);
     shape(c, () => { c.moveTo(-.94, 0); c.bezierCurveTo(-.94, -1.12, .94, -1.12, .94, 0); c.bezierCurveTo(.94, .62, .4, 1.1, .12, 1.15); c.bezierCurveTo(-.3, 1.1, -.94, .64, -.94, 0); c.closePath(); }, sk, o, .13);
+    c.save(); c.beginPath(); c.moveTo(-.94, 0); c.bezierCurveTo(-.94, -1.12, .94, -1.12, .94, 0); c.bezierCurveTo(.94, .62, .4, 1.1, .12, 1.15); c.bezierCurveTo(-.3, 1.1, -.94, .64, -.94, 0); c.closePath(); c.clip();
+    c.fillStyle = LINE ? 'rgba(0,0,0,0)' : 'rgba(60,30,90,.2)'; c.fillRect(-1, -1.2, 2, .78); c.fillStyle = LINE ? 'rgba(0,0,0,0)' : 'rgba(60,30,90,.12)'; c.beginPath(); c.ellipse(.15, 1.0, .85, .45, 0, 0, 7); c.fill(); c.restore();   // shadow under the fringe and jaw
     // eyes (3/4 view, pushed toward the facing side)
     const eye = (x, y, w, h) => {
       c.save(); c.translate(x, y);
       if (face === 'closed' || face === 'laugh') { c.beginPath(); c.lineWidth = o * 1.4; c.lineCap = 'round'; c.strokeStyle = OL; if (face === 'laugh') { c.arc(0, .06, w * .8, Math.PI * 1.1, Math.PI * 1.9); } else { c.moveTo(-w * .8, 0); c.quadraticCurveTo(0, h * .6, w * .8, -h * .1); } c.stroke(); }
       else if (face === 'hurt') { c.beginPath(); c.lineWidth = o * 1.5; c.lineCap = 'round'; c.strokeStyle = OL; c.moveTo(-w * .7, -h * .5); c.lineTo(w * .6, 0); c.lineTo(-w * .7, h * .5); c.stroke(); }
-      else { const sc = face === 'shock' ? 1.18 : face === 'grit' ? .86 : 1;
-        c.beginPath(); c.ellipse(0, 0, w * sc, h * sc, 0, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = o * .9; c.strokeStyle = OL; c.stroke();
-        c.beginPath(); c.ellipse(w * .12, h * .05, w * (face === 'shock' ? .45 : .72) * sc, h * (face === 'shock' ? .5 : .88) * sc, 0, 0, 7); { const gr = c.createLinearGradient(0, -h, 0, h); gr.addColorStop(0, mix(d.eye, '#000000', .5)); gr.addColorStop(.55, d.eye); gr.addColorStop(1, lite(d.eye)); c.fillStyle = LINE ? '#fff' : gr; c.fill(); }
-        c.beginPath(); c.ellipse(w * .15, h * .08, w * .3 * sc, h * .42 * sc, 0, 0, 7); c.fillStyle = OL; c.fill();
-        c.beginPath(); c.arc(w * .02, -h * .25, w * .17, 0, 7); c.fillStyle = '#fff'; c.fill();
-        c.beginPath(); c.lineWidth = o * 2; c.lineCap = 'round'; c.strokeStyle = OL; c.arc(0, 0, w * sc * 1.02, Math.PI * 1.02, Math.PI * 1.98); c.stroke(); c.beginPath(); c.arc(w * .3, h * .3, w * .1, 0, 7); c.fillStyle = '#fff'; c.fill(); }
+      else { const sc = face === 'shock' ? 1.15 : face === 'grit' ? .88 : 1, ew = w * 1.15 * sc, eh = h * 1.05 * sc;
+        const eyePath = () => { c.moveTo(-ew, eh * .1); c.bezierCurveTo(-ew * .6, -eh * 1.15, ew * .7, -eh * 1.2, ew, -eh * .1); c.bezierCurveTo(ew * .6, eh * .85, -ew * .5, eh * .95, -ew, eh * .1); c.closePath(); };
+        c.beginPath(); eyePath(); c.fillStyle = '#fff'; c.fill();
+        c.save(); c.beginPath(); eyePath(); c.clip();
+        const ix = ew * .12, ir = eh * .86, gr = c.createLinearGradient(0, -ir, 0, ir); gr.addColorStop(0, mix(d.eye, '#000000', .55)); gr.addColorStop(.5, d.eye); gr.addColorStop(1, lite(d.eye));
+        c.beginPath(); c.ellipse(ix, 0, ir * .82, ir, 0, 0, 7); c.fillStyle = LINE ? '#fff' : gr; c.fill(); c.lineWidth = o * .8; c.strokeStyle = OL; c.stroke();
+        c.beginPath(); c.ellipse(ix + ir * .05, ir * .05, ir * .36, ir * .5, 0, 0, 7); c.fillStyle = OL; c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ix - ir * .3, -ir * .38, ir * .22, ir * .28, 0, 0, 7); c.fill(); c.beginPath(); c.arc(ix + ir * .35, ir * .42, ir * .11, 0, 7); c.fill();
+        c.fillStyle = 'rgba(30,20,60,.35)'; c.fillRect(-ew, -eh * 1.2, ew * 2, eh * .45); c.restore();
+        c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = OL; c.lineWidth = o * 2.6; c.beginPath(); c.moveTo(-ew, eh * .1); c.bezierCurveTo(-ew * .6, -eh * 1.15, ew * .7, -eh * 1.2, ew, -eh * .1); c.stroke();
+        c.lineWidth = o * 1.5; c.beginPath(); c.moveTo(ew, -eh * .1); c.lineTo(ew * 1.35, -eh * .38); c.stroke();
+        c.lineWidth = o * .7; c.beginPath(); c.moveTo(-ew * .8, eh * .3); c.bezierCurveTo(-ew * .4, eh * .95, ew * .5, eh * .95, ew * .85, eh * .2); c.stroke(); }
       c.restore(); };
-    eye(.12, .05, .2, .27); eye(.62, .06, .22, .3);
+    eye(.12, .22, .2, .27); eye(.62, .23, .22, .3);
     // brows
     const brow = (x, y, a, len) => { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(-len, 0); c.lineTo(len, 0); c.lineWidth = o * 1.5; c.lineCap = 'round'; c.strokeStyle = LINE ? OL : mix(hair, '#000000', .55); c.stroke(); c.restore(); };
     const ba = face === 'grit' ? .38 : face === 'sad' ? -.35 : face === 'hurt' ? .45 : face === 'shock' ? -.1 : 0;
-    brow(.12, -.34, ba, .24); brow(.64, -.35, -ba, .26);
+    brow(.12, -.14, ba, .24); brow(.64, -.15, -ba, .26);
     // mouth
     c.beginPath(); c.lineWidth = o * 1.3; c.lineCap = 'round'; c.strokeStyle = OL;
     if (face === 'laugh') { c.moveTo(.2, .55); c.quadraticCurveTo(.5, 1.05, .85, .55); c.closePath(); c.fillStyle = '#7a1f2e'; c.fill(); c.stroke(); c.beginPath(); c.arc(.52, .78, .13, 0, 7); c.fillStyle = '#ff8aa0'; c.fill(); }
@@ -212,7 +220,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       else if (v === 'f') { c.moveTo(.26, .62); c.lineTo(.78, .6); c.stroke(); c.beginPath(); c.moveTo(.32, .62); c.lineTo(.72, .6); c.lineTo(.7, .68); c.lineTo(.34, .7); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.stroke(); }
       else { c.ellipse(.52, .68, .15, .1, 0, 0, 7); c.fillStyle = dark; c.fill(); c.stroke(); } }
     else { c.moveTo(.28, .62); c.quadraticCurveTo(.5, .74, .76, .6); c.stroke(); }
-    c.beginPath(); c.moveTo(.42, .3); c.lineTo(.5, .4); c.lineTo(.42, .42); c.lineWidth = o; c.strokeStyle = shade(sk); c.stroke();   // nose
+    c.beginPath(); c.moveTo(.42, .46); c.lineTo(.5, .55); c.lineTo(.42, .57); c.lineWidth = o; c.strokeStyle = shade(sk); c.stroke();   // nose
     if (d.style === 'spiky') shape(c, poly(c, [[-.95, -.2], [-1.05, -.9], [-.6, -1.25], [-.4, -1.9], [.05, -1.4], [.35, -1.95], [.6, -1.35], [1.0, -1.4], [.9, -.7]]), mix(hair, '#000000', .18), o, .15);   // second hair layer for depth
     if (d.build === 'kid') { c.fillStyle = 'rgba(255,120,140,.35)'; c.beginPath(); c.ellipse(.3, .5, .2, .11, 0, 0, 7); c.fill(); }
     // front hair
@@ -419,7 +427,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
   A.render = function (cv, spec, W, H, t) {
     cv.width = W; cv.height = H; const c = cv.getContext('2d'); t = t || 0; c.clearRect(0, 0, W, H); LINE = !!spec.lineart; OL = '#111018'; if (LINE) { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); }
     const zoom = spec.zoom || 1;
-    c.save(); const f = spec.chars[0] ? spec.chars[0].x : .5; c.translate(W * .5, H * .5); c.scale(zoom, zoom); c.translate(-W * (zoom > 1 ? f : .5), -H * (zoom > 1 ? .36 : .5));
+    c.save(); const f = spec.chars[0] ? spec.chars[0].x : .5; c.translate(W * .5, H * .5); c.scale(zoom, zoom); c.translate(-W * (zoom > 1 ? f : .5), -H * (zoom > 1 ? (spec.fy || .36) : .5));
     const gy = LINE ? H * .8 : A.scene(c, W, H, spec, t), u = H / 1000;
     const act = spec.chars.some(ch => ['punch', 'kick', 'run', 'jump', 'windup'].includes(ch.pose)); if (act && !(spec.chars.length > 1 && !spec.chars.some(ch => ['punch', 'kick'].includes(ch.pose)))) A.speed(c, W, H, W * (spec.chars.length > 1 ? .5 : spec.chars[0].x), H * .5, t);
     spec.chars.slice().sort((a, b) => (A.pose(a.pose).lie ? 0 : 1) - (A.pose(b.pose).lie ? 0 : 1)).forEach(ch => A.drawChar(c, ch, ch.x * W, gy + H * .06, ch.dir, u, t));
