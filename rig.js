@@ -91,7 +91,7 @@ function pose(action, s, talking) {
     case 'shock': { const k = Math.min(1, s / 5); P.hv = 'head_shock'; P.y = -0.06 * Math.sin(k * Math.PI) * 1; P.rot = -0.12 * k; P.af = [0.9 * k, 0.3]; P.ab = [0.7 * k, 0.3]; P.x = -0.05 * k; break; }
     case 'talk': case 'stand': case 'idle': default: {
       P.rot = br; P.y = br * 0.5; { const kb = 0.5 + 0.5 * Math.sin(s / 10); P.f = [0.12, 0.1 + 0.1 * kb]; P.b = [-0.12, 0.1 + 0.1 * kb]; }
-      if (talking || action === 'talk') { P.af = [0.7 + 0.45 * Math.sin(s / 5), 1.1 + 0.5 * Math.sin(s / 3.7)]; P.ab = [0.15, 0.4]; P.head = Math.sin(s / 6) * 0.04; if (action === 'talk') P.hv = 'head_talk'; }
+      if (talking || action === 'talk') { P.af = [0.7 + 0.45 * Math.sin(s / 5), 1.1 + 0.5 * Math.sin(s / 3.7)]; P.ab = [0.15, 0.4]; P.head = Math.sin(s / 6) * 0.04; P.hv = (Math.sin(s * 1.7) + Math.sin(s * 0.9 + 1) > -0.2) ? 'head_talk' : null; }   // lip-sync: mouth flaps on a speech-like rhythm
       else { P.af = [0.08 + br, 0.25]; P.ab = [-0.03, 0.2]; }
       break; }
   }

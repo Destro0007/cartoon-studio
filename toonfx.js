@@ -273,11 +273,13 @@ TF.render = function (scene, frame) {
   if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.22) + ')'; ctx.fillRect(0, 0, W, H); flash--; }
 };
 
+function cue(n) { try { if (typeof _tmAudio !== 'undefined' && !_tmAudio.sfx) return; if (root.SFXLibrary) root.SFXLibrary.play(n); } catch (e) {} }
 function c_render(scene, frame, fps, g, s, fx0, fy0, roll, blur, cam) {
   const t = frame / fps;
   // fire timed events
   (scene.events || []).forEach((e, i) => {
-    if (!fired[i] && t >= e.t) {
+    if (e.type === 'impact' && !fired['w' + i] && t >= e.t - 0.17) { fired['w' + i] = true; cue('whoosh'); }
+    if (!fired[i] && t >= e.t) { if (e.type === 'impact') cue(e.dizzy ? 'thud' : 'impact');
       fired[i] = true;
       const ch = charByName(scene, e.who), ex = ch ? chX(scene, ch, frame, fps) : W / 2;
       if (e.type === 'impact' && ch) { burst(ex, g - 70, scene.setting, e.dizzy); if (scene.act === 'fight' || scene.hits) bigImpact(ex, g - 110, g); }

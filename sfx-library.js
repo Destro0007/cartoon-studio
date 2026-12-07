@@ -60,6 +60,8 @@ const SFX = {
     src.start(); src.stop(ac.currentTime + 0.15);
   },
 
+  thud() { const ac = getACtx(); const o = osc(ac, 'sine', 90, 0.3, 0.9); o.osc.frequency.exponentialRampToValueAtTime(40, ac.currentTime + 0.3); o.osc.start(); o.osc.stop(ac.currentTime + 0.3); SFX.impact(); },
+
   // ⚔️ Sword whoosh
   swordWhoosh() {
     const ac = getACtx();
