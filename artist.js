@@ -126,7 +126,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     s.chars.forEach(c => {
       const ca = a.chars.find(x => x.name === c.name), cb = b.chars.find(x => x.name === c.name); if (!ca || !cb) return;
       const va = A.pose(ca.pose), vb = A.pose(cb.pose); c.vec = va.v.map((v, i) => v + (vb.v[i] - v) * e);
-      c.x = ca.x + (cb.x - ca.x) * e; c.dir = t < 0.5 ? ca.dir : cb.dir; c.pose = t < 0.5 ? ca.pose : cb.pose;
+      c.pa = ca.pose; c.pb = cb.pose; c.e = e; c.x = ca.x + (cb.x - ca.x) * e; c.dir = t < 0.5 ? ca.dir : cb.dir; c.pose = t < 0.5 ? ca.pose : cb.pose;
     });
     s.zoom = a.zoom + (b.zoom - a.zoom) * e; return s;
   };
@@ -306,11 +306,15 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     if (ar && !LINE && !ch.noArt) {                                         // real drawing available: use it
       const dH = (CH[ch.name] || CH.hero).H * u, k = dH / (stArt ? stArt.h : ar.h), bob = key === 'stand' ? Math.sin(t / 6) * .006 * dH : 0, lift = ch.pose === 'jump' ? dH * .08 : 0;
       c.save(); c.translate(x, gy); c.scale(dir, 1); c.beginPath(); c.ellipse(0, 0, ar.w * k * .32, dH * .03, 0, 0, 7); c.fillStyle = 'rgba(10,8,30,.28)'; c.fill();
-      let rot = 0, sx = 0, sy = 0, sc = 1; if (!own) { const P = ch.pose, w6 = Math.sin(t / 3);
+      const xf = P => { let rot = 0, sx = 0, sy = 0, sc = 1; const w6 = Math.sin(t / 3);
         if (P === 'punch') { rot = .1; sx = dH * .06; } else if (P === 'windup') { rot = -.1; sx = -dH * .03; } else if (P === 'kick') { rot = -.14; sx = dH * .04; sy = -dH * .02; } else if (P === 'block') { rot = -.05; sx = -dH * .02; }
         else if (P === 'hit') { rot = -.2; sx = -dH * .05 + w6 * dH * .01; } else if (P === 'fall') { rot = -1.45; sx = -dH * .25; } else if (P === 'jump') { sy = -dH * .12; } else if (P === 'run') { rot = .12; sy = -Math.abs(w6) * dH * .03; sx = w6 * dH * .01; }
-        else if (P === 'walk') { sy = -Math.abs(Math.sin(t / 4)) * dH * .012; rot = Math.sin(t / 4) * .02; } else if (P === 'laugh') { sy = -Math.abs(Math.sin(t / 2.5)) * dH * .03; rot = Math.sin(t / 2.5) * .03; } else if (P === 'shock') { sc = 1.05; sy = -dH * .02; } else if (P === 'sad') { rot = .05; sc = .985; } else if (P === 'wave') { rot = Math.sin(t / 3) * .03; } else if (P === 'guard') { rot = .03; sy = Math.sin(t / 3) * dH * .006; } }
-      c.translate(sx, sy); c.rotate(rot); c.scale(sc, sc); c.drawImage(ar.cv, -ar.w * k / 2, -ar.h * k - lift + bob, ar.w * k, ar.h * k); c.restore(); return; }
+        else if (P === 'walk') { sy = -Math.abs(Math.sin(t / 4)) * dH * .012; rot = Math.sin(t / 4) * .02; } else if (P === 'laugh') { sy = -Math.abs(Math.sin(t / 2.5)) * dH * .03; rot = Math.sin(t / 2.5) * .03; } else if (P === 'shock') { sc = 1.05; sy = -dH * .02; } else if (P === 'sad') { rot = .05; sc = .985; } else if (P === 'wave') { rot = Math.sin(t / 3) * .03; } else if (P === 'guard') { rot = .03; sy = Math.sin(t / 3) * dH * .006; } else if (P === 'talk') { sy = -Math.abs(Math.sin(t / 2)) * dH * .008; }
+        return [rot, sx, sy, sc]; };
+      let X = xf(ch.pose); if (!own && ch.pa && ch.pb) { const A1 = xf(ch.pa), B1 = xf(ch.pb); X = A1.map((v, i) => v + (B1[i] - v) * ch.e); } if (own) X = [0, 0, 0, 1]; const [rot, sx, sy, sc] = X;
+      c.translate(sx, sy); c.rotate(rot); c.scale(sc, sc);
+      const oa = ch.pa && ch.pb && ch.pa !== ch.pb ? [A.art[ch.name + '_' + (ARTMAP[ch.pa] || 'stand')], A.art[ch.name + '_' + (ARTMAP[ch.pb] || 'stand')]] : null;
+      if (oa && oa[0] && oa[1] && oa[0] !== oa[1]) { for (const [im, al] of [[oa[0], 1 - ch.e], [oa[1], ch.e]]) { c.globalAlpha = al; c.drawImage(im.cv, -im.w * k / 2, -im.h * k - lift + bob, im.w * k, im.h * k); } c.globalAlpha = 1; } else c.drawImage(ar.cv, -ar.w * k / 2, -ar.h * k - lift + bob, ar.w * k, ar.h * k); c.restore(); return; }
     const def = ch.def || CH[ch.name] || CH.hero, H = def.H * u, ol = Math.max(1.6, H * .0075), pv = ch.vec ? { v: ch.vec, face: A.pose(ch.pose).face, lie: A.pose(ch.pose).lie, air: A.pose(ch.pose).air } : A.pose(ch.pose);
     const face = ch.face || pv.face, j = skeleton(def, pv.v, pv.lie, pv.air, H), big = def.build === 'big', kid = def.build === 'kid';
     const aw = H * (big ? .1 : kid ? .07 : .058), lw = H * (big ? .12 : kid ? .085 : .075), sw = H * (big ? .3 : kid ? .19 : .21), ww = H * (big ? .22 : kid ? .17 : .15);
