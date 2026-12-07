@@ -58,4 +58,13 @@
   TL.apply = function (p) { const A = G.ToonArtist; if (!A || !A.CH) return false; A.CH[p.name] = { H: H[p.build] || 620, build: p.build, skin: p.skin, hair: p.hair, style: 'spiky', eye: p.vivid[1] || '#4aa8e8', top: p.top, trim: p.trim, pants: p.pants, boots: p.boots, learned: true }; return true; };
   TL.applyAll = () => TL.list().forEach(TL.apply);
   TL.summary = p => p.name + ': hair ' + p.hair + ', top ' + p.top + ', pants ' + p.pants + ', boots ' + p.boots + ', outline ' + p.outline + ', ' + p.heads + ' heads tall, ' + p.build + ' build, seen ' + (p.count || 1) + ' picture(s)';
+
+  // ---- automatic learning: no button. Any picture the person opens, drops, pastes or picks in the app is studied quietly. ----
+  const nameOf = f => ((f && f.name) || 'learned').replace(/\.[a-z0-9]+$/i, '').replace(/[^a-z0-9]+/gi, '').toLowerCase().slice(0, 14) || 'learned';
+  const toast = (m) => { try { const d = document.createElement('div'); d.textContent = m; d.style.cssText = 'position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#101830e6;color:#fff;padding:8px 14px;border-radius:14px;font:13px system-ui;z-index:99999;max-width:86%;text-align:center'; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); } catch (e) {} };
+  TL.auto = async function (files) { let n = 0; for (const f of files) { if (!/^image\//.test(f.type || '')) continue; try { const p = await TL.learn(f, nameOf(f)); n++; if (n === 1) toast('Learned "' + p.name + '" — use the name in your story'); } catch (e) {} } };
+  document.addEventListener('change', e => { const t = e.target; if (t && t.type === 'file' && t.files && t.files.length) TL.auto([...t.files]); }, true);
+  document.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) TL.auto([...e.dataTransfer.files]); }, true);
+  document.addEventListener('paste', e => { const fs = [...((e.clipboardData && e.clipboardData.files) || [])]; if (fs.length) TL.auto(fs); }, true);
+  window.addEventListener('load', () => setTimeout(TL.applyAll, 300));
 })(window);
