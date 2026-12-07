@@ -825,6 +825,38 @@ c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-irx * .34, -ir * .36, irx * .27,
     c.restore();
   };
 
+
+  // =====================================================================================================
+  // FACE PART SLOTS. Each part lives in its own function so specialists can work in parallel without conflicts.
+  // Coordinates: frontGirl space (fractions of body height, y UP, origin on the ground at the body centre);
+  // the face spans x -0.064..0.064, chin y~0.86, hairline y~0.97; the eyes sit at y~0.904 (x +-0.0285), brows y~0.929.
+  // The whole head is drawn inside a 1.2x scale about the neck, so just draw in those coordinates.
+  // =====================================================================================================
+
+  // ---- SLOT face: head/face shape, jaw, cheeks, skin shading ----
+  A.drawFaceBase = function (c, o) {
+    c.save(); c.lineJoin = c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-.064, .95); c.bezierCurveTo(-.066, .9, -.05, .876, -.022, .864); c.bezierCurveTo(-.01, .86, .01, .86, .022, .864); c.bezierCurveTo(.05, .876, .066, .9, .064, .95); c.bezierCurveTo(.052, .99, -.052, .99, -.064, .95); c.closePath();
+    c.fillStyle = o.skin; c.fill(); c.lineWidth = .0028; c.strokeStyle = o.ink; c.stroke(); c.restore();
+  };
+
+
+  // ---- SLOT nose ----
+  A.drawNose = function (c, o) {
+    c.save(); c.lineCap = 'round'; c.strokeStyle = 'rgba(150,80,80,.7)'; c.lineWidth = .0014; c.beginPath(); c.moveTo(-.004, .893); c.quadraticCurveTo(0, .889, .004, .893); c.stroke(); c.restore();
+  };
+
+
+  // ---- SLOT mouth (o.expr: neutral|happy|angry|sad|shock; o.t seconds for optional talking animation) ----
+  A.drawMouth = function (c, o) {
+    c.save(); c.lineCap = 'round';
+    if (o.expr === 'happy') { c.beginPath(); c.moveTo(-.014, .875); c.quadraticCurveTo(0, .858, .014, .875); c.quadraticCurveTo(0, .879, -.014, .875); c.fillStyle = '#8a2a3a'; c.fill(); c.lineWidth = .0016; c.strokeStyle = o.ink; c.stroke(); }
+    else if (o.expr === 'shock') { c.beginPath(); c.ellipse(0, .871, .0055, .0075, 0, 0, 7); c.fillStyle = '#8a2a3a'; c.fill(); }
+    else { c.strokeStyle = '#b5555a'; c.lineWidth = .0022; c.beginPath(); c.moveTo(-.012, .874); c.quadraticCurveTo(0, .869, .012, .874); c.stroke(); }
+    c.restore();
+  };
+
+
   A.frontGirl = function (c, cx, gy, S, o) {
     o = o || {}; const hair = o.hair || '#c98558', hairSh = shade(hair, .22), hairHi = lite(hair), eye = o.eye || '#2aa6a0', skin = o.skin || '#fbdcc8', skinSh = shade(skin, .12),
       navy = o.top || '#232c4c', navySh = shade(navy, .3), gold = '#d9a74a', skirt = o.skirt || '#5b2a44', sock = '#18181f', shoe = '#5c2a1d', ink = '#17121a', L = .0032;
@@ -839,16 +871,14 @@ c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-irx * .34, -ir * .36, irx * .27,
     if (K.back) { A.drawBackBody(c, K, hair); c.restore(); return; }
     // head (slightly enlarged for anime proportions)
     c.save(); c.translate(0, .862); c.scale(1.2, 1.2); c.translate(0, -.862);
-    P([[-.064, .95], [-.066, .9, -.05, .876, -.022, .864], [-.01, .86, .01, .86, .022, .864], [.05, .876, .066, .9, .064, .95], [.052, .99, -.052, .99, -.064, .95]]); F(skin);
+    A.drawFaceBase(c, { skin: skin, skinSh: skinSh, ink: ink, expr: o.expr || 'neutral', t: o.t || 0 });
     // eyes + brows (A.drawEye / A.drawBrow), optional o.expr and o.t (seconds) for blinking every ~3 s
     { const ex = o.expr || 'neutral', tt = o.t || 0, ph = tt % 3, bl = o.blink != null ? o.blink : (ph > 2.8 ? Math.max(0, 1 - Math.abs(ph - 2.9) / .1) : 0), lx = o.lookX || 0, ly = o.lookY || 0, bc = mix(hair, '#1a0e08', .35);
       for (const sd of ['L', 'R']) { const sg = sd === 'R' ? 1 : -1;
         A.drawEye(c, sg * .0285, .904, .0178, .0205, { side: sd, iris: eye, expr: ex, lookX: lx, lookY: ly, blink: bl, lw: .0013, up: true, ink: ink });
         A.drawBrow(c, sg * .029, .929, .0165, { side: sd, expr: ex, color: bc, thick: .0024, up: true }); } }
-    // mouth by expression
-    if (o.expr === 'happy') { c.beginPath(); c.moveTo(-.014, .875); c.quadraticCurveTo(0, .858, .014, .875); c.quadraticCurveTo(0, .879, -.014, .875); c.fillStyle = '#8a2a3a'; c.fill(); c.lineWidth = .0016; c.strokeStyle = ink; c.stroke(); }
-    if (o.expr === 'shock') { c.beginPath(); c.ellipse(0, .871, .0055, .0075, 0, 0, 7); c.fillStyle = '#8a2a3a'; c.fill(); }
-    c.strokeStyle = 'rgba(150,80,80,.7)'; c.lineWidth = .0014; c.beginPath(); c.moveTo(-.004, .893); c.quadraticCurveTo(0, .889, .004, .893); c.stroke(); c.strokeStyle = '#b5555a'; c.lineWidth = .0022; c.beginPath(); c.moveTo(-.012, .874); c.quadraticCurveTo(0, .869, .012, .874); c.stroke();
+    A.drawNose(c, { skin: skin, skinSh: skinSh, ink: ink, expr: o.expr || 'neutral' });
+    A.drawMouth(c, { skin: skin, ink: ink, expr: o.expr || 'neutral', t: o.t || 0 });
     A.drawHairFront(c, Object.assign({}, o, { hair: hair }));
     c.restore(); c.restore();
   };
