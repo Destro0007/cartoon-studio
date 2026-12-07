@@ -306,13 +306,14 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     const key = ARTMAP[ch.pose] || 'stand', stArt = A.art[ch.name + '_stand'], own = A.art[ch.name + '_' + key], ar = own || stArt;     // only a standing drawing? animate it by moving the whole body
     if (ar && !LINE && !ch.noArt) {                                         // real drawing available: use it
       const dH = (CH[ch.name] || CH.hero).H * u, k = dH / (stArt ? stArt.h : ar.h), bob = key === 'stand' ? Math.sin(t / 6) * .006 * dH : 0, lift = ch.pose === 'jump' ? dH * .08 : 0;
-      c.save(); c.translate(x, gy); c.scale(dir, 1); c.beginPath(); c.ellipse(0, 0, ar.w * k * .32, dH * .03, 0, 0, 7); c.fillStyle = 'rgba(10,8,30,.28)'; c.fill();
+      c.save(); c.translate(x, gy); c.scale(dir, 1);
       const xf = P => { let rot = 0, sx = 0, sy = 0, sc = 1; const w6 = Math.sin(t / 3);
         if (P === 'punch') { rot = .1; sx = dH * .06; } else if (P === 'windup') { rot = -.1; sx = -dH * .03; } else if (P === 'kick') { rot = -.14; sx = dH * .04; sy = -dH * .02; } else if (P === 'block') { rot = -.05; sx = -dH * .02; }
         else if (P === 'hit') { rot = -.2; sx = -dH * .05 + w6 * dH * .01; } else if (P === 'fall') { rot = -1.45; sx = -dH * .25; } else if (P === 'jump') { sy = -dH * .12; } else if (P === 'run') { rot = .12; sy = -Math.abs(Math.sin(t / 1.1)) * dH * .04; sx = t * dH * .028; }
         else if (P === 'walk') { sy = -Math.abs(Math.sin(t / 1.6)) * dH * .016; rot = Math.sin(t / 1.6) * .035; sx = t * dH * .011; } else if (P === 'laugh') { sy = -Math.abs(Math.sin(t / 2.5)) * dH * .03; rot = Math.sin(t / 2.5) * .03; } else if (P === 'shock') { sc = 1.05; sy = -dH * .02; } else if (P === 'sad') { rot = .05; sc = .985; } else if (P === 'wave') { rot = Math.sin(t / 3) * .03; } else if (P === 'guard') { rot = .03; sy = Math.sin(t / 3) * dH * .006; } else if (P === 'talk') { sy = -Math.abs(Math.sin(t / 2)) * dH * .008; }
         return [rot, sx, sy, sc]; };
       const anim = !own || (key === 'stand' && ch.pose !== 'stand'); let X = xf(ch.pose); if (anim && ch.pa && ch.pb) { const A1 = xf(ch.pa), B1 = xf(ch.pb); X = A1.map((v, i) => v + (B1[i] - v) * ch.e); } if (!anim) X = [0, 0, 0, 1]; const [rot, sx, sy, sc] = X;
+      c.beginPath(); c.ellipse(sx, 0, ar.w * k * .32 * Math.max(.5, 1 + sy / dH * 2), dH * .03, 0, 0, 7); c.fillStyle = 'rgba(10,8,30,.28)'; c.fill();
       c.translate(sx, sy); c.rotate(rot); c.scale(sc, sc);
       const oa = ch.pa && ch.pb && ch.pa !== ch.pb ? [A.art[ch.name + '_' + (ARTMAP[ch.pa] || 'stand')], A.art[ch.name + '_' + (ARTMAP[ch.pb] || 'stand')]] : null;
       if (oa && oa[0] && oa[1] && oa[0] !== oa[1]) { for (const [im, al] of [[oa[0], 1 - ch.e], [oa[1], ch.e]]) { c.globalAlpha = al; c.drawImage(im.cv, -im.w * k / 2, -im.h * k - lift + bob, im.w * k, im.h * k); } c.globalAlpha = 1; } else c.drawImage(ar.cv, -ar.w * k / 2, -ar.h * k - lift + bob, ar.w * k, ar.h * k); c.restore(); return; }
