@@ -15,7 +15,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
   const COLORS = A.COLORS = { red: '#d6303a', blue: '#3a7bd5', green: '#3fae5a', yellow: '#f2c230', orange: '#ff8a1f', pink: '#e8527a', purple: '#6b4bb8', white: '#f4f4f4', black: '#23233a', silver: '#dfe6f5', grey: '#8a8fa0', gray: '#8a8fa0', brown: '#7a5238', teal: '#3fd0c0', gold: '#e0b84a', blonde: '#f2d36b', cyan: '#3fd0e0', navy: '#27306a' };
   // ---------- characters (recipes) ----------
   const CH = {
-    aryan: { H: 585, build: 'slim', skin: '#a86d4f', hair: '#101116', style: 'spiky', eye: '#3b241a', top: '#a92f36', trim: '#651d26', pants: '#202126', boots: '#17191e', hoodie: true },
+    aryan: { H: 585, build: 'slim', skin: '#a86d4f', hair: '#101116', style: 'spiky', eye: '#3b241a', top: '#a92f36', trim: '#651d26', pants: '#202126', boots: '#17191e', hoodie: true, scar: true, bruise: true },
     raghav: { H: 700, build: 'big', skin: '#b07a58', hair: '#3a2618', style: 'spiky', eye: '#3a2418', top: '#16161b', trim: '#8a8d96', pants: '#3a5a8a', boots: '#141418', coat: true },
     dev: { H: 640, build: 'slim', skin: '#c99672', hair: '#14141a', style: 'bob', eye: '#2a2018', top: '#8a8d96', trim: '#6c6f78', pants: '#23232c', boots: '#eeeeee', hoodie: true },
     kabir: { H: 540, build: 'big', skin: '#b07a58', hair: '#1b1612', style: 'spiky', eye: '#2a2018', top: '#2f5a3a', trim: '#24442c', pants: '#18181c', boots: '#5a3d2a', coat: true },
@@ -208,6 +208,8 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     const brow = (x, y, a, len) => { c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.moveTo(-len, 0); c.lineTo(len, 0); c.lineWidth = o * 1.5; c.lineCap = 'round'; c.strokeStyle = LINE ? OL : mix(hair, '#000000', .55); c.stroke(); c.restore(); };
     const ba = face === 'grit' ? .38 : face === 'sad' ? -.35 : face === 'hurt' ? .45 : face === 'shock' ? -.1 : 0;
     brow(.12, -.14, ba, .24); brow(.64, -.15, -ba, .26);
+    if (d.scar) { c.save(); c.strokeStyle = LINE ? OL : '#d9a58a'; c.lineWidth = o * .9; c.lineCap = 'round'; c.beginPath(); c.moveTo(-.02, -.34); c.lineTo(.2, -.2); c.stroke(); c.lineWidth = o * .5; c.strokeStyle = '#7a4a38'; for (const k of [.3, .55, .8]) { c.beginPath(); c.moveTo(-.02 + .22 * k - .03, -.34 + .14 * k - .03); c.lineTo(-.02 + .22 * k + .03, -.34 + .14 * k + .04); c.stroke(); } c.restore(); }
+    if (d.bruise) { c.save(); c.globalAlpha = .55; c.fillStyle = '#6b3f66'; c.beginPath(); c.ellipse(.86, .62, .13, .1, .3, 0, 7); c.fill(); c.fillStyle = '#9a8a3a'; c.globalAlpha = .4; c.beginPath(); c.ellipse(.9, .66, .08, .06, .3, 0, 7); c.fill(); c.restore(); }
     // mouth
     c.beginPath(); c.lineWidth = o * 1.3; c.lineCap = 'round'; c.strokeStyle = OL;
     if (face === 'laugh') { c.moveTo(.2, .55); c.quadraticCurveTo(.5, 1.05, .85, .55); c.closePath(); c.fillStyle = '#7a1f2e'; c.fill(); c.stroke(); c.beginPath(); c.arc(.52, .78, .13, 0, 7); c.fillStyle = '#ff8aa0'; c.fill(); }
@@ -234,8 +236,8 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       shape(c, () => { c.moveTo(-.95, 0); c.bezierCurveTo(-1.15, .6, -1.0, 1.1, -.7, 1.2); c.lineTo(-.5, .5); c.lineTo(-.55, 0); c.closePath(); }, hair, o, .15); }
     { c.strokeStyle = LINE ? OL : mix(hair, '#000000', .45); c.lineWidth = o * .8; c.lineCap = 'round';        // ink strands inside the hair
       const tips = d.style === 'spiky' ? [[-.8, -1.4], [-.3, -1.55], [.2, -1.2], [.55, -1.45], [.9, -1.0]] : [[-.7, -1.2], [-.2, -1.35], [.3, -1.3], [.8, -1.0]];
-      c.save(); c.strokeStyle = LINE ? 'rgba(0,0,0,0)' : lite(hair); c.lineWidth = o * 1.3; [[-.55, -1.0, -.1, -1.22], [.1, -1.05, .5, -1.18]].forEach(h => { c.beginPath(); c.moveTo(h[0], h[1]); c.quadraticCurveTo((h[0] + h[2]) / 2, h[1] - .25, h[2], h[3]); c.stroke(); }); c.restore();
-      tips.forEach(p => { c.beginPath(); c.moveTo(p[0] * .5, -.15); c.quadraticCurveTo(p[0] * .75 - .1, p[1] * .55, p[0], p[1] * .92); c.stroke(); }); }
+      c.save(); c.strokeStyle = LINE ? 'rgba(0,0,0,0)' : (((h) => (.299 * parseInt(h.substr(1, 2), 16) + .587 * parseInt(h.substr(3, 2), 16) + .114 * parseInt(h.substr(5, 2), 16)) < 70)(hair) ? '#3c4c78' : lite(hair)); c.lineWidth = o * 1.3; [[-.55, -1.0, -.1, -1.22], [.1, -1.05, .5, -1.18]].forEach(h => { c.beginPath(); c.moveTo(h[0], h[1]); c.quadraticCurveTo((h[0] + h[2]) / 2, h[1] - .25, h[2], h[3]); c.stroke(); }); c.restore();
+      tips.forEach(p => { c.beginPath(); c.moveTo(p[0] * .5, -.66); c.quadraticCurveTo(p[0] * .75 - .1, p[1] * .55, p[0], p[1] * .92); c.stroke(); }); }
     if (d.goggles) { c.beginPath(); c.moveTo(-1.0, -.62); c.quadraticCurveTo(0, -1.1, 1.05, -.6); c.lineWidth = .3; c.strokeStyle = OL; c.stroke(); c.lineWidth = .18; c.strokeStyle = '#34304a'; c.stroke(); circle(c, .05, -1.05, .42, '#3fd0c0', o); circle(c, .75, -.95, .36, '#3fd0c0', o); c.beginPath(); c.arc(-.05, -1.15, .12, 0, 7); c.fillStyle = '#fff'; c.fill(); }
     c.restore();
   }
@@ -392,6 +394,18 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
         c.beginPath(); c.moveTo(ab0[0], ab0[1]); c.lineTo(ab1[0], ab1[1]); c.stroke();
         const sb = [P(j.hip, nx, -ww * .6, u0, -H * .028), P(j.hip, nx, ww * .6, u0, -H * .028), P(j.hip, nx, ww * .6, u0, H * .028), P(j.hip, nx, -ww * .6, u0, H * .028)]; shape(c, poly(c, sb), def.sash, ol, 3);       // sash + knot + tails
         const kn = P(j.hip, nx, ww * .45, u0, H * .005); circle(c, kn[0], kn[1], H * .02, def.sash, ol * .8); shape(c, poly(c, [[kn[0], kn[1]], [kn[0] + H * .03, kn[1] + H * .1 + Math.sin(t / 5) * H * .01], [kn[0] + H * .06, kn[1] + H * .09], [kn[0] + H * .025, kn[1]]]), def.sash, ol * .8, 3); }
+      else if (def.hoodie) {                                                       // hoodie: hood, drawstrings, kangaroo pocket, ribbed waist, wrinkles, faded hem
+        const sh1 = shade(def.top), dk = def.trim || shade(def.top), ink2 = LINE ? OL : dk, nk = cen(1, 0);
+        shape(c, poly(c, [[nk[0] - sw * .34, nk[1] + H * .012], [nk[0] - sw * .22, nk[1] - H * .028], [nk[0] + sw * .22, nk[1] - H * .028], [nk[0] + sw * .34, nk[1] + H * .012], [nk[0] + sw * .2, nk[1] + H * .05], [nk[0] - sw * .2, nk[1] + H * .05]]), sh1, ol * .8, sw * .04);   // hood resting behind the neck
+        c.lineCap = 'round'; c.strokeStyle = LINE ? OL : '#e9e4dc'; c.lineWidth = ol * .9;
+        for (const sg of [-1, 1]) { const a0 = cen(.96, sg * sw * .08), a1 = cen(.66 - (sg > 0 ? .06 : 0), sg * sw * .1 + sg * sw * .02); c.beginPath(); c.moveTo(a0[0], a0[1]); c.lineTo(a1[0], a1[1]); c.stroke(); circle(c, a1[0], a1[1], H * .006, LINE ? '#fff' : '#e9e4dc', ol * .5); }   // two drawstrings
+        const pL = cen(.5, -sw * .3), pR = cen(.5, sw * .3), qL = cen(.16, -sw * .36), qR = cen(.16, sw * .36);
+        shape(c, poly(c, [pL, pR, qR, qL]), mix(def.top, '#000000', .1), ol * .8, sw * .03);                  // big front pocket
+        c.strokeStyle = ink2; c.lineWidth = ol * .8; for (const f of [.3, .7]) { const m0 = pL.map((v, i) => v + (qL[i] - v) * .06), m1 = qL.map((v, i) => v + (pL[i] - v) * .06); const e0 = [pL[0] + (pR[0] - pL[0]) * f, pL[1] + (pR[1] - pL[1]) * f], e1 = [qL[0] + (qR[0] - qL[0]) * (f > .5 ? .92 : .08), qL[1] + (qR[1] - qL[1]) * (f > .5 ? .92 : .08)]; if (f > .5) { c.beginPath(); c.moveTo(pR[0] + (qR[0] - pR[0]) * .05, pR[1] + (qR[1] - pR[1]) * .05); c.lineTo(pR[0] + (qR[0] - pR[0]) * .3, pR[1] + (qR[1] - pR[1]) * .3); c.stroke(); } }
+        const rb = [P(j.hip, nx, -ww * .56, u0, -H * .004), P(j.hip, nx, ww * .56, u0, -H * .004), P(j.hip, nx, ww * .54, u0, H * .03), P(j.hip, nx, -ww * .54, u0, H * .03)]; shape(c, poly(c, rb), shade(def.top), ol * .8, 3);                    // ribbed waist
+        c.strokeStyle = ink2; c.lineWidth = ol * .5; for (let k = -5; k <= 5; k++) { const a = P(j.hip, nx, ww * k * .1, u0, -H * .002), b = P(j.hip, nx, ww * k * .1, u0, H * .028); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+        c.strokeStyle = ink2; c.lineWidth = ol * .7; for (const [m, o2] of [[.78, -.4], [.7, .35], [.34, -.45], [.28, .4]]) { const a = cen(m, o2 * sw), b = cen(m - .07, o2 * sw * 1.2 - sw * .12); c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo((a[0] + b[0]) / 2 + sw * .05, (a[1] + b[1]) / 2, b[0], b[1]); c.stroke(); }   // fabric wrinkles
+        const fh = [P(j.hip, nx, -ww * .54, u0, H * .022), P(j.hip, nx, ww * .54, u0, H * .022), P(j.hip, nx, ww * .5, u0, H * .03), P(j.hip, nx, -ww * .5, u0, H * .03)]; c.fillStyle = LINE ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,.12)'; c.beginPath(); c.moveTo(fh[0][0], fh[0][1]); for (let q = 1; q < 4; q++) c.lineTo(fh[q][0], fh[q][1]); c.closePath(); c.fill(); }   // faded hem
       else if (def.top) {                                                          // jacket: zipper, collar, pocket
         const z0 = cen(.96, sw * .1), z1 = cen(.05, sw * .1); c.beginPath(); c.moveTo(z0[0], z0[1]); c.lineTo(z1[0], z1[1]); c.lineWidth = ol; c.strokeStyle = OL; c.stroke(); c.setLineDash([H * .006, H * .008]); c.strokeStyle = LINE ? OL : '#f4f4f4'; c.lineWidth = ol * .7; c.stroke(); c.setLineDash([]);
         const cl = cen(1, 0); shape(c, poly(c, [[cl[0] - sw * .3, cl[1] + H * .01], [cl[0] + sw * .3, cl[1] + H * .01], [cl[0] + sw * .22, cl[1] + H * .05], [cl[0] - sw * .22, cl[1] + H * .05]]), mix(def.top, '#ffffff', .25), ol * .8, 3);
@@ -702,7 +716,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     if (!lineMode) { const pg = c.createRadialGradient(-W * .95, Hh * .2, 0, -W * .95, Hh * .2, W * .4); pg.addColorStop(0, 'rgba(255,150,160,.45)'); pg.addColorStop(1, 'rgba(255,150,160,0)'); c.fillStyle = pg; c.fillRect(-W * 1.3, -Hh, W * 1.2, Hh * 2); }
     // iris
     const ir = Hh * (ex === 'shock' ? .98 : 1.1), irx = ir * .88, ix = lookX * W * .3 + W * .02, iy = lookY * Hh * .3 + Hh * .06;
-    const dark = mix(iris, '#03080f', .72), mid = iris, sat = mix(iris, '#12e0e8', .3), light = lite(mix(iris, '#ffffff', .25));
+    const dark = mix(iris, '#03080f', .72), mid = iris, sat = mix(iris, (() => { const h = String(iris).replace('#', ''), v = [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16) || 0), l = .299 * v[0] + .587 * v[1] + .114 * v[2]; return l > 120 ? '#12e0e8' : '#c98a4a'; })(), .3), light = lite(mix(iris, '#ffffff', .25));
     c.save(); c.translate(ix, iy); c.beginPath(); c.ellipse(0, 0, irx, ir, 0, 0, 7); c.clip();
     if (lineMode) { c.fillStyle = '#fff'; c.fillRect(-irx, -ir, irx * 2, ir * 2); }
     else {
