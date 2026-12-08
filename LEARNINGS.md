@@ -51,3 +51,7 @@
 - Palette of 3-8 swatches; 4 "suit detail" close-ups; 4 accessory/prop cut-outs on plain background.
 - Style range: flat anime (Elias, Kairo, Jae-Hyun), painterly (Kael, Silas), 3D-cartoon (Lila Hart). All are AI-rendered pictures, not vectors.
 - Takeaway for our pipeline: one character = spec (signature + palette) -> turnaround + 4 expressions + pose set, all generated from the same reference with the same prompt skeleton; layout is a data record, so code can assemble the sheet.
+
+## Character library (parts/library.json, 33 records)
+Each of the 34 uploaded sheets (Kaelthar appears twice) is now a code record: id, name, role, mood, signature trait, type, style, palette, hair colour+style, skin, eye, outfit, props, expressions. buildlib.js maps a record to AnimePartsLib portrait params and renders parts/lib/<id>.svg (22 humanoids with hair; armour, beast and creature characters have no portrait yet).
+Honest result: colour, hair colour/shape, skin, beard and scar carry over, but every face is the same template, so signatures (elf ears, tail, fur, crocodile hood, snakes) are NOT drawn. Next parts to add: ears (pointed/animal), tails, hair styles (braid, bun, dreads, bob), headwear, fur/scale skin, 3/4 and side heads.

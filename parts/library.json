@@ -1,0 +1,1253 @@
+[
+ {
+  "id": "void_harbinger",
+  "name": "Void Harbinger",
+  "role": "Rift Warden",
+  "mood": "Somber",
+  "sig": "Violet energy veins",
+  "type": "armoured humanoid",
+  "style": "painterly dark fantasy",
+  "palette": [
+   "#14141c",
+   "#3a3a52",
+   "#5b3aa8",
+   "#7a2cff",
+   "#c49bff"
+  ],
+  "hair": null,
+  "skin": "black spiked armour",
+  "outfit": "spiked plate armour, long tattered cloak, heeled greaves",
+  "props": [
+   "claw gauntlets",
+   "void spear",
+   "energy swirl",
+   "dagger"
+  ],
+  "expr": [
+   "helm glow"
+  ],
+  "views": [
+   "front",
+   "back",
+   "side"
+  ]
+ },
+ {
+  "id": "lyraeth",
+  "name": "Lyraeth the Thorn",
+  "role": "Vanguard of the Petal Order",
+  "mood": "Stoic yet graceful",
+  "sig": "Floating obsidian rose petals",
+  "type": "elf",
+  "style": "flat anime",
+  "palette": [
+   "#f5b6c4",
+   "#d9738f",
+   "#2a1c22",
+   "#8a3b4e",
+   "#c99a7c"
+  ],
+  "hair": {
+   "color": "#f4a9bb",
+   "style": "long, braided side, rose clip"
+  },
+  "skin": "#f1d2c3",
+  "eye": "#c8627e",
+  "outfit": "black thorn armour dress, pink torn skirt, thigh boots",
+  "props": [
+   "rose rapier",
+   "petal charm",
+   "thorned gauntlets",
+   "black silk sash"
+  ],
+  "expr": [
+   "neutral",
+   "angry",
+   "closed",
+   "smirk"
+  ],
+  "params": {
+   "skin": "#f1d2c3",
+   "hair": "#f4a9bb",
+   "hairStyle": "long",
+   "eye": "#c8627e",
+   "outfit": "jacket",
+   "top": "#f5b6c4",
+   "trim": "#c99a7c",
+   "face": "neutral",
+   "faceW": 92,
+   "chin": 52,
+   "lash": 0.6
+  }
+ },
+ {
+  "id": "kael_wanderer",
+  "name": "Kael",
+  "role": "Wanderer",
+  "mood": "Calm",
+  "sig": "Scarred eye",
+  "type": "human male",
+  "style": "painterly realistic",
+  "palette": [
+   "#a0321a",
+   "#5a3a22",
+   "#d9b08c",
+   "#2a2a2e",
+   "#6b7358"
+  ],
+  "hair": {
+   "color": "#b5341c",
+   "style": "long loose red, back braid"
+  },
+  "skin": "#d9a47e",
+  "eye": "#8a9a7c",
+  "outfit": "bare chest, torn green kilt-apron, fur shoulder, leather wraps, boots",
+  "props": [
+   "longsword"
+  ],
+  "expr": [
+   "calm",
+   "smirk",
+   "shout",
+   "tired"
+  ],
+  "scar": "vertical across left eye + shoulder claw scars",
+  "params": {
+   "skin": "#d9a47e",
+   "hair": "#b5341c",
+   "hairStyle": "long",
+   "eye": "#8a9a7c",
+   "outfit": "jacket",
+   "top": "#a0321a",
+   "trim": "#6b7358",
+   "face": "neutral",
+   "faceW": 100,
+   "chin": 52,
+   "lash": 0.6,
+   "scar": true
+  }
+ },
+ {
+  "id": "seryx",
+  "name": "Seryx",
+  "role": "Warrior",
+  "mood": "Focused",
+  "sig": "Crocodile hood",
+  "type": "lizardfolk female",
+  "style": "painterly realistic",
+  "palette": [
+   "#3a4128",
+   "#6b7340",
+   "#c4b68a",
+   "#8a6a48",
+   "#4a3424",
+   "#c0602e"
+  ],
+  "skin": "#6b7a38 scales",
+  "outfit": "croc-head hood, leather top, tooth belt, loincloth, leg wraps, tail",
+  "props": [
+   "serrated blade",
+   "scale shield",
+   "tooth necklace",
+   "pouch"
+  ]
+ },
+ {
+  "id": "thalassa",
+  "name": "Thalassa",
+  "role": "Relic Keeper",
+  "mood": "Serene",
+  "sig": "Jade glimmer",
+  "type": "gorgon",
+  "style": "inked flat anime",
+  "palette": [
+   "#2a3d2a",
+   "#6b7a48",
+   "#8fa882",
+   "#c9cdb0",
+   "#c99a3c",
+   "#f0e6cc"
+  ],
+  "hair": {
+   "color": "#3f6a3f",
+   "style": "snake locks, gold laurel"
+  },
+  "skin": "#a8b48a",
+  "eye": "#d6a83a",
+  "outfit": "white Greek drape, green sash, gold armbands, sandals",
+  "props": [
+   "snake staff",
+   "laurel crown",
+   "jade pendant",
+   "snake ring"
+  ],
+  "expr": [
+   "serene",
+   "snarl",
+   "closed",
+   "side"
+  ],
+  "params": {
+   "skin": "#a8b48a",
+   "hair": "#3f6a3f",
+   "hairStyle": "side",
+   "eye": "#d6a83a",
+   "outfit": "jacket",
+   "top": "#2a3d2a",
+   "trim": "#f0e6cc",
+   "face": "neutral",
+   "faceW": 100,
+   "chin": 52,
+   "lash": 0.6
+  }
+ },
+ {
+  "id": "seraphine_vexar",
+  "name": "Seraphine Vexar",
+  "role": "Royal Envoy",
+  "mood": "Calm / observant",
+  "sig": "Crescent tail tip with golden rings",
+  "type": "pale alien",
+  "style": "flat anime",
+  "palette": [
+   "#f1e6e4",
+   "#a99aa0",
+   "#a01c26",
+   "#1c1c22",
+   "#9a7a48",
+   "#6a5a50"
+  ],
+  "hair": {
+   "color": "#efe4d4",
+   "style": "braided updo, long side locks"
+  },
+  "skin": "#f0e4e2",
+  "eye": "#a89ac8",
+  "outfit": "black and crimson high-collar robe, wide sleeves, tail",
+  "props": [
+   "headpiece",
+   "drop earrings",
+   "ring",
+   "scroll case"
+  ],
+  "params": {
+   "skin": "#f0e4e2",
+   "hair": "#efe4d4",
+   "hairStyle": "long",
+   "eye": "#a89ac8",
+   "outfit": "robe",
+   "top": "#f1e6e4",
+   "trim": "#6a5a50",
+   "face": "neutral",
+   "faceW": 100,
+   "chin": 52,
+   "lash": 0.6
+  }
+ },
+ {
+  "id": "kairo",
+  "name": "Kairo",
+  "role": "Brawler",
+  "mood": "Confident",
+  "sig": "Scar on left eye",
+  "type": "white tiger beastman",
+  "style": "inked flat",
+  "palette": [
+   "#f0ede6",
+   "#b9b5ae",
+   "#3f5a80",
+   "#5a5a3c",
+   "#222",
+   "#a8c8e0"
+  ],
+  "skin": "white fur black stripes",
+  "eye": "#8ec6e8",
+  "outfit": "cropped denim jacket, leather harness, cargo pants, combat boots",
+  "props": [
+   "utility belt",
+   "fingerless gloves",
+   "tiger pendant",
+   "sunglasses"
+  ]
+ },
+ {
+  "id": "kael_virel",
+  "name": "Kael Virel",
+  "role": "Arcane Sorcerer",
+  "mood": "Calm",
+  "sig": "Green robes",
+  "type": "human male",
+  "style": "flat anime painterly",
+  "palette": [
+   "#243a2c",
+   "#7a9a72",
+   "#e4dfd0",
+   "#4a3a30",
+   "#c99a3c"
+  ],
+  "hair": {
+   "color": "#2a1e1a",
+   "style": "short wavy"
+  },
+  "skin": "#e8c4a4",
+  "eye": "#5a7a4a",
+  "outfit": "hooded green robe, tunic, belts, boots",
+  "props": [
+   "gem staff",
+   "satchel",
+   "spellbook",
+   "vial"
+  ],
+  "expr": [
+   "calm",
+   "laugh",
+   "stern",
+   "surprised"
+  ],
+  "params": {
+   "skin": "#e8c4a4",
+   "hair": "#2a1e1a",
+   "hairStyle": "long",
+   "eye": "#5a7a4a",
+   "outfit": "robe",
+   "top": "#243a2c",
+   "trim": "#c99a3c",
+   "face": "neutral",
+   "faceW": 100,
+   "chin": 52,
+   "lash": 0.6
+  }
+ },
+ {
+  "id": "elaris_vale",
+  "name": "Elaris Vale",
+  "role": "Forest Archer",
+  "mood": "Calm & focused",
+  "sig": "Golden bow",
+  "type": "elf female",
+  "style": "flat anime",
+  "palette": [
+   "#2a4a80",
+   "#1f4a2a",
+   "#6f9a5a",
+   "#e8e0c8",
+   "#e8b83a"
+  ],
+  "hair": {
+   "color": "#e8c878",
+   "style": "side braid"
+  },
+  "skin": "#f0d4b8",
+  "eye": "#7ab890",
+  "outfit": "green cloak, blue bodice, leaf armour, tall boots",
+  "props": [
+   "golden bow",
+   "quiver",
+   "pendant",
+   "ring",
+   "belt pouch",
+   "gloves"
+  ],
+  "expr": [
+   "neutral",
+   "happy",
+   "determined",
+   "surprised"
+  ],
+  "params": {
+   "skin": "#f0d4b8",
+   "hair": "#e8c878",
+   "hairStyle": "long",
+   "eye": "#7ab890",
+   "outfit": "robe",
+   "top": "#2a4a80",
+   "trim": "#e8b83a",
+   "face": "neutral",
+   "faceW": 92,
+   "chin": 44,
+   "lash": 0.9
+  }
+ },
+ {
+  "id": "gulliver_glade",
+  "name": "Gulliver Glade",
+  "role": "Mire-Stalker",
+  "mood": "Stoic",
+  "sig": "Luminescent moss-brand",
+  "type": "frog man",
+  "style": "watercolour",
+  "palette": [
+   "#6b7a38",
+   "#8a9a68",
+   "#a8a478",
+   "#b5a070",
+   "#8a5a3a",
+   "#4a4038",
+   "#d6dc90"
+  ],
+  "skin": "green frog",
+  "eye": "#d6a028",
+  "outfit": "moss ragged cloak, leather straps, satchel, wrapped boots",
+  "props": [
+   "net",
+   "lantern",
+   "bedroll",
+   "herbs",
+   "compass"
+  ]
+ },
+ {
+  "id": "seraphine_vellora",
+  "name": "Seraphine Vellora",
+  "role": "Water Princess",
+  "mood": "Calm & dreamy",
+  "sig": "Flowing water drapes",
+  "type": "blue-skinned fin-eared",
+  "style": "semi-real anime",
+  "palette": [
+   "#3a7090",
+   "#4ab0cc",
+   "#9cc8e0",
+   "#a8acb0",
+   "#e4e8ea"
+  ],
+  "hair": {
+   "color": "#c9d0d8",
+   "style": "long silver braid, tiara"
+  },
+  "skin": "#5a9ad0",
+  "eye": "#4ab0cc",
+  "outfit": "translucent aqua drapes, silver wraps",
+  "expr": [
+   "smile",
+   "wink",
+   "dreamy",
+   "soft"
+  ],
+  "params": {
+   "skin": "#5a9ad0",
+   "hair": "#c9d0d8",
+   "hairStyle": "long",
+   "eye": "#4ab0cc",
+   "outfit": "jacket",
+   "top": "#3a7090",
+   "trim": "#e4e8ea",
+   "face": "neutral",
+   "faceW": 100,
+   "chin": 52,
+   "lash": 0.6
+  }
+ },
+ {
+  "id": "thornhide_ursa",
+  "name": "Thornhide Ursa",
+  "role": "Tribal Warrior",
+  "mood": "Fierce",
+  "sig": "Bone belt & war paint",
+  "type": "bear man",
+  "style": "painterly realistic",
+  "palette": [
+   "#4a2a1c",
+   "#7a4a24",
+   "#c4aa84",
+   "#4a4640",
+   "#a02a22",
+   "#a8c0d0"
+  ],
+  "skin": "brown fur",
+  "outfit": "fur and bone armour, skull belt, leg guards",
+  "props": [
+   "war axe",
+   "dagger",
+   "claw necklace",
+   "pouch"
+  ]
+ },
+ {
+  "id": "kael_vortan",
+  "name": "Kael Vortan",
+  "role": "Naval Commander",
+  "mood": "Calm / focused",
+  "sig": "Fire & anchor",
+  "type": "human male",
+  "style": "flat anime",
+  "palette": [
+   "#e8782a",
+   "#f0a050",
+   "#f6d890",
+   "#f0ede6",
+   "#4a3428",
+   "#2a2a2e",
+   "#b8923c"
+  ],
+  "hair": {
+   "color": "#ee7a38",
+   "style": "short messy swept"
+  },
+  "skin": "#f0d0b8",
+  "eye": "#f0c040",
+  "outfit": "white naval coat, gold epaulettes, black gloves, white boots, fire aura",
+  "props": [
+   "captain hat",
+   "compass pendant",
+   "pocket compass",
+   "sabre"
+  ],
+  "params": {
+   "skin": "#f0d0b8",
+   "hair": "#ee7a38",
+   "hairStyle": "spikyUp",
+   "eye": "#f0c040",
+   "outfit": "jacket",
+   "top": "#e8782a",
+   "trim": "#b8923c",
+   "face": "neutral",
+   "faceW": 100,
+   "chin": 52,
+   "lash": 0.6
+  }
+ },
+ {
+  "id": "kaelwyn_dorne",
+  "name": "Kaelwyn Dorne",
+  "role": "High Cleric Mage",
+  "mood": "Calm",
+  "sig": "White dreadlocks & golden staff",
+  "type": "human male",
+  "style": "flat anime",
+  "palette": [
+   "#fbf6ea",
+   "#d8c8aa",
+   "#d4a040",
+   "#6a4a3a",
+   "#2a2018",
+   "#9a94a4",
+   "#eac878"
+  ],
+  "hair": {
+   "color": "#f0eee8",
+   "style": "long dreadlocks, gold cuffs"
+  },
+  "skin": "#6a4a3a",
+  "eye": "#d8b050",
+  "beard": "#d8d6d0",
+  "outfit": "white and gold cloak, black trousers, gold shoes",
+  "props": [
+   "sun staff",
+   "grimoire",
+   "pendant",
+   "satchel"
+  ],
+  "expr": [
+   "calm",
+   "laugh",
+   "stern",
+   "closed"
+  ],
+  "params": {
+   "skin": "#6a4a3a",
+   "hair": "#f0eee8",
+   "hairStyle": "long",
+   "eye": "#d8b050",
+   "outfit": "robe",
+   "top": "#fbf6ea",
+   "trim": "#eac878",
+   "face": "neutral",
+   "faceW": 100,
+   "chin": 52,
+   "lash": 0.6,
+   "beard": "#d8d6d0"
+  }
+ },
+ {
+  "id": "kaelen_voss",
+  "name": "Kaelen Voss",
+  "role": "Desert Prince Warrior",
+  "mood": "Calm focused",
+  "sig": "Gold & blue",
+  "type": "human male",
+  "style": "painterly realistic",
+  "palette": [
+   "#5a3a2a",
+   "#9a5e3a",
+   "#c4a584",
+   "#eee8dc",
+   "#c4964a",
+   "#4a6a90",
+   "#1e2e48",
+   "#2a2a2a"
+  ],
+  "hair": {
+   "color": "#2a1c14",
+   "style": "long braids with gold rings"
+  },
+  "skin": "#7a4a30",
+  "eye": "#3a7ad0",
+  "outfit": "white draped scarf and sarong, gold arm cuffs, sandals",
+  "props": [
+   "armlet",
+   "eye pendant",
+   "signet ring",
+   "sandals"
+  ],
+  "params": {
+   "skin": "#7a4a30",
+   "hair": "#2a1c14",
+   "hairStyle": "long",
+   "eye": "#3a7ad0",
+   "outfit": "jacket",
+   "top": "#5a3a2a",
+   "trim": "#2a2a2a",
+   "face": "neutral",
+   "faceW": 100,
+   "chin": 52,
+   "lash": 0.6
+  }
+ },
+ {
+  "id": "zahra_almansoori",
+  "name": "Zahra Al-Mansoori",
+  "role": "Stealth Operative",
+  "mood": "Calm",
+  "sig": "White hijab + golden accents",
+  "type": "human female",
+  "style": "flat anime",
+  "palette": [
+   "#222",
+   "#555",
+   "#dcdcdc",
+   "#c9a040",
+   "#8a7430"
+  ],
+  "skin": "#e8c4a0",
+  "eye": "#c4a040",
+  "outfit": "black tactical suit with gold lines, white hijab, face mask",
+  "props": [
+   "knife",
+   "gadget pack",
+   "earpiece",
+   "backpack"
+  ]
+ },
+ {
+  "id": "silas_thorne",
+  "name": "Silas Thorne",
+  "role": "Drifter Outlaw",
+  "mood": "Stoic and weathered",
+  "sig": "Engraved silver spur",
+  "type": "human male",
+  "style": "painterly realistic",
+  "palette": [
+   "#3a2a22",
+   "#6a4430",
+   "#a88a6c",
+   "#80807e",
+   "#484644",
+   "#6a7060"
+  ],
+  "hair": {
+   "color": "#3a2a20",
+   "style": "shaggy, stubble"
+  },
+  "skin": "#c49a78",
+  "eye": "#5a7a8a",
+  "outfit": "cowboy hat, grey patterned poncho, leather vest, jeans, spurs",
+  "props": [
+   "revolver holster",
+   "poncho",
+   "gloves",
+   "hat"
+  ],
+  "params": {
+   "skin": "#c49a78",
+   "hair": "#3a2a20",
+   "hairStyle": "side",
+   "eye": "#5a7a8a",
+   "outfit": "jacket",
+   "top": "#3a2a22",
+   "trim": "#6a7060",
+   "face": "neutral",
+   "faceW": 100,
+   "chin": 52,
+   "lash": 0.6
+  }
+ },
+ {
+  "id": "kael_voss_recon",
+  "name": "Kael Voss",
+  "role": "Recon Specialist",
+  "mood": "Calm",
+  "sig": "Cyan halo",
+  "type": "human male in exosuit",
+  "style": "inked flat",
+  "palette": [
+   "#f2f2f2",
+   "#2a2e34",
+   "#38d4f0"
+  ],
+  "hair": {
+   "color": "#1c1a1a",
+   "style": "short messy"
+  },
+  "outfit": "white and black plated exosuit, cyan chest ring, visor",
+  "props": [
+   "back cylinder",
+   "gauntlet",
+   "boots"
+  ]
+ },
+ {
+  "id": "raven7",
+  "name": "Raven-7",
+  "role": "Strike Operative",
+  "mood": "Focused",
+  "sig": "Sandstorm mark",
+  "type": "soldier",
+  "style": "painterly realistic",
+  "palette": [
+   "#2a3020",
+   "#c4ae8a",
+   "#d0662a"
+  ],
+  "outfit": "camo armour, helmet with orange stripe, tan scarf, katana on back",
+  "props": [
+   "katana",
+   "sheath"
+  ]
+ },
+ {
+  "id": "kael_dorne",
+  "name": "Kael Dorne",
+  "role": "Vanguard",
+  "mood": "Focused",
+  "sig": "Lightning dreads",
+  "type": "human male",
+  "style": "flat anime",
+  "palette": [
+   "#1e4aae",
+   "#2a80e8",
+   "#e0e4ec",
+   "#262a34",
+   "#5a7aa8"
+  ],
+  "hair": {
+   "color": "#1e48b8",
+   "style": "blue dreadlocks, shaved sides"
+  },
+  "skin": "#8a5a3c",
+  "eye": "#4a78c8",
+  "outfit": "silver vest with blue glow, white cargo pants, high-top sneakers, lightning armband",
+  "props": [
+   "glow spear",
+   "fingerless gloves"
+  ],
+  "params": {
+   "skin": "#8a5a3c",
+   "hair": "#1e48b8",
+   "hairStyle": "long",
+   "eye": "#4a78c8",
+   "outfit": "jacket",
+   "top": "#1e4aae",
+   "trim": "#5a7aa8",
+   "face": "neutral",
+   "faceW": 100,
+   "chin": 52,
+   "lash": 0.6
+  }
+ },
+ {
+  "id": "mira",
+  "name": "Mira",
+  "role": "Holiday Muse",
+  "mood": "Playful",
+  "sig": "Red velvet & snow",
+  "type": "human female",
+  "style": "flat anime",
+  "palette": [
+   "#9a1418",
+   "#fbf4f0",
+   "#4a3022",
+   "#d8b4a0",
+   "#b8923c"
+  ],
+  "hair": {
+   "color": "#5a3622",
+   "style": "long wavy"
+  },
+  "skin": "#f2cdb4",
+  "eye": "#8a4a28",
+  "outfit": "red velvet santa dress, fur trim, thigh stockings, heels, hat, bell choker",
+  "expr": [
+   "smile",
+   "laugh wink",
+   "pout",
+   "surprised"
+  ],
+  "params": {
+   "skin": "#f2cdb4",
+   "hair": "#5a3622",
+   "hairStyle": "long",
+   "eye": "#8a4a28",
+   "outfit": "jacket",
+   "top": "#9a1418",
+   "trim": "#b8923c",
+   "face": "neutral",
+   "faceW": 92,
+   "chin": 44,
+   "lash": 0.9
+  }
+ },
+ {
+  "id": "kaelith_warrior",
+  "name": "Kaelith",
+  "role": "Warrior",
+  "mood": "Confident",
+  "sig": "Braided hair",
+  "type": "elf female",
+  "style": "painterly",
+  "palette": [
+   "#d6bd98",
+   "#78744a",
+   "#4a6080",
+   "#7a5a48",
+   "#524840",
+   "#2a3444"
+  ],
+  "hair": {
+   "color": "#f0d078",
+   "style": "side braids"
+  },
+  "skin": "#f0cdb0",
+  "eye": "#7a9ab0",
+  "outfit": "olive halter, indigo harem trousers, leather belts, bracers, boots",
+  "props": [
+   "sabre"
+  ],
+  "params": {
+   "skin": "#f0cdb0",
+   "hair": "#f0d078",
+   "hairStyle": "long",
+   "eye": "#7a9ab0",
+   "outfit": "jacket",
+   "top": "#d6bd98",
+   "trim": "#2a3444",
+   "face": "neutral",
+   "faceW": 92,
+   "chin": 44,
+   "lash": 0.9
+  }
+ },
+ {
+  "id": "elara_quinn",
+  "name": "Elara Quinn",
+  "role": "Athlete",
+  "mood": "Focused",
+  "sig": "Mountain trails",
+  "type": "human female (photoreal)",
+  "style": "photo",
+  "palette": [
+   "#6a7048",
+   "#e8e0d0",
+   "#a87858",
+   "#b4b4b4",
+   "#2a2a2a"
+  ],
+  "hair": {
+   "color": "#2a1c18",
+   "style": "messy bun"
+  },
+  "outfit": "olive racerback crop top, cream wide-leg jeans, sneakers"
+ },
+ {
+  "id": "lila_hart",
+  "name": "Lila Hart",
+  "role": "Creative Designer",
+  "mood": "Optimistic",
+  "sig": "Top-knot bun + colour blocks",
+  "type": "human female",
+  "style": "3D cartoon",
+  "palette": [
+   "#ee7aa0",
+   "#f4a050",
+   "#f6c850",
+   "#58a0a0",
+   "#f8f4ec"
+  ],
+  "hair": {
+   "color": "#6a3e26",
+   "style": "messy top bun"
+  },
+  "skin": "#f4c8a8",
+  "eye": "#4a2a1c",
+  "outfit": "colour-block polo (pink/yellow/teal/orange), pink-yellow split trousers, white sneakers",
+  "props": [
+   "gold hoops"
+  ],
+  "params": {
+   "skin": "#f4c8a8",
+   "hair": "#6a3e26",
+   "hairStyle": "spikyUp",
+   "eye": "#4a2a1c",
+   "outfit": "jacket",
+   "top": "#ee7aa0",
+   "trim": "#f8f4ec",
+   "face": "neutral",
+   "faceW": 92,
+   "chin": 44,
+   "lash": 0.9
+  }
+ },
+ {
+  "id": "jae_hyun",
+  "name": "Jae-Hyun",
+  "role": "Trainer",
+  "mood": "Calm",
+  "sig": "Black hair / athletic build",
+  "type": "human male",
+  "style": "manhwa",
+  "palette": [
+   "#1c1c20",
+   "#3a3c44",
+   "#8a8a90",
+   "#b8b8bc",
+   "#f2f2f2"
+  ],
+  "hair": {
+   "color": "#16161a",
+   "style": "short with fringe"
+  },
+  "skin": "#f0d0b8",
+  "eye": "#3a3a40",
+  "outfit": "all-black zip training top, joggers, sneakers",
+  "props": [
+   "duffel bag",
+   "water bottle",
+   "headphones",
+   "smartwatch"
+  ],
+  "expr": [
+   "calm",
+   "smirk",
+   "tease",
+   "closed smile"
+  ],
+  "params": {
+   "skin": "#f0d0b8",
+   "hair": "#16161a",
+   "hairStyle": "side",
+   "eye": "#3a3a40",
+   "outfit": "jacket",
+   "top": "#1c1c20",
+   "trim": "#f2f2f2",
+   "face": "neutral",
+   "faceW": 100,
+   "chin": 52,
+   "lash": 0.6
+  }
+ },
+ {
+  "id": "jayden_cross",
+  "name": "Jayden Cross",
+  "role": "Rigger",
+  "mood": "Focused",
+  "sig": "Blue temple implant",
+  "type": "human male (photoreal)",
+  "style": "photo",
+  "palette": [
+   "#0a40b0",
+   "#1a68e8",
+   "#acaeb2",
+   "#8a8c92",
+   "#4a4e58",
+   "#10142a"
+  ],
+  "hair": {
+   "color": "#16161a",
+   "style": "short curly top"
+  },
+  "skin": "#6a4430",
+  "outfit": "silver-blue hooded jacket, grey cargo joggers, chrome sneakers",
+  "props": [
+   "visor glasses",
+   "chain",
+   "bracelets",
+   "pouch"
+  ],
+  "params": {
+   "skin": "#6a4430",
+   "hair": "#16161a",
+   "hairStyle": "spikyUp",
+   "eye": "#5a3a28",
+   "outfit": "jacket",
+   "top": "#0a40b0",
+   "trim": "#10142a",
+   "face": "neutral",
+   "faceW": 100,
+   "chin": 52,
+   "lash": 0.6
+  }
+ },
+ {
+  "id": "kai",
+  "name": "Kai",
+  "role": "Dreamer",
+  "mood": "Chill",
+  "sig": "Minimal & real",
+  "type": "human male",
+  "style": "painterly",
+  "palette": [
+   "#3a64a0",
+   "#6c7480",
+   "#d6cebe",
+   "#2e2e30",
+   "#101010"
+  ],
+  "hair": {
+   "color": "#16140f",
+   "style": "messy medium"
+  },
+  "skin": "#f0d4bc",
+  "eye": "#3a3430",
+  "outfit": "oversized denim jacket open, baggy jeans, grey sneakers",
+  "params": {
+   "skin": "#f0d4bc",
+   "hair": "#16140f",
+   "hairStyle": "spikyUp",
+   "eye": "#3a3430",
+   "outfit": "jacket",
+   "top": "#3a64a0",
+   "trim": "#101010",
+   "face": "neutral",
+   "faceW": 100,
+   "chin": 52,
+   "lash": 0.6
+  }
+ },
+ {
+  "id": "kaelith_herbalist",
+  "name": "Kaelith",
+  "role": "Herbalist",
+  "mood": "Calm",
+  "sig": "Sage & brass",
+  "type": "human female",
+  "style": "inked painterly",
+  "palette": [
+   "#7a8a62",
+   "#6a4426",
+   "#d6c4a8",
+   "#3a3828",
+   "#a86a3c"
+  ],
+  "hair": {
+   "color": "#2e2018",
+   "style": "long wavy with feather braids"
+  },
+  "skin": "#e0b894",
+  "eye": "#7a6a3c",
+  "outfit": "sage fringe shawl, white off-shoulder top, shorts, mismatched stockings, lace boots",
+  "props": [
+   "herb satchel",
+   "feather earrings",
+   "brass bangles",
+   "stone ring"
+  ],
+  "notes": "hazel eyes, freckles, lean, tall",
+  "params": {
+   "skin": "#e0b894",
+   "hair": "#2e2018",
+   "hairStyle": "long",
+   "eye": "#7a6a3c",
+   "outfit": "jacket",
+   "top": "#7a8a62",
+   "trim": "#a86a3c",
+   "face": "neutral",
+   "faceW": 92,
+   "chin": 44,
+   "lash": 0.9
+  }
+ },
+ {
+  "id": "elias_carter",
+  "name": "Elias Carter",
+  "role": "Tech Specialist",
+  "mood": "Calm & focused",
+  "sig": "Cargo pants + white tee",
+  "type": "human male",
+  "style": "flat anime",
+  "palette": [
+   "#4a2e22",
+   "#7a4a2c",
+   "#b87a50",
+   "#c4b4a2",
+   "#e4d8c8"
+  ],
+  "hair": {
+   "color": "#4a2c1e",
+   "style": "short swept messy"
+  },
+  "skin": "#e8b080",
+  "eye": "#6a4228",
+  "outfit": "white v-neck tee, brown cargo pants, white sneakers",
+  "expr": [
+   "calm",
+   "grin",
+   "profile",
+   "chin on hand"
+  ],
+  "params": {
+   "skin": "#e8b080",
+   "hair": "#4a2c1e",
+   "hairStyle": "spikyUp",
+   "eye": "#6a4228",
+   "outfit": "uniform",
+   "top": "#4a2e22",
+   "trim": "#e4d8c8",
+   "face": "neutral",
+   "faceW": 100,
+   "chin": 52,
+   "lash": 0.6
+  }
+ },
+ {
+  "id": "scout",
+  "name": "Scout",
+  "role": "Scout",
+  "mood": "Calm",
+  "sig": "Hair clip",
+  "type": "human female",
+  "style": "flat anime",
+  "palette": [
+   "#e2e2e2",
+   "#c8c8c8",
+   "#a0a0a0",
+   "#808080",
+   "#2c2c2c"
+  ],
+  "hair": {
+   "color": "#b4b4b8",
+   "style": "silver bob with triangle clip"
+  },
+  "skin": "#f2e0d6",
+  "eye": "#8a8a90",
+  "outfit": "white high-neck leotard, black choker, knee socks, chunky black platform shoes",
+  "expr": [
+   "calm",
+   "wink",
+   "side",
+   "soft"
+  ],
+  "params": {
+   "skin": "#f2e0d6",
+   "hair": "#b4b4b8",
+   "hairStyle": "side",
+   "eye": "#8a8a90",
+   "outfit": "jacket",
+   "top": "#e2e2e2",
+   "trim": "#2c2c2c",
+   "face": "neutral",
+   "faceW": 92,
+   "chin": 44,
+   "lash": 0.9
+  }
+ },
+ {
+  "id": "elara_baker",
+  "name": "Elara",
+  "role": "Baker",
+  "mood": "Warm",
+  "sig": "Braided hair",
+  "type": "human female",
+  "style": "soft flat anime",
+  "palette": [
+   "#e8d8bc",
+   "#e0c0a0",
+   "#e0a448",
+   "#a86a3a",
+   "#5a3822",
+   "#6a7048",
+   "#8a9a78",
+   "#e8cc78",
+   "#d0662a",
+   "#b4aac4"
+  ],
+  "hair": {
+   "color": "#7a4a30",
+   "style": "long single braid with ribbon, head scarf"
+  },
+  "skin": "#f2d2b4",
+  "eye": "#8a5a38",
+  "outfit": "white blouse, brown pinafore, cream apron with wheat, green skirt, boots",
+  "props": [
+   "glowing dough",
+   "rolling pin",
+   "oven mitt"
+  ],
+  "params": {
+   "skin": "#f2d2b4",
+   "hair": "#7a4a30",
+   "hairStyle": "long",
+   "eye": "#8a5a38",
+   "outfit": "jacket",
+   "top": "#e8d8bc",
+   "trim": "#b4aac4",
+   "face": "neutral",
+   "faceW": 92,
+   "chin": 44,
+   "lash": 0.9
+  }
+ },
+ {
+  "id": "kaelthar",
+  "name": "Kaelthar",
+  "role": "Scout",
+  "mood": "Calm",
+  "sig": "Blue-green eye",
+  "type": "lizardman",
+  "style": "inked flat",
+  "palette": [
+   "#2a5a98",
+   "#3a8aa0",
+   "#4a9a58",
+   "#8ab850",
+   "#d0d890"
+  ],
+  "skin": "green scales, blue spine crest",
+  "eye": "#30d0c0",
+  "outfit": "tan tactical belt, thigh holsters, cargo shorts, tail",
+  "props": [
+   "reptile jaw head",
+   "hybrid head"
+  ]
+ },
+ {
+  "id": "silas_vane",
+  "name": "Silas Vane",
+  "role": "Lone Guardian",
+  "mood": "Stoic",
+  "sig": "Heavy leather boots",
+  "type": "werewolf / human",
+  "style": "inked flat",
+  "palette": [
+   "#44506a",
+   "#262a38",
+   "#8a8a92",
+   "#c4662e",
+   "#46302a"
+  ],
+  "hair": {
+   "color": "#16140f",
+   "style": "short messy (human form)"
+  },
+  "skin": "slate grey fur / tan human",
+  "eye": "#e08a3a",
+  "scar": "left eye slash",
+  "outfit": "belted jeans with chain, brown lace boots; human form: jacket and tee",
+  "expr": [
+   "calm",
+   "snarl",
+   "sleep",
+   "roar",
+   "side"
+  ]
+ }
+]
