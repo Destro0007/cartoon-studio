@@ -20,6 +20,10 @@ f = f + ws * np.array([-0.05, 0.02, 0.11]) + wh * np.array([0.07, 0.035, -0.05])
 f = np.clip(f, 0, 1).astype(np.float32)
 hsv = cv2.cvtColor(f, cv2.COLOR_RGB2HSV); hsv[..., 1] = np.clip(hsv[..., 1] * 1.28, 0, 1); f = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB).astype(np.float32)
 f = np.clip(f, 0, 1); f = f * f * (3 - 2 * f) * 0.6 + f * 0.4          # S-curve
+Lc = (0.299 * f[..., 0] + 0.587 * f[..., 1] + 0.114 * f[..., 2])[..., None]
+lift = np.clip(1 - Lc / 0.35, 0, 1) ** 1.5
+f = f * (1 - 0.35 * lift) + 0.35 * lift * np.array([0.13, 0.17, 0.30], np.float32) * (0.6 + 0.8 * Lc / 0.35)
+f = f.astype(np.float32)
 # 3 sky mask (far + upper) and atmospheric haze driven by depth
 sky = ((d < 0.10) & (np.arange(H)[:, None] < H * 0.62)).astype(np.float32); sky = cv2.GaussianBlur(sky, (0, 0), 4)[..., None]
 hz_zone = sky[int(H * 0.25):int(H * 0.6)] > 0.5
@@ -28,6 +32,7 @@ haze = np.clip(hc * 0.85 + 0.15 * np.array([1.0, 0.72, 0.45]), 0, 1).astype(np.f
 lum0 = (0.299 * f[..., 0] + 0.587 * f[..., 1] + 0.114 * f[..., 2])
 protect = np.clip((lum0 - 0.10) / 0.30, 0, 1)[..., None]   # dark foreground silhouettes stay dark; depth model can misjudge them
 a = (0.45 * (1 - d) ** 2.0)[..., None] * (1 - sky) * protect
+a = cv2.GaussianBlur(a.astype(np.float32), (0, 0), W / 60)[..., None]
 f = f * (1 - a) + haze * a
 # 4 bloom + edge light along sky/building boundary
 lum = (0.299 * f[..., 0] + 0.587 * f[..., 1] + 0.114 * f[..., 2])

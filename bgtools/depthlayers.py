@@ -12,8 +12,10 @@ d = np.array(pipe(Image.fromarray(img))["depth"], dtype=np.float32)
 d = cv2.resize(d, (W, H), interpolation=cv2.INTER_CUBIC); d = (d - d.min()) / (d.max() - d.min() + 1e-6)  # 1 = near
 d = cv2.GaussianBlur(d, (0, 0), 2)
 cv2.imwrite(f"{out}/depth.png", (d * 255).astype(np.uint8))
-edges = np.quantile(d, np.linspace(0, 1, N + 1)); edges[-1] += 1e-6
-band = np.clip(np.searchsorted(edges, d, side="right") - 1, 0, N - 1)
+# cluster depth values (1-D k-means) so layers follow real depth groups, not equal pixel counts
+samp = d[::4, ::4].reshape(-1, 1).astype(np.float32)
+_, _, cen = cv2.kmeans(samp, N, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.001), 3, cv2.KMEANS_PP_CENTERS)
+cen = np.sort(cen.ravel()); band = np.abs(d[..., None] - cen[None, None, :]).argmin(-1).astype(np.int32)
 k = np.ones((3, 3), np.uint8); layers = []
 for j in range(N):
     nearer = (band > j).astype(np.uint8) * 255
