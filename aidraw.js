@@ -13,6 +13,7 @@
       '<label style="display:block;margin-top:10px">Describe the scene</label><textarea id="ad_p" rows="4" style="width:100%;background:#111722;color:#fff;border:1px solid #345;border-radius:6px;padding:8px">1boy, spiky black hair, red hoodie, brown eyes, anime style, detailed, rainy night street</textarea>' +
       '<label style="display:block;margin-top:8px">Reference name (optional, from text-to-drawing/refs)</label><input id="ad_r" style="width:100%;background:#111722;color:#fff;border:1px solid #345;border-radius:6px;padding:8px">' +
       '<label style="display:block;margin-top:8px">GitHub token (saved on this phone only)</label><input id="ad_t" type="password" style="width:100%;background:#111722;color:#fff;border:1px solid #345;border-radius:6px;padding:8px">' +
+      '<div style="margin-top:6px;display:flex;gap:8px"><button id="ad_login" style="flex:1;padding:8px;background:#24292f;color:#fff;border:0;border-radius:6px">1. Connect GitHub</button><button id="ad_paste" style="flex:1;padding:8px;background:#345;color:#fff;border:0;border-radius:6px">2. Paste token</button></div>' +
       '<div style="margin-top:10px;display:flex;gap:8px"><button id="ad_go" style="flex:1;padding:10px;background:#8b7cff;color:#fff;border:0;border-radius:6px">Draw</button><button id="ad_x" style="padding:10px;background:#333;color:#fff;border:0;border-radius:6px">Close</button></div>' +
       '<div id="ad_s" style="margin-top:8px;color:#9ab"></div><div id="ad_o"></div>';
     box.appendChild(p); document.body.appendChild(box);
@@ -20,6 +21,8 @@
     try { g('ad_t').value = localStorage.getItem('aidraw.tok') || ''; g('ad_p').value = localStorage.getItem('aidraw.p') || g('ad_p').value; g('ad_r').value = localStorage.getItem('aidraw.r') || ''; } catch (e) {}
     g('ad_x').onclick = () => { box.style.display = 'none'; };
     g('ad_go').onclick = () => go(g);
+    g('ad_login').onclick = () => { g('ad_s').textContent = 'GitHub opens: sign in, tap Generate token, copy it, come back and tap Paste token.'; window.open('https://github.com/settings/personal-access-tokens/new?name=Cartoon+Studio+Draw&description=Cartoon+Studio+AI+Draw&expires_in=90&actions=write&metadata=read', '_blank'); };
+    g('ad_paste').onclick = async () => { try { const t = (await navigator.clipboard.readText()).trim(); if (!/^(github_pat_|ghp_)/.test(t)) { g('ad_s').textContent = 'Clipboard has no GitHub token. Copy it from GitHub first.'; return; } g('ad_t').value = t; const r = await fetch('https://api.github.com/repos/' + REPO, { headers: { Authorization: 'Bearer ' + t } }); g('ad_s').textContent = r.ok ? 'Connected to GitHub. You can draw now.' : 'Token pasted, but GitHub says ' + r.status + ' for the repo. Pick the Cartoon Studio repo when generating it.'; } catch (e) { g('ad_s').textContent = 'Could not read clipboard. Long-press the token box and paste.'; } };
   }
   async function go(g) {
     const tok = g('ad_t').value.trim(), prompt = g('ad_p').value.trim(), ref = g('ad_r').value.trim(), st = g('ad_s'), out = g('ad_o');
