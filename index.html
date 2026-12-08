@@ -123,6 +123,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
     <button class="btn-sec" onclick="goTo('page-upload')">📦 I have a ZIP (my own pictures or a saved cartoon)</button>
     <button class="btn-sec" style="border-color:#7c3aed44;color:#a78bfa" onclick="runBuiltinDemo()">▶ Test 30s Built-in Demo (no ZIP)</button>
     <button class="btn-sec" style="border-color:#a78bfa55;color:#c4b5fd" onclick="openHub()">🎬 Studio: log in with GitHub &amp; paste your story</button>
+    <button class="btn-sec" style="border-color:#f59e0b55;color:#fbbf24" onclick="openMultiplane()">🌇 Backgrounds: 2.5D parallax camera</button>
     <button class="btn-sec" style="border-color:#22c55e55;color:#4ade80" onclick="openRigs()">🕺 Character rigs: walk &amp; talk (studio layers)</button>
   </div>
 </div>
@@ -210,6 +211,19 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
   </div>
 </div>
 
+<!-- PAGE: MULTIPLANE BACKGROUNDS -->
+<div class="page" id="page-mp">
+  <div style="padding:36px 16px 8px;width:100%;text-align:center"><div class="upload-title" style="font-size:20px">🌇 Backgrounds</div>
+  <div class="upload-sub" style="margin-top:4px">Depth layers with a parallax camera.</div></div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 12px 24px;width:100%">
+    <select id="mpSel" onchange="Multiplane.pick(this.value)" style="width:100%;max-width:420px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:10px"></select>
+    <canvas id="mpCanvas" width="640" height="360" style="width:100%;max-width:640px;background:#000;border-radius:8px"></canvas>
+    <div style="display:flex;gap:8px"><button class="btn-sec" onclick="Multiplane.setMove('truck')">Truck</button><button class="btn-sec" onclick="Multiplane.setMove('push')">Push in</button><button class="btn-sec" onclick="Multiplane.setMove('drift')">Drift</button></div>
+    <div id="mpStat" style="font-size:12px;color:#94a3b8"></div><div id="mpMsg" style="font-size:12px;color:#94a3b8"></div>
+    <button class="btn-sec" onclick="closeMultiplane()">← Back</button>
+  </div>
+</div>
+
 <!-- PAGE: CHARACTER RIGS (studio layers: walk, talk, lip sync) -->
 <div class="page" id="page-rigs">
   <div style="padding:36px 16px 8px;width:100%;text-align:center">
@@ -254,6 +268,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
 <script src="toonfx.js"></script>
 <script src="rigplayer.js"></script>
 <script src="studiohub.js"></script>
+<script src="multiplane.js"></script>
 <script>
 'use strict';
 
@@ -268,6 +283,8 @@ function goTo(id) {
 }
 function openRigs() { goTo('page-rigs'); window.RigPlayer && RigPlayer.open(); }
 function openHub() { goTo('page-hub'); StudioHub.open(); }
+function openMultiplane() { goTo('page-mp'); Multiplane.open(); }
+function closeMultiplane() { Multiplane.close(); goTo('page-story'); }
 function closeRigs() { window.RigPlayer && RigPlayer.close(); goTo('page-story'); }
 
 // ══════════════════════════════════════════════════════════════

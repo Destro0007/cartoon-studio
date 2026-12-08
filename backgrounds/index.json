@@ -1,0 +1,12 @@
+{
+ "backgrounds": [
+  {
+   "name": "demo_s1",
+   "dir": "backgrounds/out/demo_s1"
+  },
+  {
+   "name": "real_colombo_dusk",
+   "dir": "backgrounds/out/real_colombo_dusk"
+  }
+ ]
+}
