@@ -1,0 +1,18 @@
+name: THA3 explore (head rotation from one image)
+on: workflow_dispatch
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - run: |
+          git clone --depth 1 https://github.com/pkhungurn/talking-head-anime-3-demo /tmp/tha3
+          cd /tmp/tha3; ls; echo "--- tree"; find tha3 -name "*.py" | head -60
+          echo "--- poser api"; sed -n 1,80p tha3/poser/poser.py
+          echo "--- pose param names"; grep -rn "class .*Pose\|HEAD_X\|HEAD_Y\|HEAD_Z\|NECK_Z\|BODY_Y" tha3/poser/modes/pose_parameters.py | head -30
+          echo "--- cli/notebook examples"; ls tha3/app tha3/util* 2>/dev/null; ls *.ipynb 2>/dev/null
+      - run: |
+          cd /tmp/tha3; mkdir -p data/models
+          curl -sL -o m.zip "https://www.dropbox.com/s/y7b8jl4n2euv8xe/talking-head-anime-3-models.zip?dl=1"; ls -la m.zip; file m.zip | head -2
+          unzip -q m.zip -d data/models 2>&1 | head -3; find data/models -maxdepth 2 | head -20
+      - run: python -c "import sys;print(sys.version)"; pip download torch --no-deps -d /tmp/t --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -1
