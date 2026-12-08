@@ -17,13 +17,14 @@ L = (0.299 * f[..., 0] + 0.587 * f[..., 1] + 0.114 * f[..., 2])[..., None]
 # 2 colour grade: blue/cyan shadows, warm highlights
 ws, wh = (1 - L) ** 2, L ** 2
 f = f + ws * np.array([-0.05, 0.02, 0.11]) + wh * np.array([0.07, 0.035, -0.05])
-hsv = cv2.cvtColor(np.clip(f, 0, 1), cv2.COLOR_RGB2HSV); hsv[..., 1] = np.clip(hsv[..., 1] * 1.28, 0, 1); f = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
+f = np.clip(f, 0, 1).astype(np.float32)
+hsv = cv2.cvtColor(f, cv2.COLOR_RGB2HSV); hsv[..., 1] = np.clip(hsv[..., 1] * 1.28, 0, 1); f = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB).astype(np.float32)
 f = np.clip(f, 0, 1); f = f * f * (3 - 2 * f) * 0.6 + f * 0.4          # S-curve
 # 3 sky mask (far + upper) and atmospheric haze driven by depth
 sky = ((d < 0.10) & (np.arange(H)[:, None] < H * 0.62)).astype(np.float32); sky = cv2.GaussianBlur(sky, (0, 0), 4)[..., None]
 hz_zone = sky[int(H * 0.25):int(H * 0.6)] > 0.5
 hc = f[int(H * 0.25):int(H * 0.6)][hz_zone[..., 0]].mean(0) if hz_zone.any() else np.array([0.8, 0.6, 0.5], np.float32)
-haze = np.clip(hc * 0.6 + 0.4, 0, 1)
+haze = np.clip(hc * 0.6 + 0.4, 0, 1).astype(np.float32)
 a = (0.55 * (1 - d) ** 1.6)[..., None] * (1 - sky)
 f = f * (1 - a) + haze * a
 # 4 bloom + edge light along sky/building boundary
