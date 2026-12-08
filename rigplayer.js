@@ -158,13 +158,13 @@
     const w = L.warp; if (!w) return;
     const dst32 = new Uint32Array(w.dst.data.buffer), src = w.src32, W = L.w, H = L.h; dst32.fill(0);
     if (w.kind === 'leg') {
-      const la = walking ? Math.max(0, Math.sin(ph)) : 0, lb = walking ? Math.max(0, -Math.sin(ph)) : 0, kx = .0065 * R.FH, amp = .029 * R.FH;
+      const la = walking ? Math.max(0, Math.sin(ph)) : 0, lb = walking ? Math.max(0, -Math.sin(ph)) : 0, kx = .004 * R.FH, amp = .052 * R.FH;
       for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
         const p = j * W + i, sx = Math.round(i - (-la * w.aL[p] + lb * w.aR[p]) * kx), sy = Math.round(j + (la * w.aL[p] + lb * w.aR[p]) * amp);
         if (sx >= 0 && sy >= 0 && sx < W && sy < H) dst32[p] = src[sy * W + sx];
       }
     } else {
-      const sn = walking ? Math.sin(ph) : 0, rot = (RP.armRot == null ? 7 : RP.armRot) * Math.PI / 180, fs = .05;
+      const sn = walking ? Math.sin(ph) : 0, rot = (RP.armRot == null ? 4 : RP.armRot) * Math.PI / 180, fs = .03;
       for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
         const p = j * W + i; let dx = 0, dy = 0;
         for (let k = 0; k < 2; k++) {
