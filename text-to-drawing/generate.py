@@ -2,7 +2,8 @@ import sys, torch, os
 from diffusers import StableDiffusionPipeline, EulerAncestralDiscreteScheduler
 prompt, name = sys.argv[1], sys.argv[2]
 pipe = None
-for model in [os.environ.get("MODEL"), "hakurei/waifu-diffusion", "stablediffusionapi/anything-v5", "Lykon/dreamshaper-8"]:
+order = ["stablediffusionapi/anything-v5", "Lykon/dreamshaper-8"] if os.environ.get("REF") else ["hakurei/waifu-diffusion", "stablediffusionapi/anything-v5", "Lykon/dreamshaper-8"]
+for model in [os.environ.get("MODEL")] + order:
     if not model: continue
     try:
         pipe = StableDiffusionPipeline.from_pretrained(model, torch_dtype=torch.float32, safety_checker=None); print("model", model); break
