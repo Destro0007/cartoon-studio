@@ -24,7 +24,8 @@ for j in range(N):
     ring = cv2.dilate(own, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * K + 1, 2 * K + 1)))
     miss = (own == 0).astype(np.uint8) * 255   # fill every non-layer pixel from this layer's own pixels only; alpha below keeps just the K px ring
     rgb = cv2.inpaint(img, miss, 6, cv2.INPAINT_TELEA)
-    alpha = cv2.GaussianBlur(ring, (0, 0), 2.0)
+    ring = cv2.bitwise_and(ring, ((band >= j).astype(np.uint8) * 255))   # extend only UNDER nearer layers (hidden at rest, revealed when they move), never over farther ones
+    alpha = cv2.GaussianBlur(ring, (0, 0), 1.5)
     Image.fromarray(np.dstack([rgb, alpha])).save(f"{out}/layer_{j}.png"); layers.append(f"layer_{j}.png")
 fac = [round(0.15 + 0.85 * j / (N - 1), 3) for j in range(N)]  # parallax factor: far moves little, near moves most
 json.dump({"w": W, "h": H, "layers": layers, "parallax": fac, "source_model": "depth-anything/Depth-Anything-V2-Small-hf"}, open(f"{out}/layers.json", "w"), indent=1)
