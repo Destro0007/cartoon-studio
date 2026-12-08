@@ -1,0 +1,85 @@
+{
+ "job": {
+  "task_id": "SH006-storyboard-staging",
+  "project_id": "test_long",
+  "shot_id": "SH006",
+  "department": "storyboard",
+  "role": "staging",
+  "objective": "Blocking for ",
+  "permitted_inputs": [],
+  "locked_constraints": [
+   "fps=25",
+   "timebase=48000"
+  ],
+  "expected_schema": {},
+  "rubric": {},
+  "cost_limit": 1.0,
+  "confidence_requirement": 0.6,
+  "state": "APPROVED",
+  "attempts": 0,
+  "history": [
+   {
+    "from": "CREATED",
+    "to": "VALIDATED",
+    "at": 1796728152.2757013,
+    "note": ""
+   },
+   {
+    "from": "VALIDATED",
+    "to": "QUEUED",
+    "at": 1796728152.2757015,
+    "note": ""
+   },
+   {
+    "from": "QUEUED",
+    "to": "CLAIMED",
+    "at": 1796728152.2954814,
+    "note": ""
+   },
+   {
+    "from": "CLAIMED",
+    "to": "RUNNING",
+    "at": 1796728152.2954817,
+    "note": ""
+   },
+   {
+    "from": "RUNNING",
+    "to": "SUBMITTED",
+    "at": 1796728152.295483,
+    "note": ""
+   },
+   {
+    "from": "SUBMITTED",
+    "to": "AUTOMATIC_QA",
+    "at": 1796728152.2954834,
+    "note": ""
+   },
+   {
+    "from": "AUTOMATIC_QA",
+    "to": "APPROVED",
+    "at": 1796728152.2954838,
+    "note": "auto"
+   }
+  ],
+  "real": false
+ },
+ "result": {
+  "task_id": "SH006-storyboard-staging",
+  "status": "completed",
+  "result": {
+   "stub": true,
+   "note": "no real implementation yet"
+  },
+  "source_asset_ids": [],
+  "assumptions": [
+   "stub"
+  ],
+  "confidence": 0.3,
+  "quality_scores": {},
+  "risks": [],
+  "follow_up_jobs": [],
+  "software_version": "",
+  "seed": null,
+  "finished": 1796728152.2954848
+ }
+}

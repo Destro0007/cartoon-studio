@@ -1,0 +1,302 @@
+{
+ "episode": "test_long",
+ "shots": [
+  {
+   "n": 1,
+   "seconds": 4,
+   "audio": null,
+   "action": "Aryan walks onto the rooftop at dusk",
+   "dialogue": "",
+   "camera": {
+    "move": "drift",
+    "multiplane": true,
+    "start": 0,
+    "end": 192000,
+    "ease": "inout",
+    "travel": 0.012,
+    "zoom": 0.0,
+    "note": "slow truck"
+   },
+   "background": {
+    "requested": "rooftop at dusk",
+    "matched": "real_colombo_dusk",
+    "match_score": 1.1,
+    "dir": "backgrounds/out/real_colombo_dusk"
+   },
+   "characters": [
+    {
+     "name": "Aryan",
+     "mode": "walk"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "seconds": 5,
+   "audio": null,
+   "action": "He finds a glowing mark on his hand",
+   "dialogue": "",
+   "camera": {
+    "move": "push",
+    "multiplane": true,
+    "start": 0,
+    "end": 240000,
+    "ease": "inout",
+    "travel": 0.012,
+    "zoom": 0.06,
+    "note": "slow push-in"
+   },
+   "background": {
+    "requested": "rooftop at dusk",
+    "matched": "real_colombo_dusk",
+    "match_score": 1.1,
+    "dir": "backgrounds/out/real_colombo_dusk"
+   },
+   "characters": [
+    {
+     "name": "Aryan",
+     "mode": "idle_breathe"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "seconds": 4,
+   "audio": null,
+   "action": "Raghav sees it and challenges him",
+   "dialogue": "",
+   "camera": {
+    "move": "push",
+    "multiplane": true,
+    "start": 0,
+    "end": 192000,
+    "ease": "inout",
+    "travel": 0.012,
+    "zoom": 0.06,
+    "note": "push-in close-up"
+   },
+   "background": {
+    "requested": "rooftop at dusk",
+    "matched": "real_colombo_dusk",
+    "match_score": 1.1,
+    "dir": "backgrounds/out/real_colombo_dusk"
+   },
+   "characters": [
+    {
+     "name": "Raghav",
+     "mode": "idle_breathe"
+    },
+    {
+     "name": "Aryan",
+     "mode": "idle_breathe"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "seconds": 4,
+   "audio": {
+    "file": "episodes/test_long/audio/SH004.mp3",
+    "cues": [
+     [
+      0.0,
+      0.2,
+      "X"
+     ],
+     [
+      0.2,
+      0.4,
+      "B"
+     ],
+     [
+      0.4,
+      0.48,
+      "A"
+     ],
+     [
+      0.48,
+      0.56,
+      "D"
+     ],
+     [
+      0.56,
+      0.84,
+      "B"
+     ],
+     [
+      0.84,
+      0.92,
+      "A"
+     ],
+     [
+      0.92,
+      1.02,
+      "D"
+     ],
+     [
+      1.02,
+      1.23,
+      "B"
+     ],
+     [
+      1.23,
+      2.06,
+      "X"
+     ]
+    ],
+    "speaker": "Raghav",
+    "duration": 2.06
+   },
+   "action": "Raghav says",
+   "dialogue": "That mark is mine,",
+   "camera": {
+    "move": "push",
+    "multiplane": true,
+    "start": 0,
+    "end": 192000,
+    "ease": "inout",
+    "travel": 0.012,
+    "zoom": 0.06,
+    "note": "slow push-in, over-the-shoulder"
+   },
+   "background": {
+    "requested": "rooftop at dusk",
+    "matched": "real_colombo_dusk",
+    "match_score": 1.1,
+    "dir": "backgrounds/out/real_colombo_dusk"
+   },
+   "characters": [
+    {
+     "name": "Raghav",
+     "mode": "idle_breathe"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "seconds": 5,
+   "audio": {
+    "file": "episodes/test_long/audio/SH005.mp3",
+    "cues": [
+     [
+      0.0,
+      0.19,
+      "X"
+     ],
+     [
+      0.19,
+      0.34,
+      "B"
+     ],
+     [
+      0.34,
+      0.44,
+      "D"
+     ],
+     [
+      0.44,
+      0.48,
+      "C"
+     ],
+     [
+      0.48,
+      0.66,
+      "A"
+     ],
+     [
+      0.66,
+      1.87,
+      "X"
+     ]
+    ],
+    "speaker": "Dev",
+    "duration": 1.87
+   },
+   "action": "Dev runs up the stairs and shouts",
+   "dialogue": "Stop!",
+   "camera": {
+    "move": "push",
+    "multiplane": true,
+    "start": 0,
+    "end": 240000,
+    "ease": "inout",
+    "travel": 0.012,
+    "zoom": 0.06,
+    "note": "slow push-in, over-the-shoulder"
+   },
+   "background": {
+    "requested": "rooftop at dusk",
+    "matched": "real_colombo_dusk",
+    "match_score": 1.1,
+    "dir": "backgrounds/out/real_colombo_dusk"
+   },
+   "characters": [
+    {
+     "name": "Dev",
+     "mode": "walk"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "seconds": 3,
+   "audio": null,
+   "action": "The scene moves to the temple courtyard at night",
+   "dialogue": "",
+   "camera": {
+    "move": "drift",
+    "multiplane": true,
+    "start": 0,
+    "end": 144000,
+    "ease": "inout",
+    "travel": 0.012,
+    "zoom": 0.0,
+    "note": "wide establishing, slow drift"
+   },
+   "background": {
+    "requested": "temple courtyard at night",
+    "matched": "real_temple_courtyard_at_night",
+    "match_score": 4.1,
+    "dir": "backgrounds/out/real_temple_courtyard_at_night"
+   },
+   "characters": []
+  },
+  {
+   "n": 7,
+   "seconds": 5,
+   "audio": null,
+   "action": "Kabir and Aryan fight while the Grandmaster watches",
+   "dialogue": "",
+   "camera": {
+    "move": "drift",
+    "multiplane": true,
+    "start": 0,
+    "end": 240000,
+    "ease": "inout",
+    "travel": 0.012,
+    "zoom": 0.0,
+    "note": "fast drift, handheld"
+   },
+   "background": {
+    "requested": "temple courtyard at night",
+    "matched": "real_temple_courtyard_at_night",
+    "match_score": 4.1,
+    "dir": "backgrounds/out/real_temple_courtyard_at_night"
+   },
+   "characters": [
+    {
+     "name": "Aryan",
+     "mode": "idle_breathe"
+    },
+    {
+     "name": "Kabir",
+     "mode": "idle_breathe"
+    },
+    {
+     "name": "Grandmaster",
+     "mode": "idle_breathe"
+    }
+   ]
+  }
+ ]
+}

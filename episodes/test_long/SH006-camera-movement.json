@@ -1,0 +1,91 @@
+{
+ "job": {
+  "task_id": "SH006-camera-movement",
+  "project_id": "test_long",
+  "shot_id": "SH006",
+  "department": "camera",
+  "role": "movement",
+  "objective": "Camera: wide establishing, slow drift",
+  "permitted_inputs": [],
+  "locked_constraints": [
+   "fps=25",
+   "timebase=48000"
+  ],
+  "expected_schema": {},
+  "rubric": {},
+  "cost_limit": 1.0,
+  "confidence_requirement": 0.6,
+  "state": "APPROVED",
+  "attempts": 0,
+  "history": [
+   {
+    "from": "CREATED",
+    "to": "VALIDATED",
+    "at": 1796728152.2757044,
+    "note": ""
+   },
+   {
+    "from": "VALIDATED",
+    "to": "QUEUED",
+    "at": 1796728152.2757044,
+    "note": ""
+   },
+   {
+    "from": "QUEUED",
+    "to": "CLAIMED",
+    "at": 1796728152.297239,
+    "note": ""
+   },
+   {
+    "from": "CLAIMED",
+    "to": "RUNNING",
+    "at": 1796728152.2972395,
+    "note": ""
+   },
+   {
+    "from": "RUNNING",
+    "to": "SUBMITTED",
+    "at": 1796728152.2972434,
+    "note": ""
+   },
+   {
+    "from": "SUBMITTED",
+    "to": "AUTOMATIC_QA",
+    "at": 1796728152.2972438,
+    "note": ""
+   },
+   {
+    "from": "AUTOMATIC_QA",
+    "to": "APPROVED",
+    "at": 1796728152.297244,
+    "note": "auto"
+   }
+  ],
+  "real": true
+ },
+ "result": {
+  "task_id": "SH006-camera-movement",
+  "status": "completed",
+  "result": {
+   "move": "drift",
+   "multiplane": true,
+   "start": 0,
+   "end": 144000,
+   "ease": "inout",
+   "travel": 0.012,
+   "zoom": 0.0,
+   "note": "wide establishing, slow drift"
+  },
+  "source_asset_ids": [],
+  "assumptions": [
+   "rule-based, no model"
+  ],
+  "confidence": 0.7,
+  "quality_scores": {},
+  "risks": [],
+  "follow_up_jobs": [],
+  "software_version": "",
+  "seed": null,
+  "finished": 1796728152.2972453
+ }
+}

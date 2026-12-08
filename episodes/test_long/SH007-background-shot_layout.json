@@ -1,0 +1,87 @@
+{
+ "job": {
+  "task_id": "SH007-background-shot_layout",
+  "project_id": "test_long",
+  "shot_id": "SH007",
+  "department": "background",
+  "role": "shot_layout",
+  "objective": "Layout: temple courtyard at night",
+  "permitted_inputs": [],
+  "locked_constraints": [
+   "fps=25",
+   "timebase=48000"
+  ],
+  "expected_schema": {},
+  "rubric": {},
+  "cost_limit": 1.0,
+  "confidence_requirement": 0.6,
+  "state": "APPROVED",
+  "attempts": 0,
+  "history": [
+   {
+    "from": "CREATED",
+    "to": "VALIDATED",
+    "at": 1796728152.2757468,
+    "note": ""
+   },
+   {
+    "from": "VALIDATED",
+    "to": "QUEUED",
+    "at": 1796728152.275747,
+    "note": ""
+   },
+   {
+    "from": "QUEUED",
+    "to": "CLAIMED",
+    "at": 1796728152.2973173,
+    "note": ""
+   },
+   {
+    "from": "CLAIMED",
+    "to": "RUNNING",
+    "at": 1796728152.297318,
+    "note": ""
+   },
+   {
+    "from": "RUNNING",
+    "to": "SUBMITTED",
+    "at": 1796728152.2973268,
+    "note": ""
+   },
+   {
+    "from": "SUBMITTED",
+    "to": "AUTOMATIC_QA",
+    "at": 1796728152.2973273,
+    "note": ""
+   },
+   {
+    "from": "AUTOMATIC_QA",
+    "to": "APPROVED",
+    "at": 1796728152.2973275,
+    "note": "auto"
+   }
+  ],
+  "real": false
+ },
+ "result": {
+  "task_id": "SH007-background-shot_layout",
+  "status": "completed",
+  "result": {
+   "requested": "temple courtyard at night",
+   "matched": "real_temple_courtyard_at_night",
+   "match_score": 4.1,
+   "dir": "backgrounds/out/real_temple_courtyard_at_night"
+  },
+  "source_asset_ids": [],
+  "assumptions": [
+   "rule-based, no model"
+  ],
+  "confidence": 0.8,
+  "quality_scores": {},
+  "risks": [],
+  "follow_up_jobs": [],
+  "software_version": "",
+  "seed": null,
+  "finished": 1796728152.2973285
+ }
+}

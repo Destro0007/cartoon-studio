@@ -1,0 +1,91 @@
+{
+ "job": {
+  "task_id": "SH007-camera-movement",
+  "project_id": "test_long",
+  "shot_id": "SH007",
+  "department": "camera",
+  "role": "movement",
+  "objective": "Camera: fast drift, handheld",
+  "permitted_inputs": [],
+  "locked_constraints": [
+   "fps=25",
+   "timebase=48000"
+  ],
+  "expected_schema": {},
+  "rubric": {},
+  "cost_limit": 1.0,
+  "confidence_requirement": 0.6,
+  "state": "APPROVED",
+  "attempts": 0,
+  "history": [
+   {
+    "from": "CREATED",
+    "to": "VALIDATED",
+    "at": 1796728152.2757456,
+    "note": ""
+   },
+   {
+    "from": "VALIDATED",
+    "to": "QUEUED",
+    "at": 1796728152.2757459,
+    "note": ""
+   },
+   {
+    "from": "QUEUED",
+    "to": "CLAIMED",
+    "at": 1796728152.2974656,
+    "note": ""
+   },
+   {
+    "from": "CLAIMED",
+    "to": "RUNNING",
+    "at": 1796728152.297466,
+    "note": ""
+   },
+   {
+    "from": "RUNNING",
+    "to": "SUBMITTED",
+    "at": 1796728152.297469,
+    "note": ""
+   },
+   {
+    "from": "SUBMITTED",
+    "to": "AUTOMATIC_QA",
+    "at": 1796728152.2974691,
+    "note": ""
+   },
+   {
+    "from": "AUTOMATIC_QA",
+    "to": "APPROVED",
+    "at": 1796728152.2974694,
+    "note": "auto"
+   }
+  ],
+  "real": true
+ },
+ "result": {
+  "task_id": "SH007-camera-movement",
+  "status": "completed",
+  "result": {
+   "move": "drift",
+   "multiplane": true,
+   "start": 0,
+   "end": 240000,
+   "ease": "inout",
+   "travel": 0.012,
+   "zoom": 0.0,
+   "note": "fast drift, handheld"
+  },
+  "source_asset_ids": [],
+  "assumptions": [
+   "rule-based, no model"
+  ],
+  "confidence": 0.7,
+  "quality_scores": {},
+  "risks": [],
+  "follow_up_jobs": [],
+  "software_version": "",
+  "seed": null,
+  "finished": 1796728152.29747
+ }
+}
