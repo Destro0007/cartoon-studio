@@ -43,3 +43,11 @@
 - cartoon-pack-1 is the output of the app's own procedural generator (lion Leo, frog Pip, monster Gorg) with story.txt and 14 flat procedural backgrounds. Each character has 17 poses: idle, stand, walk_1..4, run_1..2, trip, ground, talk, laugh_1..2, shock, angry, sad, vanish. Weakness: the poses reuse one body; only face, legs and a few marks change, so motion looks stiff and unlike the AI hand-art.
 - story.txt shows how a story maps to scenes: one sentence of story -> one scene (forest sunset, castle, snow chase, rain, graveyard, storm beach, underwater).
 - Conclusion: the quality ranking is AI hand-art assets > procedural. The existing ZIP + scene.json pipeline is the right place to plug in AI-drawn poses: generate the 17-pose set per character with the Draw workflow on white, cut out, normalise scale/baseline, zip with scene.json.
+
+## 34 character-sheet templates (user upload, Dec 8) - what every one shares
+- Fixed header: Name / Role / Mood / Visual Signature (one signature trait per character: scar, hair, colour, prop).
+- Hero full-body + turnaround (front, side, back; 4-view adds 3/4) at SAME height and foot baseline.
+- 4 expression heads: neutral, smile/wink, angry/determined, eyes-closed/surprised (same hair, same collar, same crop).
+- Palette of 3-8 swatches; 4 "suit detail" close-ups; 4 accessory/prop cut-outs on plain background.
+- Style range: flat anime (Elias, Kairo, Jae-Hyun), painterly (Kael, Silas), 3D-cartoon (Lila Hart). All are AI-rendered pictures, not vectors.
+- Takeaway for our pipeline: one character = spec (signature + palette) -> turnaround + 4 expressions + pose set, all generated from the same reference with the same prompt skeleton; layout is a data record, so code can assemble the sheet.
