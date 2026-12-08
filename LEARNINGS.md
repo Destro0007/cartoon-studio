@@ -138,3 +138,11 @@ Not yet: both arms are ONE layer and both legs ONE layer (use lr=1 split option 
 - `layers/talk.py`: Rhubarb cues JSON + audio -> standing idle video, mouth swapped per cue. Shapes X/A use the See-through mouth layer; B-H are drawn by code in the lip colour. `TWOS=1` holds every pose 2 frames (also in walk.py).
 - `layers/say.py` + `.github/workflows/talk.yml`: put `layers/talk/<name>.txt` (optional first line `voice: en-US-GuyNeural`) -> edge-tts voice (fallback espeak-ng) -> Rhubarb -> video. Runs on push, in GitHub Actions.
 - Verified locally: the renderer and all 9 mouth shapes with synthetic cues. NOT yet verified: Rhubarb download/run, edge-tts from the runner (unofficial service, can fail; the espeak fallback is robotic).
+
+- Lip sync VERIFIED in Actions (2026-12-08): Rhubarb installed from the latest release, edge-tts voice worked (no fallback line in the log), 26 real cues over 5.9 s, `elias_carter_talk.mp4` committed.
+
+## From the 4 tutorial videos (frames only, no transcript was possible)
+- Turnaround sheets: front, side and back share the SAME horizontal guide lines (head top, chin, shoulders, waist, hips, knees, feet). Side view shows the spine as a ">" / "<" S-curve. So any turnaround we generate must be checked against shared guide lines.
+- 360 head (Cartoon Animator): a head is NOT rotated, it is a set of pre-drawn angle sprites (front, 3/4, side, back) swapped per angle; a "4-angle setup" is the quick minimum. Plan: generate 4 head views per character, run See-through on each, swap by turn angle.
+- 360 body (After Effects): the flat body is split into limbs/torso/head; turning = scale X of the parts plus re-ordering layers (far arm goes behind the torso). Our See-through layers can do the same, but arms/legs are single layers, so use the lr=1 split first.
+- How cartoons are made: script -> storyboard -> voice recorded FIRST -> animatic -> rough animation -> clean-up -> colour -> sound -> edit. Animators match mouths to the recorded voice, which is exactly our order (voice -> Rhubarb -> mouth cues).
