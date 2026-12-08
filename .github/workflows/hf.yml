@@ -1,0 +1,36 @@
+name: HyperFrames test (HTML scene -> MP4)
+on:
+  workflow_dispatch:
+    inputs:
+      name: {description: "Character folder under layers/out", required: false, default: "elias_carter"}
+  push:
+    paths: ['video/make_hf.py', '.github/workflows/hf.yml']
+permissions: {contents: write}
+jobs:
+  hf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: python video/make_hf.py ${{ inputs.name || 'elias_carter' }} 4
+      - name: Doctor, lint, render
+        working-directory: video/hf_build
+        run: |
+          npx --yes hyperframes doctor || true
+          npx --yes hyperframes lint || true
+          mkdir -p ../out
+          npx --yes hyperframes render -o ../out/hf_test.mp4
+          ls -la ../out; ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of default=nw=1 ../out/hf_test.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: hf, path: video/out/}
+      - if: always()
+        run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add video/out 2>/dev/null; git commit -m "hf: test render" || exit 0
+          for i in 1 2 3 4 5 6; do git pull --rebase -q && git push -q && exit 0; sleep $((RANDOM % 10 + 3)); done; exit 1
