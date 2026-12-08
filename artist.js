@@ -88,6 +88,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
       if (/turn-?around( sheet)?|four angles|4 angles|4-angle|turnaround sheet/.test(s) && !/turns? around|turning around/.test(s) && /\b(girl|schoolgirl|woman|female|student|uniform|blazer|luna)\b/.test(s)) { spec.turnsheet = true; spec.front = true; spec.bg = 'studio'; }
       if (/\b(front|back|rear|side) view\b|from behind|from the side|turns? around|turning around|rotates?\b|spins?\b|360/.test(s) && /\b(girl|schoolgirl|woman|female|student|uniform|blazer)\b/.test(s)) spec.front = true;
       if (A.ext) { if (A.ext.girlOnly(s) || (A.ext.any(s) && /\b(girl|schoolgirl|woman|female|student|luna)\b/.test(s))) spec.front = true; const nb = A.ext.sceneOf(s); if (nb) spec.bg = nb; const sk = A.ext.sheetKind(s); if (sk) { spec.xsheet = sk; spec.front = true; spec.bg = 'studio'; } }
+      for (const k in (A.userBG || {})) if (new RegExp('\\b' + k + '\\b').test(s)) spec.bg = k;
       if (/awaken|glowing|blue energy|energy surges?/.test(s)) spec.awaken = true;
       if (/\brain|storm|drizzle/.test(s)) spec.rain = true; else if (/\bdry|clear sky|no rain/.test(s)) spec.rain = false;
       else if (spec.bg !== bg && spec.bg !== 'none') spec.rain = false;
@@ -1330,6 +1331,9 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
   A.scene = function (c, W, H, spec, tt) {
     const gy = H * .8, r = rng(7), ol = Math.max(2, H * .004), bg = spec.bg;
     c.save();
+    if (A.userBG && A.userBG[bg]) { const im = A.userBG[bg], sc0 = Math.max(W / im.width, H / im.height), z = 1.06 + .05 * Math.min(1, (tt || 0) / 6), sw = im.width * sc0 * z, sh = im.height * sc0 * z, px = (W - sw) / 2 - Math.min(1, (tt || 0) / 6) * W * .015, py = (H - sh) * .62;
+      c.drawImage(im, px, py, sw, sh); const vg = c.createRadialGradient(W / 2, H * .5, H * .35, W / 2, H * .5, H * .95); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.38)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+      const fg = c.createLinearGradient(0, gy - H * .05, 0, H); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,.28)'); c.fillStyle = fg; c.fillRect(0, gy - H * .05, W, H); c.restore(); return gy; }
     if (bg === 'none') { c.restore(); return gy; }
     if (bg === 'studio') { c.fillStyle = '#d6d9de'; c.fillRect(0, 0, W, H); const sg = c.createRadialGradient(W * .5, gy, 0, W * .5, gy, H * .28); sg.addColorStop(0, 'rgba(60,60,80,.28)'); sg.addColorStop(1, 'rgba(60,60,80,0)'); c.fillStyle = sg; c.save(); c.translate(W * .5, gy + H * .06); c.scale(1, .16); c.translate(-W * .5, -(gy + H * .06)); c.beginPath(); c.arc(W * .5, gy + H * .06, H * .28, 0, 7); c.fill(); c.restore(); c.restore(); return gy; }
     if (bg === 'mountain') {                     // green valley road (ref: mountain road)
@@ -1403,6 +1407,7 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     c.restore();
     c.restore();
   };
+  A.userBG = A.userBG || {};
   A.scenes = ['mountain road', 'sakura street', 'sunrise', 'night rooftop', 'forest', 'day street', 'room'];
   A.examples = ['Title: Luna; girl side view walks, sakura street; girl side view runs, sakura street; girl side view jumps, sakura street; girl front view waves, sunrise, says "See you!"; End: The End', 'girl side view punches, rooftop at night, rain; girl side view blocks, rooftop at night, rain; girl side view gets hit, rooftop at night, rain; girl side view falls, rooftop at night, rain; girl side view gets up, rooftop at night, rain', 'girl front view, pink hair, twintails, blue eyes, happy, says "Hi!", sakura street', 'girl character model sheet, A-pose, uniform', 'full body Kaito, A-pose, studio background', 'Luna says "We have to stop him!", sakura street', 'Luna walks in a sakura street then runs', 'Luna punches Kaito on a rooftop at night, rain', 'Kaito and Vorn fight stance, night, rain', 'Vorn kicks Kaito; Kaito falls; Vorn stands', 'Luna laughs, sunrise', 'Kaito, extreme close up, no background', 'Empty mountain road, no characters'];
   if (typeof Image !== 'undefined') A.loadArt();

@@ -43,7 +43,7 @@
     for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) { const q = (y0 + j) * W + x0 + i, p = (j * bw + i) * 4; od.data[p] = D[q * 4]; od.data[p + 1] = D[q * 4 + 1]; od.data[p + 2] = D[q * 4 + 2]; od.data[p + 3] = bg[q] ? 0 : 255; } ox.putImageData(od, 0, 0); c2.getContext('2d').drawImage(o, 0, 0, c2.width, c2.height);
     const aspect = bw / bh, heads = bh / headH;
     const pose = aspect > 1.25 ? 'lying/wide' : aspect > .8 ? 'action (kick/leap/lunge)' : 'standing/stance';
-    return { name: (name || 'learned').toLowerCase().replace(/[^a-z0-9]/g, '') || 'learned', skin: skin ? hex(...skin) : '#f4d2b8', hair: pick(hairPx, head), top: pick(mid, allp), pants: pick(low, mid), boots: pick(feet, low), trim: vivP[0] || pal[3] || '#e0b84a', outline: ol ? hex(...ol) : '#14141c', palette: pal, vivid: vivP, aspect: +aspect.toFixed(2), heads: +heads.toFixed(1), pose, build: (aspect < .8 && heads < 4.2) ? 'kid' : (aspect < .8 && bw / bh > .5) ? 'big' : 'slim', thumb: c2.toDataURL('image/png'), when: Date.now() };
+    return { name: (name || 'learned').toLowerCase().replace(/[^a-z0-9]/g, '') || 'learned', skin: skin ? hex(...skin) : '#f4d2b8', hair: pick(hairPx, head), top: pick(mid, allp), pants: pick(low, mid), boots: pick(feet, low), trim: vivP[0] || pal[3] || '#e0b84a', outline: ol ? hex(...ol) : '#14141c', palette: pal, vivid: vivP, aspect: +aspect.toFixed(2), heads: +heads.toFixed(1), cover: +(cnt / (W * H)).toFixed(2), alpha: hasAlpha, pose, build: (aspect < .8 && heads < 4.2) ? 'kid' : (aspect < .8 && bw / bh > .5) ? 'big' : 'slim', thumb: c2.toDataURL('image/png'), when: Date.now() };
   };
   // ---- storage (localStorage; thumbnails are small) ----
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
@@ -62,9 +62,19 @@
   // ---- automatic learning: no button. Any picture the person opens, drops, pastes or picks in the app is studied quietly. ----
   const nameOf = f => ((f && f.name) || 'learned').replace(/\.[a-z0-9]+$/i, '').replace(/[^a-z0-9]+/gi, '').toLowerCase().slice(0, 14) || 'learned';
   const toast = (m) => { try { const d = document.createElement('div'); d.textContent = m; d.style.cssText = 'position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#101830e6;color:#fff;padding:8px 14px;border-radius:14px;font:13px system-ui;z-index:99999;max-width:86%;text-align:center'; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); } catch (e) {} };
-  TL.auto = async function (files) { let n = 0; for (const f of files) { if (!/^image\//.test(f.type || '')) continue; try { const p = await TL.learn(f, nameOf(f)); n++; if (n === 1) toast('Learned "' + p.name + '" — use the name in your story'); } catch (e) {} } };
+  // ---- scenes: wide pictures with no single figure become backgrounds, saved in IndexedDB, usable by name in a shot ----
+  const idb = () => new Promise((res, rej) => { const q = indexedDB.open('toonlearn-bg', 1); q.onupgradeneeded = () => q.result.createObjectStore('bg'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  const idbPut = async (k, v) => { const d = await idb(); return new Promise(r => { const t = d.transaction('bg', 'readwrite'); t.objectStore('bg').put(v, k); t.oncomplete = () => r(); t.onerror = () => r(); }); };
+  const idbAll = async () => { const d = await idb(); return new Promise(r => { const out = []; const q = d.transaction('bg').objectStore('bg').openCursor(); q.onsuccess = () => { const c = q.result; if (c) { out.push([c.key, c.value]); c.continue(); } else r(out); }; q.onerror = () => r(out); }); };
+  const regBG = (name, url) => new Promise(r => { const im = new Image(); im.onload = () => { if (G.ToonArtist) { G.ToonArtist.userBG = G.ToonArtist.userBG || {}; G.ToonArtist.userBG[name] = im; } r(true); }; im.onerror = () => r(false); im.src = url; });
+  TL.saveScene = async function (file, name) { const im = await toImage(file), k = Math.min(1, 1600 / im.width), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); const url = cv.toDataURL('image/jpeg', .88); await idbPut(name, url); await regBG(name, url); return name; };
+  TL.loadScenes = async function () { try { for (const [k, v] of await idbAll()) await regBG(k, v); } catch (e) {} };
+  TL.auto = async function (files) { let n = 0; for (const f of files) { if (!/^image\//.test(f.type || '')) continue; const nm = nameOf(f);
+      try { const im = await toImage(f); let isScene = im.width / im.height >= 1.3; if (isScene) { try { const p = await TL.analyse(f, nm); isScene = !p.alpha && p.cover > .45; } catch (e) { isScene = true; } }
+        if (isScene) { await TL.saveScene(f, nm); toast('Saved scene "' + nm + '" — write "' + nm + '" in a shot to use it'); n++; continue; } } catch (e) {}
+      try { const p = await TL.learn(f, nm); n++; if (n === 1) toast('Learned "' + p.name + '" — use the name in your story'); } catch (e) {} } };
   document.addEventListener('change', e => { const t = e.target; if (t && t.type === 'file' && t.files && t.files.length) TL.auto([...t.files]); }, true);
   document.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) TL.auto([...e.dataTransfer.files]); }, true);
   document.addEventListener('paste', e => { const fs = [...((e.clipboardData && e.clipboardData.files) || [])]; if (fs.length) TL.auto(fs); }, true);
-  window.addEventListener('load', () => setTimeout(TL.applyAll, 300));
+  window.addEventListener('load', () => setTimeout(() => { TL.applyAll(); TL.loadScenes(); }, 300));
 })(window);
