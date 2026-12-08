@@ -68,6 +68,8 @@ while left:
         json.dump({"job": j, "result": r}, open(f"{out}/{t}.json", "w"), indent=1)
         done[t] = {"shot": j["shot_id"], "dept": j["department"], "role": j["role"], "stub": stub, "confidence": c, "out": o, "state": j["state"]}
         left.discard(t)
+need = sorted({d['out']['requested'] for d in done.values() if d['dept'] == 'background' and not d['out'].get('matched') and d['out'].get('requested')})
+json.dump(need, open(f'{out}/needs_backgrounds.json', 'w'))
 rep = {"episode": name, "jobs": len(done), "approved": sum(d["state"] == "APPROVED" for d in done.values()), "rejected": [k for k, d in done.items() if d["state"] == "REJECTED"],
        "stubs": sorted(k for k, d in done.items() if d["stub"]), "real_done": sorted(k for k, d in done.items() if not d["stub"])}
 json.dump(rep, open(f"{out}/report.json", "w"), indent=1); print(json.dumps({k: (v if not isinstance(v, list) else len(v)) for k, v in rep.items()}))

@@ -7,6 +7,7 @@ on:
       approved: {description: 'episodes/NAME.approved.json', required: true}
 permissions:
   contents: write
+  actions: write
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -27,3 +28,8 @@ jobs:
         run: |
           git config user.name studio-runner; git config user.email runner@users.noreply.github.com
           git add episodes && (git commit -m "Runner results" && git pull -q --rebase && git push) || echo "nothing to commit"
+      - name: Request backgrounds that are missing
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          q=$(cat episodes/*/needs_backgrounds.json 2>/dev/null | python3 -c "import sys,json,re; t=sys.stdin.read(); L=[]; [L.extend(json.loads(x)) for x in re.findall(r'\[.*?\]', t, re.S)]; print('\n'.join(sorted(set(L))))")
+          [ -n "$q" ] && gh workflow run realbg.yml --ref master -f queries="$q" || echo "no missing backgrounds"

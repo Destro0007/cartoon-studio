@@ -33,31 +33,31 @@
    {
     "from": "QUEUED",
     "to": "CLAIMED",
-    "at": 1796723889.9141726,
+    "at": 1796727583.806292,
     "note": ""
    },
    {
     "from": "CLAIMED",
     "to": "RUNNING",
-    "at": 1796723889.9141731,
+    "at": 1796727583.8062928,
     "note": ""
    },
    {
     "from": "RUNNING",
     "to": "SUBMITTED",
-    "at": 1796723889.9141772,
+    "at": 1796727583.8062973,
     "note": ""
    },
    {
     "from": "SUBMITTED",
     "to": "AUTOMATIC_QA",
-    "at": 1796723889.914178,
+    "at": 1796727583.8062978,
     "note": ""
    },
    {
     "from": "AUTOMATIC_QA",
     "to": "APPROVED",
-    "at": 1796723889.9141784,
+    "at": 1796727583.8062983,
     "note": "auto"
    }
   ],
@@ -90,6 +90,6 @@
   "follow_up_jobs": [],
   "software_version": "",
   "seed": null,
-  "finished": 1796723889.9141796
+  "finished": 1796727583.8063
  }
 }

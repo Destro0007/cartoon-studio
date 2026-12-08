@@ -3,6 +3,8 @@ on:
   push:
     paths: ['backgrounds/photo/**', 'bgtools/animegrade.py']
   workflow_dispatch:
+    inputs:
+      queries: {description: 'Place queries, one per line (finds public-domain photos on Wikimedia Commons)', required: false, default: ''}
 permissions:
   contents: write
 jobs:
@@ -21,11 +23,16 @@ jobs:
         run: |
           [ -f backgrounds/photo/colombo_dusk.jpg ] || curl -sL -A "cartoon-studio/1.0 (github.com/Destro0007)" -o backgrounds/photo/colombo_dusk.jpg "https://commons.wikimedia.org/wiki/Special:FilePath/A_view_of_Colombo's_dramatic_skyline_at_dusk.jpg?width=2000"
           file backgrounds/photo/colombo_dusk.jpg
+      - name: Find photos for requested places
+        env: { Q: '${{ inputs.queries }}' }
+        run: |
+          printf '%s\n' "$Q" | while IFS= read -r line; do [ -n "$line" ] && { python bgtools/fetchphoto.py "$line" || true; }; done
       - name: Grade + layer
         run: |
           mkdir -p backgrounds/out
           for f in backgrounds/photo/*.jpg backgrounds/photo/*.png; do
             [ -f "$f" ] || continue; n=$(basename "${f%.*}")
+            [ -f "backgrounds/out/real_$n/layers.json" ] && [ "$FORCE" != "1" ] && continue
             python bgtools/animegrade.py "$f" "backgrounds/out/real_$n.png" 1600
             python bgtools/depthlayers.py "backgrounds/out/real_$n.png" "backgrounds/out/real_$n" 5
           done
