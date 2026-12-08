@@ -10,5 +10,9 @@
    "cues": "layers/out/elias_carter/elias_carter.cues.json",
    "audio": "layers/out/elias_carter/elias_carter_voice.wav"
   }
+ },
+ {
+  "name": "mark_aryan",
+  "talk": null
  }
 ]

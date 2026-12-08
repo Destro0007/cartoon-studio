@@ -17,7 +17,7 @@ window.EpisodePlayer = (function () {
   }
   function rigFor(name) { // own rig by name, else stand-in by order
     var key = name.toLowerCase().replace(/[^a-z]+/g, '_');
-    for (var i = 0; i < rigList.length; i++) if (rigList[i].indexOf(key) === 0) return { n: rigList[i], stand: false };
+    for (var i = 0; i < rigList.length; i++) if (rigList[i].indexOf(key) !== -1) return { n: rigList[i], stand: false };
     var h = (rigFor.cnt = (rigFor.cnt || 0) + 1);
     return rigList.length ? { n: rigList[h % rigList.length], stand: true } : null;
   }
