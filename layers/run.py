@@ -49,7 +49,7 @@ def export(psd_path, outdir):
     return len(meta)
 
 c = connect()
-for img in sorted(glob.glob("layers/in/*.*")):
+for img in sorted(glob.glob("layers/in/*.*"), key=lambda p: (not os.path.basename(p).startswith("mark_"), p)):   # THE MARK characters first
     name = os.path.splitext(os.path.basename(img))[0]; out = f"layers/out/{name}"
     if os.path.exists(out + "/layers.json") and os.environ.get("FORCE") != "1": print("skip", name); continue
     print("processing", name)
