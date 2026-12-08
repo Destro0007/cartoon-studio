@@ -13,7 +13,7 @@ def plan(brief):
     names = [c["name"] for c in brief.get("characters", []) if c.get("name")]
     story = re.sub(r"\s+", " ", brief.get("story", "")).strip(); default_bg = brief.get("background", "")
     beats = []
-    for sent in re.split(r"(?:(?<=[.!?])|(?<=[.!?][\"”]))\s+(?=[A-Z\"“])", story):
+    for sent in re.split(r"(?:(?<=[.!?।])|(?<=[.!?।][\"”]))\s+(?=[A-Z\"“])", story):
         for part in re.split(r"\s*(?:;|,\s*then\s|\bthen\b|\band then\b)\s*", sent):
             if part.strip(" .!?"): beats.append(part.strip())
     shots, last_chars, bg = [], names[:1], default_bg

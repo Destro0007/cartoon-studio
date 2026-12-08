@@ -1,0 +1,55 @@
+{
+ "shots": [
+  {
+   "characters": [
+    "Aryan",
+    "Raghav"
+   ],
+   "action": "Raghav sees the mark and challenges Aryan",
+   "camera": "slow push-in",
+   "background": "",
+   "dialogue": "",
+   "speaker": null,
+   "seconds": 4,
+   "n": 1
+  },
+  {
+   "characters": [
+    "Raghav"
+   ],
+   "action": "Raghav says",
+   "camera": "slow push-in, over-the-shoulder",
+   "background": "",
+   "dialogue": "यह निशान मेरा है,",
+   "speaker": "Raghav",
+   "seconds": 4,
+   "n": 2
+  },
+  {
+   "characters": [
+    "Aryan",
+    "Raghav"
+   ],
+   "action": "Aryan looks at him",
+   "camera": "push-in close-up",
+   "background": "",
+   "dialogue": "",
+   "speaker": null,
+   "seconds": 3,
+   "n": 3
+  },
+  {
+   "characters": [
+    "Aryan"
+   ],
+   "action": "asks Aryan",
+   "camera": "slow push-in, over-the-shoulder",
+   "background": "",
+   "dialogue": "तुम कौन हो?",
+   "speaker": "Aryan",
+   "seconds": 4,
+   "n": 4
+  }
+ ],
+ "approved_by": "test"
+}
