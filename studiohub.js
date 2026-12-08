@@ -49,6 +49,13 @@ window.StudioHub = (function () {
         }, every);
       });
   }
+  function useToken() {   // paste a fine-grained GitHub token instead of the device-flow login
+    var t = ($('hubTok').value || '').trim(); if (!t) { msg('Paste your token first.'); return; }
+    xhr('GET', 'https://api.github.com/repos/' + CFG.repo, null, { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + t }, function (st, j) {
+      if (st !== 200 || !j) { msg('That token cannot read ' + CFG.repo + ' (status ' + st + '). Check the token and its repository.'); return; }
+      tok = t; try { localStorage.setItem('hubToken', t); } catch (e) {} $('hubTok').value = ''; msg('Token saved on this phone.'); show();
+    });
+  }
   function logout() { tok = null; try { localStorage.removeItem('hubToken'); } catch (e) {} show(); }
 
   // Brief -> structured JSON. Rule-based; the cloud "Director" agent refines it with GitHub Models.
@@ -139,5 +146,5 @@ window.StudioHub = (function () {
     }); return true;
   }
   function loggedIn() { return !!tok; }
-  return { findAnother: findAnother, loggedIn: loggedIn, shots: shots, approve: approve, dropShot: dropShot, _render: function (d) { SH = { name: 'x.shots.json', data: d }; renderShots(); }, open: open, login: login, logout: logout, send: send, runs: runs, parseBrief: parseBrief };
+  return { useToken: useToken, findAnother: findAnother, loggedIn: loggedIn, shots: shots, approve: approve, dropShot: dropShot, _render: function (d) { SH = { name: 'x.shots.json', data: d }; renderShots(); }, open: open, login: login, logout: logout, send: send, runs: runs, parseBrief: parseBrief };
 })();

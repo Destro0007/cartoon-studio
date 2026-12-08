@@ -198,7 +198,10 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
   <div style="padding:36px 16px 8px;width:100%;text-align:center"><div class="upload-title" style="font-size:20px">🎬 Studio</div>
   <div class="upload-sub" style="margin-top:4px">Log in with GitHub, paste your story, characters, art, camera and backgrounds. Your cloud studio does the heavy work.</div></div>
   <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 12px 24px;width:100%">
-    <div id="hubLogin"><button class="btn-sec" onclick="StudioHub.login()">Log in with GitHub</button></div>
+    <div id="hubLogin" style="display:flex;flex-direction:column;gap:8px;align-items:center;width:100%;max-width:420px"><button class="btn-sec" onclick="StudioHub.login()">Log in with GitHub</button>
+      <div style="font-size:12px;color:#94a3b8">or paste a GitHub token (stays on this phone)</div>
+      <input id="hubTok" type="password" autocomplete="off" placeholder="github_pat_…" style="width:100%;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:10px">
+      <button class="btn-sec" onclick="StudioHub.useToken()">Use this token</button></div>
     <div id="hubCodeBox" style="display:none;text-align:center"><div style="font-size:12px;color:#94a3b8">Your code</div><div id="hubCode" style="font-size:28px;letter-spacing:4px;font-weight:700"></div><button class="btn-sec" id="hubOpen">Open GitHub</button></div>
     <div id="hubWork" style="display:none;width:100%;max-width:420px;flex-direction:column;gap:8px">
       <div id="hubUser" style="font-size:12px;color:#94a3b8"></div>
