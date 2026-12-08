@@ -1,0 +1,29 @@
+name: THA3 head turns and expressions (CPU)
+on:
+  workflow_dispatch:
+    inputs:
+      name: {description: "Rig name in layers/out, e.g. mark_aryan", required: true, default: "mark_aryan"}
+permissions:
+  contents: write
+jobs:
+  tha3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: |
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy scipy matplotlib pillow
+          git clone -q --depth 1 https://github.com/pkhungurn/talking-head-anime-3-demo /tmp/tha3
+          mkdir -p /tmp/tha3/data/models && curl -sL -o /tmp/m.zip "https://www.dropbox.com/s/y7b8jl4n2euv8xe/talking-head-anime-3-models.zip?dl=1" && unzip -q /tmp/m.zip -d /tmp/tha3/data/models
+      - run: cd /tmp/tha3 && python $GITHUB_WORKSPACE/tools/tha3_run.py $GITHUB_WORKSPACE/layers/out/${{ inputs.name }} $GITHUB_WORKSPACE/tha3out/${{ inputs.name }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "tha3-${{ inputs.name }}", path: tha3out}
+      - if: always()
+        run: |
+          git config user.name studio-bot; git config user.email bot@users.noreply.github.com
+          git add tha3out; git commit -m "THA3 frames ${{ inputs.name }}" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 4; done
