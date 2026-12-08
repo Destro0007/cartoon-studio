@@ -85,5 +85,52 @@ window.StudioHub = (function () {
     });
   }
   function open() { loadCfg(function () { show(); }); }
-  return { open: open, login: login, logout: logout, send: send, runs: runs, parseBrief: parseBrief };
+
+  // ---- shot-list approval: load episodes/*.shots.json, edit, approve -> episodes/<name>.approved.json
+  var SH = null;
+  function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function shots() {
+    msg('Loading shot lists…');
+    api('GET', '/repos/' + CFG.repo + '/contents/episodes', null, function (s, j) {
+      if (!j || !j.length) { msg('No shot lists yet (status ' + s + ').'); return; }
+      var f = j.filter(function (x) { return /\.shots\.json$/.test(x.name); }); if (!f.length) { msg('No shot lists yet.'); return; }
+      var sel = $('shSel'); sel.innerHTML = f.map(function (x) { return '<option value="' + esc(x.name) + '">' + esc(x.name) + '</option>'; }).join('');
+      sel.onchange = function () { loadShots(sel.value); }; loadShots(f[0].name); msg('');
+    });
+  }
+  function loadShots(name) {
+    api('GET', '/repos/' + CFG.repo + '/contents/episodes/' + name, null, function (s, j) {
+      if (!j || !j.content) { msg('Could not read ' + name); return; }
+      try { SH = { name: name, data: JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, ''))))) }; } catch (e) { msg('Bad shot file'); return; }
+      renderShots();
+    });
+  }
+  function renderShots() {
+    var h = SH.data.shots.map(function (t, i) {
+      return '<div style="border:1px solid #334155;border-radius:8px;padding:8px;margin-bottom:6px"><b>Shot ' + t.n + '</b> · ' + esc(t.characters.join(', ')) +
+        ['action', 'camera', 'background', 'dialogue'].map(function (k) { return '<div style="font-size:11px;color:#94a3b8;margin-top:4px">' + k + '</div><input data-i="' + i + '" data-k="' + k + '" value="' + esc(t[k]) + '" style="width:100%;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:6px">'; }).join('') +
+        '<div style="font-size:11px;color:#94a3b8;margin-top:4px">seconds</div><input type="number" min="1" max="30" data-i="' + i + '" data-k="seconds" value="' + esc(t.seconds) + '" style="width:80px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:6px"> ' +
+        '<button class="btn-sec" onclick="StudioHub.dropShot(' + i + ')">Remove</button></div>';
+    }).join('');
+    $('shList').innerHTML = h || '<div style="font-size:12px;color:#94a3b8">No shots.</div>';
+  }
+  function dropShot(i) { collect(); SH.data.shots.splice(i, 1); SH.data.shots.forEach(function (t, k) { t.n = k + 1; }); renderShots(); }
+  function collect() {
+    var els = document.querySelectorAll('#shList input');
+    for (var e = 0; e < els.length; e++) { var i = +els[e].dataset.i, k = els[e].dataset.k; SH.data.shots[i][k] = k === 'seconds' ? Math.max(1, +els[e].value || 4) : els[e].value; }
+  }
+  function approve() {
+    if (!SH) { msg('Load a shot list first.'); return; }
+    collect(); if (!SH.data.shots.length) { msg('Nothing to approve.'); return; }
+    var out = JSON.parse(JSON.stringify(SH.data)); out.approved_by = 'user'; out.approved_at = new Date().toISOString(); out.source = SH.name;
+    var path = 'episodes/' + SH.name.replace(/\.shots\.json$/, '.approved.json');
+    var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(out, null, 1))));
+    api('GET', '/repos/' + CFG.repo + '/contents/' + path, null, function (s0, j0) {
+      var body = { message: 'Approve ' + SH.name, content: b64 }; if (s0 === 200 && j0 && j0.sha) body.sha = j0.sha;
+      api('PUT', '/repos/' + CFG.repo + '/contents/' + path, body, function (s, j) {
+        msg(s === 200 || s === 201 ? 'Approved (' + path + '). The studio can now build from it.' : 'Could not approve (status ' + s + '): ' + ((j && j.message) || ''));
+      });
+    });
+  }
+  return { shots: shots, approve: approve, dropShot: dropShot, _render: function (d) { SH = { name: 'x.shots.json', data: d }; renderShots(); }, open: open, login: login, logout: logout, send: send, runs: runs, parseBrief: parseBrief };
 })();
