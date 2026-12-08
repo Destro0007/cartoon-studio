@@ -1,0 +1,30 @@
+{
+ "name": "mark_aryan",
+ "palette": {
+  "hair": {
+   "base": "#0b0b0a",
+   "shadow": "#060605",
+   "light": "#171715"
+  },
+  "face": {
+   "base": "#a17159",
+   "shadow": "#633c32",
+   "light": "#ce987d"
+  },
+  "top": {
+   "base": "#791321",
+   "shadow": "#4b0417",
+   "light": "#9d2938"
+  },
+  "bottom": {
+   "base": "#1e1b1b",
+   "shadow": "#121010",
+   "light": "#2e2a2a"
+  },
+  "shoes": {
+   "base": "#c1c1c0",
+   "shadow": "#777777",
+   "light": "#f5f5f5"
+  }
+ }
+}

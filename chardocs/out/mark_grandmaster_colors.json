@@ -1,0 +1,30 @@
+{
+ "name": "mark_grandmaster",
+ "palette": {
+  "hair": {
+   "base": "#472320",
+   "shadow": "#2c1113",
+   "light": "#603532"
+  },
+  "face": {
+   "base": "#c2af9b",
+   "shadow": "#78675d",
+   "light": "#f6e1cc"
+  },
+  "top": {
+   "base": "#58302b",
+   "shadow": "#361718",
+   "light": "#754641"
+  },
+  "bottom": {
+   "base": "#4f1f1d",
+   "shadow": "#300e12",
+   "light": "#6a312f"
+  },
+  "shoes": {
+   "base": "#3f3537",
+   "shadow": "#272023",
+   "light": "#564a4d"
+  }
+ }
+}

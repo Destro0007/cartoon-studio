@@ -1,0 +1,30 @@
+{
+ "name": "mark_dev",
+ "palette": {
+  "hair": {
+   "base": "#17130f",
+   "shadow": "#0e0b09",
+   "light": "#26201a"
+  },
+  "face": {
+   "base": "#977a54",
+   "shadow": "#5d432f",
+   "light": "#c2a177"
+  },
+  "top": {
+   "base": "#887852",
+   "shadow": "#54442f",
+   "light": "#af9d73"
+  },
+  "bottom": {
+   "base": "#71644c",
+   "shadow": "#46392d",
+   "light": "#938469"
+  },
+  "shoes": {
+   "base": "#cfc6b6",
+   "shadow": "#80776f",
+   "light": "#fff5e4"
+  }
+ }
+}

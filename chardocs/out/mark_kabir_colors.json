@@ -1,0 +1,30 @@
+{
+ "name": "mark_kabir",
+ "palette": {
+  "hair": {
+   "base": "#0d0b09",
+   "shadow": "#080605",
+   "light": "#191612"
+  },
+  "face": {
+   "base": "#d7a891",
+   "shadow": "#855f55",
+   "light": "#ffceb6"
+  },
+  "top": {
+   "base": "#2e3442",
+   "shadow": "#1b2028",
+   "light": "#42495a"
+  },
+  "bottom": {
+   "base": "#151b27",
+   "shadow": "#0c1118",
+   "light": "#222a39"
+  },
+  "shoes": {
+   "base": "#544e4a",
+   "shadow": "#342f2d",
+   "light": "#706965"
+  }
+ }
+}

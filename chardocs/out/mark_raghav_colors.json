@@ -1,0 +1,30 @@
+{
+ "name": "mark_raghav",
+ "palette": {
+  "hair": {
+   "base": "#0c0d0e",
+   "shadow": "#070808",
+   "light": "#18191b"
+  },
+  "face": {
+   "base": "#654337",
+   "shadow": "#3e231f",
+   "light": "#855e50"
+  },
+  "top": {
+   "base": "#1d1d1d",
+   "shadow": "#111111",
+   "light": "#2d2d2d"
+  },
+  "bottom": {
+   "base": "#0d0e0e",
+   "shadow": "#070808",
+   "light": "#191b1b"
+  },
+  "shoes": {
+   "base": "#101011",
+   "shadow": "#09090a",
+   "light": "#1c1c1e"
+  }
+ }
+}
