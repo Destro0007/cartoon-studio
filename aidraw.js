@@ -1,0 +1,56 @@
+/* AI Draw: describe a scene, GitHub's free servers draw it (Draw workflow), the image comes back here.
+   Needs a GitHub token once (Settings > Developer settings > Fine-grained token, repo Destro0007/cartoon-studio, Actions: read+write). Stored only on this phone. */
+(function (root) {
+  const REPO = 'Destro0007/cartoon-studio', RAW = 'https://raw.githubusercontent.com/' + REPO + '/master/text-to-drawing/outputs/';
+  const $ = (t, a, h) => { const e = document.createElement(t); Object.assign(e, a || {}); if (h) e.innerHTML = h; return e; };
+  let box, timer;
+  function toast(m) { try { (root.toast || console.log)(m); } catch (e) {} }
+  function open() {
+    if (box) { box.style.display = 'flex'; return; }
+    box = $('div'); box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000c;display:flex;align-items:center;justify-content:center;padding:12px';
+    const p = $('div'); p.style.cssText = 'background:#1b2130;color:#eee;border-radius:12px;padding:14px;width:min(520px,100%);max-height:94vh;overflow:auto;font:14px sans-serif';
+    p.innerHTML = '<b style="font-size:16px">AI Draw</b> <small style="color:#9aa">free, drawn on GitHub servers (3-8 min)</small>' +
+      '<label style="display:block;margin-top:10px">Describe the scene</label><textarea id="ad_p" rows="4" style="width:100%;background:#111722;color:#fff;border:1px solid #345;border-radius:6px;padding:8px">1boy, spiky black hair, red hoodie, brown eyes, anime style, detailed, rainy night street</textarea>' +
+      '<label style="display:block;margin-top:8px">Reference name (optional, from text-to-drawing/refs)</label><input id="ad_r" style="width:100%;background:#111722;color:#fff;border:1px solid #345;border-radius:6px;padding:8px">' +
+      '<label style="display:block;margin-top:8px">GitHub token (saved on this phone only)</label><input id="ad_t" type="password" style="width:100%;background:#111722;color:#fff;border:1px solid #345;border-radius:6px;padding:8px">' +
+      '<div style="margin-top:10px;display:flex;gap:8px"><button id="ad_go" style="flex:1;padding:10px;background:#8b7cff;color:#fff;border:0;border-radius:6px">Draw</button><button id="ad_x" style="padding:10px;background:#333;color:#fff;border:0;border-radius:6px">Close</button></div>' +
+      '<div id="ad_s" style="margin-top:8px;color:#9ab"></div><div id="ad_o"></div>';
+    box.appendChild(p); document.body.appendChild(box);
+    const g = i => p.querySelector('#' + i);
+    try { g('ad_t').value = localStorage.getItem('aidraw.tok') || ''; g('ad_p').value = localStorage.getItem('aidraw.p') || g('ad_p').value; g('ad_r').value = localStorage.getItem('aidraw.r') || ''; } catch (e) {}
+    g('ad_x').onclick = () => { box.style.display = 'none'; };
+    g('ad_go').onclick = () => go(g);
+  }
+  async function go(g) {
+    const tok = g('ad_t').value.trim(), prompt = g('ad_p').value.trim(), ref = g('ad_r').value.trim(), st = g('ad_s'), out = g('ad_o');
+    if (!tok || !prompt) { st.textContent = 'Need a prompt and a token.'; return; }
+    try { localStorage.setItem('aidraw.tok', tok); localStorage.setItem('aidraw.p', prompt); localStorage.setItem('aidraw.r', ref); } catch (e) {}
+    const name = 'app' + Date.now().toString(36);
+    st.textContent = 'Sending to GitHub...'; out.innerHTML = '';
+    try {
+      const r = await fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/draw.yml/dispatches', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' }, body: JSON.stringify({ ref: 'master', inputs: { prompt, name, ref } }) });
+      if (r.status !== 204) { st.textContent = 'GitHub refused (' + r.status + '). Check the token has Actions read+write for ' + REPO + '.'; return; }
+    } catch (e) { st.textContent = 'No internet or blocked: ' + e.message; return; }
+    const t0 = Date.now(); clearInterval(timer);
+    timer = setInterval(async () => {
+      const mins = Math.round((Date.now() - t0) / 60000);
+      st.textContent = 'Drawing on the free server... ' + mins + ' min (usually 3-8)';
+      if (Date.now() - t0 > 25 * 60000) { clearInterval(timer); st.textContent = 'Timed out. Check the Actions tab on GitHub.'; return; }
+      try {
+        const r = await fetch(RAW + name + '.png?x=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) return;
+        clearInterval(timer);
+        const b = await r.blob(), url = URL.createObjectURL(b);
+        st.textContent = 'Done. Saved as "' + name + '".';
+        out.innerHTML = '<img src="' + url + '" style="width:100%;border-radius:8px;margin-top:8px"><div style="display:flex;gap:8px;margin-top:8px"><button id="ad_bg" style="flex:1;padding:9px;background:#2a6;color:#fff;border:0;border-radius:6px">Use as scene "' + name + '"</button><a href="' + url + '" download="' + name + '.png" style="padding:9px;background:#333;color:#fff;border-radius:6px;text-decoration:none">Save</a></div>';
+        out.querySelector('#ad_bg').onclick = async () => { try { await root.ToonLearn.saveScene(b, name); st.textContent = 'Scene saved. Write "' + name + '" in a shot to use it.'; } catch (e) { st.textContent = 'Could not save scene: ' + e.message; } };
+      } catch (e) {}
+    }, 15000);
+  }
+  function mount() {
+    const b = $('button', { textContent: 'AI Draw' }); b.style.cssText = 'position:fixed;right:10px;bottom:70px;z-index:9999;padding:10px 14px;background:#8b7cff;color:#fff;border:0;border-radius:20px;font:13px sans-serif;box-shadow:0 2px 8px #0008';
+    b.onclick = open; document.body.appendChild(b);
+  }
+  root.AIDraw = { open };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})(window);
