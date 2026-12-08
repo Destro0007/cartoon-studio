@@ -16,7 +16,7 @@
       '<div style="margin-top:6px;display:flex;gap:8px"><button id="ad_login" style="flex:1;padding:8px;background:#24292f;color:#fff;border:0;border-radius:6px">1. Connect GitHub</button><button id="ad_paste" style="flex:1;padding:8px;background:#345;color:#fff;border:0;border-radius:6px">2. Paste token</button></div>' +
       '<div style="margin-top:10px;display:flex;gap:8px"><button id="ad_go" style="flex:1;padding:10px;background:#8b7cff;color:#fff;border:0;border-radius:6px">Draw</button><button id="ad_x" style="padding:10px;background:#333;color:#fff;border:0;border-radius:6px">Close</button></div>' +
       '<div style="margin-top:6px;display:flex;gap:8px"><button id="ad_batch" style="flex:1;padding:8px;background:#a63;color:#fff;border:0;border-radius:6px">Draw ALL lines (one shot per line)</button></div>' +
-      '<div style="margin-top:6px;display:flex;gap:8px"><button id="ad_pics" style="flex:1;padding:8px;background:#345;color:#fff;border:0;border-radius:6px">Add pictures (from OGAM / gallery)</button><button id="ad_probe" style="flex:1;padding:8px;background:#345;color:#fff;border:0;border-radius:6px">Test phone engine</button></div><input id="ad_f" type="file" accept="image/*" multiple hidden>' +
+      '<div style="margin-top:6px;display:flex;gap:8px"><button id="ad_pics" style="flex:1;padding:8px;background:#345;color:#fff;border:0;border-radius:6px">Add pictures (from OGAM / gallery)</button><button id="ad_ref" style="flex:1;padding:8px;background:#345;color:#fff;border:0;border-radius:6px">Upload character reference</button><button id="ad_probe" style="flex:1;padding:8px;background:#345;color:#fff;border:0;border-radius:6px">Test phone engine</button></div><input id="ad_f" type="file" accept="image/*" multiple hidden><input id="ad_rf" type="file" accept="image/*" hidden><div style="margin-top:6px"><button id="ad_vid" style="width:100%;padding:8px;background:#639;color:#fff;border:0;border-radius:6px">Make video from drawn shots</button></div>' +
       '<div id="ad_s" style="margin-top:8px;color:#9ab"></div><div id="ad_o"></div>';
     box.appendChild(p); document.body.appendChild(box);
     const g = i => p.querySelector('#' + i);
@@ -26,6 +26,9 @@
     g('ad_pics').onclick = () => g('ad_f').click();
     g('ad_f').onchange = async e => { try { await root.ToonLearn.auto(Array.from(e.target.files)); g('ad_s').textContent = 'Added ' + e.target.files.length + ' picture(s). Wide ones became scenes, others were learned as characters.'; } catch (x) { g('ad_s').textContent = 'Could not add: ' + x.message; } };
     g('ad_probe').onclick = () => probe(g);
+    g('ad_ref').onclick = () => g('ad_rf').click();
+    g('ad_rf').onchange = e => uploadRef(g, e.target.files[0]);
+    g('ad_vid').onclick = () => makeVideo(g);
     g('ad_batch').onclick = () => batch(g);
     g('ad_login').onclick = () => { g('ad_s').textContent = 'GitHub opens: sign in, tap Generate token, copy it, come back and tap Paste token.'; window.open('https://github.com/settings/personal-access-tokens/new?name=Cartoon+Studio+Draw&description=Cartoon+Studio+AI+Draw&expires_in=90&actions=write&metadata=read', '_blank'); };
     g('ad_paste').onclick = async () => { try { const t = (await navigator.clipboard.readText()).trim(); if (!/^(github_pat_|ghp_)/.test(t)) { g('ad_s').textContent = 'Clipboard has no GitHub token. Copy it from GitHub first.'; return; } g('ad_t').value = t; const r = await fetch('https://api.github.com/repos/' + REPO, { headers: { Authorization: 'Bearer ' + t } }); g('ad_s').textContent = r.ok ? 'Connected to GitHub. You can draw now.' : 'Token pasted, but GitHub says ' + r.status + ' for the repo. Pick the Cartoon Studio repo when generating it.'; } catch (e) { g('ad_s').textContent = 'Could not read clipboard. Long-press the token box and paste.'; } };
@@ -78,6 +81,28 @@
       for (const n of names) { if (got[n]) continue; try { const r = await fetch(RAW + n + '.png?x=' + Date.now(), { cache: 'no-store' }); if (!r.ok) continue; const b = await r.blob(); got[n] = 1; const u = URL.createObjectURL(b); const d = $('div'); d.style.cssText = 'margin-top:8px'; d.innerHTML = '<img src="' + u + '" style="width:100%;border-radius:8px"><button style="margin-top:4px;padding:6px;background:#2a6;color:#fff;border:0;border-radius:6px">Use as scene "' + n + '"</button>'; d.querySelector('button').onclick = async () => { try { await root.ToonLearn.saveScene(b, n); st.textContent = 'Scene "' + n + '" saved.'; } catch (e) {} }; out.appendChild(d); } catch (e) {} }
       const k = Object.keys(got).length; st.textContent = 'Drawn ' + k + '/' + names.length + ' (frames appear as they finish; some may need a retry if GitHub was busy)'; if (k >= names.length) clearInterval(timer);
     }, 20000);
+  }
+  async function uploadRef(g, file) {
+    const st = g('ad_s'), tok = g('ad_t').value.trim(); if (!file || !tok) { st.textContent = 'Need a token and a picture.'; return; }
+    const nm = (g('ad_r').value.trim() || file.name.replace(/\.[^.]+$/, '')).replace(/[^a-z0-9_-]/gi, '').toLowerCase() || 'ref';
+    const cv = document.createElement('canvas'), im = await createImageBitmap(file), k = Math.min(1, 768 / Math.max(im.width, im.height)); cv.width = im.width * k; cv.height = im.height * k; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+    const b64 = cv.toDataURL('image/png').split(',')[1], url = 'https://api.github.com/repos/' + REPO + '/contents/text-to-drawing/refs/' + nm + '.png', h = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' };
+    let sha; try { const o = await fetch(url, { headers: h }); if (o.ok) sha = (await o.json()).sha; } catch (e) {}
+    const r = await fetch(url, { method: 'PUT', headers: h, body: JSON.stringify({ message: 'reference ' + nm, content: b64, sha, branch: 'master' }) });
+    if (r.ok) { g('ad_r').value = nm; st.textContent = 'Reference "' + nm + '" uploaded. It is now in the Reference name box; every draw will use it.'; } else st.textContent = 'Upload refused (' + r.status + '). The token also needs "Contents: read and write".';
+  }
+  async function makeVideo(g) {
+    const st = g('ad_s'), imgs = Array.from(g('ad_o').querySelectorAll('img')); if (!imgs.length) { st.textContent = 'Draw some shots first.'; return; }
+    const W = 1280, H = 720, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+    const rec = new MediaRecorder(cv.captureStream(24), { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm', videoBitsPerSecond: 6e6 }), parts = [];
+    rec.ondataavailable = e => parts.push(e.data); const done = new Promise(r => rec.onstop = r); rec.start();
+    for (let i = 0; i < imgs.length; i++) {
+      const im = imgs[i], dur = 2800, t0 = performance.now(), dir = i % 2;
+      await new Promise(res => { (function f() { const p = Math.min(1, (performance.now() - t0) / dur), z = dir ? 1.22 - .14 * p : 1.06 + .14 * p, sx = Math.sin(p * 9) * 6 * (i % 3 === 2 ? 1 : 0);
+        c.fillStyle = '#000'; c.fillRect(0, 0, W, H); const w = W * z, h = w * im.naturalHeight / im.naturalWidth; c.drawImage(im, (W - w) / 2 + sx, (H - h) / 2, w, Math.max(h, H)); st.textContent = 'Recording shot ' + (i + 1) + '/' + imgs.length; if (p < 1) requestAnimationFrame(f); else res(); })(); });
+    }
+    rec.stop(); await done; const b = new Blob(parts, { type: 'video/webm' }), u = URL.createObjectURL(b);
+    g('ad_o').insertAdjacentHTML('afterbegin', '<video src="' + u + '" controls style="width:100%;border-radius:8px"></video><a href="' + u + '" download="episode.webm" style="display:block;margin:6px 0;padding:8px;background:#333;color:#fff;border-radius:6px;text-align:center;text-decoration:none">Save video</a>'); st.textContent = 'Video ready (' + imgs.length + ' shots, silent).';
   }
   function mount() {
     const b = $('button', { textContent: 'AI Draw' }); b.style.cssText = 'position:fixed;right:10px;bottom:70px;z-index:9999;padding:10px 14px;background:#8b7cff;color:#fff;border:0;border-radius:20px;font:13px sans-serif;box-shadow:0 2px 8px #0008';
