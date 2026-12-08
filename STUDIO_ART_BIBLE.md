@@ -39,3 +39,12 @@ Note: I can't hear audio or judge motion timing from stills. Shot lengths, timin
 
 ## Honest limits
 Free generation quality/consistency is weak; user-drawn character art remains the best input. Nothing in this file has been validated on a phone.
+
+## Added from free reading (Toei slides, Sakugabooru, Toon Boom learn/docs, Krita docs; 2026-12-08)
+- Real pipeline order (Toon Boom): script -> design + model pack -> colour styling -> final audio (before animation) -> storyboard -> animatic (timed with sound) -> layout+posing -> background painting -> animation -> clean-up -> ink/paint -> compositing (camera, tones, highlights, shadows) -> render -> post. Toei records voice AFTER footage; we use Toon Boom's order (voice first, because lip sync needs it).
+- Required documents we must generate: model pack (characters, props, locations, colours), art boards (colour/tone sample per key scene), art designs (location blueprints with a character for scale), colour reference sheets (exact colours per element).
+- Storyboard decides ~80% of the picture -> shot list needs approval before render. Animation director checks character consistency; episode director owns quality.
+- Principles (Toon Boom): keep volume when squashing (widen when squashed); heavier objects need less squash; bigger anticipation = more cartoony; slow in/out = more drawings near start/end; limbs move on arcs; hair/cloaks follow through with delay; exaggerate beyond realism.
+- Krita anime template: layer order bottom to top = layout paper, layout/background, key drafts, keys, inbetweening, colour; 24 fps full animation, 12 or 8 fps limited; 120-150 dpi is enough for digital-only.
+- Free legal references: Muybridge locomotion books (public domain, Project Gutenberg/Internet Archive) for walk/run timing; Blender Studio animation fundamentals (CC-BY); Toon Boom Harmony guides (free PDFs, copyrighted, read only).
+- Not used: pirated copies of commercial books (Animator's Survival Kit, Illusion of Life).
