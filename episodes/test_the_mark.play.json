@@ -4,6 +4,7 @@
   {
    "n": 1,
    "seconds": 4,
+   "audio": null,
    "action": "Aryan finds a glowing mark on his hand",
    "dialogue": "",
    "camera": {
@@ -36,6 +37,7 @@
   {
    "n": 2,
    "seconds": 4,
+   "audio": null,
    "action": "Raghav sees it and challenges him",
    "dialogue": "",
    "camera": {

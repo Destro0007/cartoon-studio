@@ -31,18 +31,27 @@ window.EpisodePlayer = (function () {
     for (var d in bgs) if (!bgc[d]) { var m = await new Promise(function (r) { xhr(d + '/layers.json', r); }); if (!m) continue;
       var ims = await Promise.all(m.layers.map(function (f) { return img(d + '/' + f); })), W = Math.min(m.w, 960), H = Math.round(W * m.h / m.w);
       bgc[d] = { W: W, H: H, par: m.parallax, ims: ims.map(function (im) { var c = document.createElement('canvas'); c.width = Math.round(W * OVER); c.height = Math.round(H * OVER); if (im) c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c; }) }; }
-    cv.width = 640; cv.height = 360; ep = e; ep.total = e.shots.reduce(function (a, s) { return a + s.seconds; }, 0); times = [];
+    e.shots.forEach(function (sh) { if (sh.audio && sh.audio.file) { try { sh.audioEl = new Audio(sh.audio.file); sh.audioEl.preload = 'auto'; } catch (er) {} } });
+    cv.width = 640; cv.height = 360; curShot = -1; ep = e; ep.total = e.shots.reduce(function (a, s) { return a + s.seconds; }, 0); times = [];
     var st = e.shots.filter(function (s) { return s.characters.some(function (c) { return c.rig && c.rig.stand; }); }).length; msg(st ? 'Stand-in rigs are used for characters that have no rig yet.' : '');
     e.shots.forEach(function (sh) { sh.characters.forEach(function (c) { if (c.mode === 'walk' && c.rig && rigs[c.rig.n]) for (var k = 0; k < 18; k++) bake(c, rigs[c.rig.n], k); }); });
     t0 = performance.now(); running = true; raf = requestAnimationFrame(loop);
   }
+  function cueAt(cues, t) { var lo = 0, hi = cues.length - 1, r = null; while (lo <= hi) { var m = (lo + hi) >> 1; if (cues[m][0] <= t) { r = cues[m]; lo = m + 1; } else hi = m - 1; } return r && t <= r[1] + 1e-6 ? r[2] : 'X'; }
+  var curShot = -1, muted = false;
+  function onShot(i) {   // start this shot's voice line, stop the previous one
+    ep.shots.forEach(function (sh, k) { if (sh.audioEl && k !== i) { try { sh.audioEl.pause(); } catch (e) {} } });
+    var sh = ep.shots[i]; if (sh.audioEl) { try { sh.audioEl.currentTime = 0; sh.audioEl.muted = muted; var pr = sh.audioEl.play(); if (pr && pr.catch) pr.catch(function () { msg('Tap the picture to allow sound.'); }); } catch (e) {} }
+  }
+  function toggleMute() { muted = !muted; ep && ep.shots.forEach(function (sh) { if (sh.audioEl) sh.audioEl.muted = muted; }); var b = $('epMute'); if (b) b.textContent = muted ? 'Sound: off' : 'Sound: on'; }
   function bake(c, R, k) { var key = c.rig.n; var B = (bake.m = bake.m || {})[key] = (bake.m[key] || []);
     if (!B[k]) { var cv2 = document.createElement('canvas'); cv2.width = 400; cv2.height = 470; var x = cv2.getContext('2d'); RigPlayer.draw(R, x, 400, 470, k / 18 * 1.4, 'walk', 'X', { noBg: true, x: 200, pface: true }); x.getImageData(0, 0, 1, 1); B[k] = cv2; }
     return B[k]; }
   function loop(now) {
     if (!running) return; raf = requestAnimationFrame(loop);
-    var s0 = performance.now(), t = ((now - t0) / 1000) % ep.total, acc = 0, sh = ep.shots[0], lt = t;
-    for (var i = 0; i < ep.shots.length; i++) { if (t < acc + ep.shots[i].seconds) { sh = ep.shots[i]; lt = t - acc; break; } acc += ep.shots[i].seconds; }
+    var s0 = performance.now(), t = ((now - t0) / 1000) % ep.total, acc = 0, sh = ep.shots[0], lt = t, si = 0;
+    for (var i = 0; i < ep.shots.length; i++) { if (t < acc + ep.shots[i].seconds) { sh = ep.shots[i]; lt = t - acc; si = i; break; } acc += ep.shots[i].seconds; }
+    if (si !== curShot) { curShot = si; onShot(si); }
     var W = cv.width, H = cv.height, p = lt / sh.seconds, e = 0.5 - 0.5 * Math.cos(Math.PI * p), cam = sh.camera || {}, bg = sh.background && bgc[sh.background.dir];
     ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H);
     var dx = 0, zoom = 0; if (cam.move === 'push') zoom = (cam.zoom || 0.06) * e; else dx = (e - 0.5) * 2 * (cam.travel || 0.03) * W;
@@ -51,8 +60,9 @@ window.EpisodePlayer = (function () {
     sh.characters.forEach(function (c, k) {
       var R = c.rig && rigs[c.rig.n]; if (!R) return;
       var cc = c._cv || (c._cv = document.createElement('canvas')); if (!c._ctx) { cc.width = 400; cc.height = 470; c._ctx = cc.getContext('2d'); c._pose = -1; }
-      if (c.mode === 'walk') { var wk = Math.floor(((lt / 1.4) % 1) * 18) % 18; cc = bake(c, R, wk); }   // walk: whole-character poses baked once, blit only
-      else { var pose = Math.floor(lt * 12.5); if (pose !== c._pose) { c._pose = pose; RigPlayer.draw(R, c._ctx, 400, 470, pose / 12.5, 'talk', 'X', { noBg: true, x: 200, pface: true }); } }
+      var speaking = !!(sh.audio && sh.audioEl && c.name === sh.audio.speaker && !sh.audioEl.paused), code = speaking ? cueAt(sh.audio.cues, sh.audioEl.currentTime) : 'X';
+      if (c.mode === 'walk' && !speaking) { var wk = Math.floor(((lt / 1.4) % 1) * 18) % 18; cc = bake(c, R, wk); }   // walk: whole-character poses baked once, blit only
+      else { var pose = Math.floor(lt * 12.5), key = pose + code; if (key !== c._pose) { c._pose = key; RigPlayer.draw(R, c._ctx, 400, 470, pose / 12.5, 'talk', code, { noBg: true, x: 200, pface: true }); } }
       var ch = H * 0.78, cw = ch * 400 / 470, x = W * (k + 1) / (n + 1) - cw / 2 - dx * 1.2;
       ctx.drawImage(cc, x, H - ch - H * 0.02, cw, ch);
       if (c.rig.stand) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x + cw / 2 - 60, H - 22, 120, 16); ctx.fillStyle = '#fbbf24'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(c.name + ' (stand-in)', x + cw / 2, H - 10); }
@@ -62,6 +72,6 @@ window.EpisodePlayer = (function () {
     if (now - last > 500) { last = now; var a = times.slice().sort(function (x, y) { return x - y; }); window.__epStats = { avg: times.reduce(function (x, y) { return x + y; }, 0) / times.length, p95: a[Math.floor(a.length * .95)], n: times.length };
       var el = $('epStat'); if (el) el.textContent = 'draw ' + __epStats.avg.toFixed(1) + ' ms avg, ' + __epStats.p95.toFixed(1) + ' ms p95'; }
   }
-  function close() { running = false; cancelAnimationFrame(raf); }
-  return { open: open, close: close, pick: pick };
+  function close() { running = false; cancelAnimationFrame(raf); if (ep) ep.shots.forEach(function (sh) { if (sh.audioEl) { try { sh.audioEl.pause(); } catch (e) {} } }); }
+  return { open: open, close: close, pick: pick, mute: toggleMute };
 })();

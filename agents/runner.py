@@ -26,10 +26,19 @@ def h_bg(j, s):
 def h_body(j, s):
     t = " ".join([s.get("action", "")]).lower(); walk = any(k in t for k in ("walk", "run", "enter", "approach", "leave", "chase"))
     return {"per_character": {c: ("walk" if walk else "idle_breathe") for c in s["characters"]}}, 0.6
+def h_voice(j, s):
+    f = f"{out}/audio/{j['shot_id']}.json"
+    if not os.path.exists(f): return {"audio": None, "note": "no audio file (voice.py has not run)"}, 0.3
+    m = json.load(open(f)); return {"audio": f"episodes/{name}/audio/{j['shot_id']}.mp3", "duration": m["duration"], "speaker": m["speaker"], "voice": m["voice"], "engine": m["engine"],
+        "needs_seconds": round(m["duration"] + 0.5, 1) if m["duration"] + 0.3 > s["seconds"] else None}, 0.8 if m["engine"] == "edge-tts" else 0.5
+def h_lipsync(j, s):
+    f = f"{out}/audio/{j['shot_id']}.cues.json"
+    if not os.path.exists(f): return {"cues": None}, 0.3
+    c = json.load(open(f)).get("mouthCues", []); return {"cues": f"episodes/{name}/audio/{j['shot_id']}.cues.json", "count": len(c)}, 0.85 if c else 0.3
 def h_render(j, s, done):
     return {"shot": j["shot_id"], "seconds": s["seconds"], "ticks": ticks(s["seconds"]), "fps": 25, "frames": int(round(s["seconds"] * 25)),
             "needs": ["background layers", "camera keys", "body motion"], "video": None, "note": "manifest only: video render step not built yet"}, 0.5
-H = {("story", "scenes"): h_scenes, ("camera", "movement"): h_camera, ("background", "shot_layout"): h_bg, ("body", "locomotion"): h_body}
+H = {("voice", "phoneme_align"): h_voice, ("lipsync", "visemes"): h_lipsync, ("story", "scenes"): h_scenes, ("camera", "movement"): h_camera, ("background", "shot_layout"): h_bg, ("body", "locomotion"): h_body}
 
 def h_qc(j, s, done):
     iss = []; sid = j["shot_id"]

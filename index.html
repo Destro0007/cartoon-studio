@@ -223,6 +223,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
   <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 12px 24px;width:100%">
     <select id="epSel" onchange="EpisodePlayer.pick(this.value)" style="width:100%;max-width:420px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:10px"></select>
     <canvas id="epCanvas" width="800" height="450" style="width:100%;max-width:640px;background:#000;border-radius:8px"></canvas>
+    <button class="btn-sec" id="epMute" onclick="EpisodePlayer.mute()">Sound: on</button>
     <div id="epStat" style="font-size:12px;color:#94a3b8"></div><div id="epMsg" style="font-size:12px;color:#94a3b8;text-align:center"></div>
     <button class="btn-sec" onclick="closeEpisode()">← Back</button>
   </div>

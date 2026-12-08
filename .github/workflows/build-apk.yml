@@ -48,6 +48,7 @@ jobs:
           python3 episodes/make_play.py
           mkdir -p android/app/src/main/assets/episodes
           cp episodes/index.json episodes/*.play.json android/app/src/main/assets/episodes/ 2>/dev/null || true
+          for d in episodes/*/audio; do [ -d "$d" ] || continue; t=android/app/src/main/assets/$d; mkdir -p $t; cp $d/*.mp3 $t/ 2>/dev/null || true; done
           mkdir -p android/app/src/main/assets/backgrounds
           cp backgrounds/index.json backgrounds/photo_sources.json android/app/src/main/assets/backgrounds/
           for d in backgrounds/out/*/; do n=$(basename $d); [ -f $d/layers.json ] || continue; t=android/app/src/main/assets/backgrounds/out/$n; mkdir -p $t; cp $d/layer_*.png $d/layers.json $t/; done

@@ -35,8 +35,12 @@ def plan(brief):
         cam = next((c for pat, c in CAM if re.search(pat, b.lower())), brief.get("camera") or "static")
         if est: cam = "wide establishing, slow drift"
         if dlg and "close" not in cam and not est: cam = "slow push-in, over-the-shoulder"
+        spk = None
+        if dlg:
+            m = re.search(r"([A-Z][a-z]+)\s+(?:says?|said|shouts?|shouted|whispers?|whispered|asks?|asked|replies|replied|yells?|yelled)", b) or re.search(r"(?:says?|said|shouts?|asks?|replies)\s+([A-Z][a-z]+)", b)
+            spk = next((n for n in names if m and n.lower() == m.group(1).lower()), None) or (who[0] if who else None)
         words = len(action.split()) + len(dlg.split()) * 1.2
-        shots.append({"characters": who[:3], "action": action, "camera": cam, "background": bg, "dialogue": dlg, "seconds": 3 if est else int(round(max(3, min(8, 2 + words * 0.35))))})
+        shots.append({"characters": who[:3], "action": action, "camera": cam, "background": bg, "dialogue": dlg, "speaker": spk, "seconds": 3 if est else int(round(max(3, min(8, 2 + words * 0.35))))})
         if who: last_chars = who
     for i, s in enumerate(shots): s["n"] = i + 1
     return shots
