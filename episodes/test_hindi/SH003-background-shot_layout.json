@@ -1,0 +1,87 @@
+{
+ "job": {
+  "task_id": "SH003-background-shot_layout",
+  "project_id": "test_hindi",
+  "shot_id": "SH003",
+  "department": "background",
+  "role": "shot_layout",
+  "objective": "Layout: ",
+  "permitted_inputs": [],
+  "locked_constraints": [
+   "fps=25",
+   "timebase=48000"
+  ],
+  "expected_schema": {},
+  "rubric": {},
+  "cost_limit": 1.0,
+  "confidence_requirement": 0.6,
+  "state": "APPROVED",
+  "attempts": 0,
+  "history": [
+   {
+    "from": "CREATED",
+    "to": "VALIDATED",
+    "at": 1796728464.0730827,
+    "note": ""
+   },
+   {
+    "from": "VALIDATED",
+    "to": "QUEUED",
+    "at": 1796728464.073083,
+    "note": ""
+   },
+   {
+    "from": "QUEUED",
+    "to": "CLAIMED",
+    "at": 1796728464.0997183,
+    "note": ""
+   },
+   {
+    "from": "CLAIMED",
+    "to": "RUNNING",
+    "at": 1796728464.0997186,
+    "note": ""
+   },
+   {
+    "from": "RUNNING",
+    "to": "SUBMITTED",
+    "at": 1796728464.0997326,
+    "note": ""
+   },
+   {
+    "from": "SUBMITTED",
+    "to": "AUTOMATIC_QA",
+    "at": 1796728464.0997334,
+    "note": ""
+   },
+   {
+    "from": "AUTOMATIC_QA",
+    "to": "APPROVED",
+    "at": 1796728464.0997338,
+    "note": "auto"
+   }
+  ],
+  "real": false
+ },
+ "result": {
+  "task_id": "SH003-background-shot_layout",
+  "status": "completed",
+  "result": {
+   "requested": "",
+   "matched": "real_colombo_dusk",
+   "match_score": 0.1,
+   "dir": "backgrounds/out/real_colombo_dusk"
+  },
+  "source_asset_ids": [],
+  "assumptions": [
+   "rule-based, no model"
+  ],
+  "confidence": 0.3,
+  "quality_scores": {},
+  "risks": [],
+  "follow_up_jobs": [],
+  "software_version": "",
+  "seed": null,
+  "finished": 1796728464.0997348
+ }
+}

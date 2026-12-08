@@ -1,0 +1,70 @@
+{
+ "job": {
+  "task_id": "SH003-render-proxy",
+  "project_id": "test_hindi",
+  "shot_id": "SH003",
+  "department": "render",
+  "role": "proxy",
+  "objective": "Proxy render",
+  "permitted_inputs": [],
+  "locked_constraints": [
+   "fps=25",
+   "timebase=48000"
+  ],
+  "expected_schema": {},
+  "rubric": {},
+  "cost_limit": 1.0,
+  "confidence_requirement": 0.6,
+  "state": "REJECTED",
+  "attempts": 0,
+  "history": [
+   {
+    "from": "CREATED",
+    "to": "VALIDATED",
+    "at": 1796728464.0730865,
+    "note": ""
+   },
+   {
+    "from": "VALIDATED",
+    "to": "QUEUED",
+    "at": 1796728464.0730867,
+    "note": ""
+   },
+   {
+    "from": "QUEUED",
+    "to": "CLAIMED",
+    "at": 1796728464.1012213,
+    "note": ""
+   },
+   {
+    "from": "CLAIMED",
+    "to": "RUNNING",
+    "at": 1796728464.1012218,
+    "note": ""
+   },
+   {
+    "from": "RUNNING",
+    "to": "REJECTED",
+    "at": 1796728464.1012235,
+    "note": "blocked: upstream QC rejected"
+   }
+  ],
+  "real": true
+ },
+ "result": {
+  "task_id": "SH003-render-proxy",
+  "status": "blocked",
+  "result": {
+   "blocked": true
+  },
+  "source_asset_ids": [],
+  "assumptions": [],
+  "confidence": 0.5,
+  "quality_scores": {},
+  "risks": [],
+  "follow_up_jobs": [],
+  "software_version": "",
+  "seed": null,
+  "finished": 1796728464.1012247
+ }
+}

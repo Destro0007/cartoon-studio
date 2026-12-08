@@ -1,0 +1,51 @@
+{
+ "episode": "test_hindi",
+ "jobs": 32,
+ "approved": 24,
+ "rejected": [
+  "SH001-qc-technical",
+  "SH002-qc-technical",
+  "SH003-qc-technical",
+  "SH004-qc-technical",
+  "SH001-render-proxy",
+  "SH002-render-proxy",
+  "SH003-render-proxy",
+  "SH004-render-proxy"
+ ],
+ "stubs": [
+  "SH001-storyboard-staging",
+  "SH002-storyboard-staging",
+  "SH003-storyboard-staging",
+  "SH004-storyboard-staging"
+ ],
+ "real_done": [
+  "SH001-background-shot_layout",
+  "SH001-body-locomotion",
+  "SH001-camera-movement",
+  "SH001-qc-technical",
+  "SH001-render-proxy",
+  "SH001-story-scenes",
+  "SH002-background-shot_layout",
+  "SH002-body-locomotion",
+  "SH002-camera-movement",
+  "SH002-lipsync-visemes",
+  "SH002-qc-technical",
+  "SH002-render-proxy",
+  "SH002-story-scenes",
+  "SH002-voice-phoneme_align",
+  "SH003-background-shot_layout",
+  "SH003-body-locomotion",
+  "SH003-camera-movement",
+  "SH003-qc-technical",
+  "SH003-render-proxy",
+  "SH003-story-scenes",
+  "SH004-background-shot_layout",
+  "SH004-body-locomotion",
+  "SH004-camera-movement",
+  "SH004-lipsync-visemes",
+  "SH004-qc-technical",
+  "SH004-render-proxy",
+  "SH004-story-scenes",
+  "SH004-voice-phoneme_align"
+ ]
+}

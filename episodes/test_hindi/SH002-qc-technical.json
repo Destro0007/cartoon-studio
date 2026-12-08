@@ -1,0 +1,96 @@
+{
+ "job": {
+  "task_id": "SH002-qc-technical",
+  "project_id": "test_hindi",
+  "shot_id": "SH002",
+  "department": "qc",
+  "role": "technical",
+  "objective": "Independent QC (frame rate, sync, flicker)",
+  "permitted_inputs": [],
+  "locked_constraints": [
+   "fps=25",
+   "timebase=48000"
+  ],
+  "expected_schema": {},
+  "rubric": {},
+  "cost_limit": 1.0,
+  "confidence_requirement": 0.6,
+  "state": "REJECTED",
+  "attempts": 0,
+  "history": [
+   {
+    "from": "CREATED",
+    "to": "VALIDATED",
+    "at": 1796728464.0730708,
+    "note": ""
+   },
+   {
+    "from": "VALIDATED",
+    "to": "QUEUED",
+    "at": 1796728464.0730712,
+    "note": ""
+   },
+   {
+    "from": "QUEUED",
+    "to": "CLAIMED",
+    "at": 1796728464.1006556,
+    "note": ""
+   },
+   {
+    "from": "CLAIMED",
+    "to": "RUNNING",
+    "at": 1796728464.100656,
+    "note": ""
+   },
+   {
+    "from": "RUNNING",
+    "to": "SUBMITTED",
+    "at": 1796728464.1006696,
+    "note": ""
+   },
+   {
+    "from": "SUBMITTED",
+    "to": "AUTOMATIC_QA",
+    "at": 1796728464.10067,
+    "note": ""
+   },
+   {
+    "from": "AUTOMATIC_QA",
+    "to": "REJECTED",
+    "at": 1796728464.1006708,
+    "note": "qc found problems"
+   }
+  ],
+  "real": true
+ },
+ "result": {
+  "task_id": "SH002-qc-technical",
+  "status": "needs_review",
+  "result": {
+   "issues": [
+    {
+     "severity": "note",
+     "evidence": "SH002-storyboard-staging is a stub (no real code yet)"
+    },
+    {
+     "severity": "major",
+     "evidence": "SH002-background-shot_layout confidence 0.3"
+    }
+   ],
+   "passed": false,
+   "qc_agent": "qc-agent-1",
+   "author_agents": "worker-agent"
+  },
+  "source_asset_ids": [],
+  "assumptions": [
+   "rule-based, no model"
+  ],
+  "confidence": 0.4,
+  "quality_scores": {},
+  "risks": [],
+  "follow_up_jobs": [],
+  "software_version": "",
+  "seed": null,
+  "finished": 1796728464.1006722
+ }
+}

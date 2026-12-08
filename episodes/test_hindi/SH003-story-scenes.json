@@ -1,0 +1,90 @@
+{
+ "job": {
+  "task_id": "SH003-story-scenes",
+  "project_id": "test_hindi",
+  "shot_id": "SH003",
+  "department": "story",
+  "role": "scenes",
+  "objective": "Scene contract: Aryan looks at him",
+  "permitted_inputs": [],
+  "locked_constraints": [
+   "fps=25",
+   "timebase=48000"
+  ],
+  "expected_schema": {},
+  "rubric": {},
+  "cost_limit": 1.0,
+  "confidence_requirement": 0.6,
+  "state": "APPROVED",
+  "attempts": 0,
+  "history": [
+   {
+    "from": "CREATED",
+    "to": "VALIDATED",
+    "at": 1796728464.0730753,
+    "note": ""
+   },
+   {
+    "from": "VALIDATED",
+    "to": "QUEUED",
+    "at": 1796728464.0730755,
+    "note": ""
+   },
+   {
+    "from": "QUEUED",
+    "to": "CLAIMED",
+    "at": 1796728464.0978599,
+    "note": ""
+   },
+   {
+    "from": "CLAIMED",
+    "to": "RUNNING",
+    "at": 1796728464.0978606,
+    "note": ""
+   },
+   {
+    "from": "RUNNING",
+    "to": "SUBMITTED",
+    "at": 1796728464.0978637,
+    "note": ""
+   },
+   {
+    "from": "SUBMITTED",
+    "to": "AUTOMATIC_QA",
+    "at": 1796728464.0978642,
+    "note": ""
+   },
+   {
+    "from": "AUTOMATIC_QA",
+    "to": "APPROVED",
+    "at": 1796728464.0978646,
+    "note": "auto"
+   }
+  ],
+  "real": true
+ },
+ "result": {
+  "task_id": "SH003-story-scenes",
+  "status": "completed",
+  "result": {
+   "action": "Aryan looks at him",
+   "characters": [
+    "Aryan",
+    "Raghav"
+   ],
+   "seconds": 3,
+   "ticks": 144000
+  },
+  "source_asset_ids": [],
+  "assumptions": [
+   "rule-based, no model"
+  ],
+  "confidence": 0.9,
+  "quality_scores": {},
+  "risks": [],
+  "follow_up_jobs": [],
+  "software_version": "",
+  "seed": null,
+  "finished": 1796728464.0978663
+ }
+}

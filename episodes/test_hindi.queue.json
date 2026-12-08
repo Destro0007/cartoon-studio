@@ -1,0 +1,1246 @@
+{
+ "jobs": [
+  {
+   "task_id": "SH001-story-scenes",
+   "project_id": "test_hindi",
+   "shot_id": "SH001",
+   "department": "story",
+   "role": "scenes",
+   "objective": "Scene contract: Raghav sees the mark and challenges Aryan",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730257,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730274,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH001-storyboard-staging",
+   "project_id": "test_hindi",
+   "shot_id": "SH001",
+   "department": "storyboard",
+   "role": "staging",
+   "objective": "Blocking for Aryan, Raghav",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.073031,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730314,
+     "note": ""
+    }
+   ],
+   "real": false
+  },
+  {
+   "task_id": "SH001-body-locomotion",
+   "project_id": "test_hindi",
+   "shot_id": "SH001",
+   "department": "body",
+   "role": "locomotion",
+   "objective": "Body motion",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730343,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730348,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH001-camera-movement",
+   "project_id": "test_hindi",
+   "shot_id": "SH001",
+   "department": "camera",
+   "role": "movement",
+   "objective": "Camera: slow push-in",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730364,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730395,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH001-background-shot_layout",
+   "project_id": "test_hindi",
+   "shot_id": "SH001",
+   "department": "background",
+   "role": "shot_layout",
+   "objective": "Layout: ",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.073043,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.073044,
+     "note": ""
+    }
+   ],
+   "real": false
+  },
+  {
+   "task_id": "SH001-qc-technical",
+   "project_id": "test_hindi",
+   "shot_id": "SH001",
+   "department": "qc",
+   "role": "technical",
+   "objective": "Independent QC (frame rate, sync, flicker)",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.073048,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730484,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH001-render-proxy",
+   "project_id": "test_hindi",
+   "shot_id": "SH001",
+   "department": "render",
+   "role": "proxy",
+   "objective": "Proxy render",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730507,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730512,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH002-story-scenes",
+   "project_id": "test_hindi",
+   "shot_id": "SH002",
+   "department": "story",
+   "role": "scenes",
+   "objective": "Scene contract: Raghav says",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730555,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730557,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH002-storyboard-staging",
+   "project_id": "test_hindi",
+   "shot_id": "SH002",
+   "department": "storyboard",
+   "role": "staging",
+   "objective": "Blocking for Raghav",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730584,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730588,
+     "note": ""
+    }
+   ],
+   "real": false
+  },
+  {
+   "task_id": "SH002-voice-phoneme_align",
+   "project_id": "test_hindi",
+   "shot_id": "SH002",
+   "department": "voice",
+   "role": "phoneme_align",
+   "objective": "Phoneme timing for dialogue",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730608,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730612,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH002-lipsync-visemes",
+   "project_id": "test_hindi",
+   "shot_id": "SH002",
+   "department": "lipsync",
+   "role": "visemes",
+   "objective": "Mouth cues",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.073063,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730634,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH002-body-locomotion",
+   "project_id": "test_hindi",
+   "shot_id": "SH002",
+   "department": "body",
+   "role": "locomotion",
+   "objective": "Body motion",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.073065,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730653,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH002-camera-movement",
+   "project_id": "test_hindi",
+   "shot_id": "SH002",
+   "department": "camera",
+   "role": "movement",
+   "objective": "Camera: slow push-in, over-the-shoulder",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730665,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.073067,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH002-background-shot_layout",
+   "project_id": "test_hindi",
+   "shot_id": "SH002",
+   "department": "background",
+   "role": "shot_layout",
+   "objective": "Layout: ",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730684,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730689,
+     "note": ""
+    }
+   ],
+   "real": false
+  },
+  {
+   "task_id": "SH002-qc-technical",
+   "project_id": "test_hindi",
+   "shot_id": "SH002",
+   "department": "qc",
+   "role": "technical",
+   "objective": "Independent QC (frame rate, sync, flicker)",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730708,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730712,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH002-render-proxy",
+   "project_id": "test_hindi",
+   "shot_id": "SH002",
+   "department": "render",
+   "role": "proxy",
+   "objective": "Proxy render",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730731,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730734,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH003-story-scenes",
+   "project_id": "test_hindi",
+   "shot_id": "SH003",
+   "department": "story",
+   "role": "scenes",
+   "objective": "Scene contract: Aryan looks at him",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730753,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730755,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH003-storyboard-staging",
+   "project_id": "test_hindi",
+   "shot_id": "SH003",
+   "department": "storyboard",
+   "role": "staging",
+   "objective": "Blocking for Aryan, Raghav",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730772,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730777,
+     "note": ""
+    }
+   ],
+   "real": false
+  },
+  {
+   "task_id": "SH003-body-locomotion",
+   "project_id": "test_hindi",
+   "shot_id": "SH003",
+   "department": "body",
+   "role": "locomotion",
+   "objective": "Body motion",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730793,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730796,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH003-camera-movement",
+   "project_id": "test_hindi",
+   "shot_id": "SH003",
+   "department": "camera",
+   "role": "movement",
+   "objective": "Camera: push-in close-up",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730808,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730813,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH003-background-shot_layout",
+   "project_id": "test_hindi",
+   "shot_id": "SH003",
+   "department": "background",
+   "role": "shot_layout",
+   "objective": "Layout: ",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730827,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.073083,
+     "note": ""
+    }
+   ],
+   "real": false
+  },
+  {
+   "task_id": "SH003-qc-technical",
+   "project_id": "test_hindi",
+   "shot_id": "SH003",
+   "department": "qc",
+   "role": "technical",
+   "objective": "Independent QC (frame rate, sync, flicker)",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730846,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730848,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH003-render-proxy",
+   "project_id": "test_hindi",
+   "shot_id": "SH003",
+   "department": "render",
+   "role": "proxy",
+   "objective": "Proxy render",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730865,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730867,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH004-story-scenes",
+   "project_id": "test_hindi",
+   "shot_id": "SH004",
+   "department": "story",
+   "role": "scenes",
+   "objective": "Scene contract: asks Aryan",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730882,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.073089,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH004-storyboard-staging",
+   "project_id": "test_hindi",
+   "shot_id": "SH004",
+   "department": "storyboard",
+   "role": "staging",
+   "objective": "Blocking for Aryan",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.07309,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730903,
+     "note": ""
+    }
+   ],
+   "real": false
+  },
+  {
+   "task_id": "SH004-voice-phoneme_align",
+   "project_id": "test_hindi",
+   "shot_id": "SH004",
+   "department": "voice",
+   "role": "phoneme_align",
+   "objective": "Phoneme timing for dialogue",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730917,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730925,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH004-lipsync-visemes",
+   "project_id": "test_hindi",
+   "shot_id": "SH004",
+   "department": "lipsync",
+   "role": "visemes",
+   "objective": "Mouth cues",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730937,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730941,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH004-body-locomotion",
+   "project_id": "test_hindi",
+   "shot_id": "SH004",
+   "department": "body",
+   "role": "locomotion",
+   "objective": "Body motion",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730953,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.073096,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH004-camera-movement",
+   "project_id": "test_hindi",
+   "shot_id": "SH004",
+   "department": "camera",
+   "role": "movement",
+   "objective": "Camera: slow push-in, over-the-shoulder",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730972,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.0730975,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH004-background-shot_layout",
+   "project_id": "test_hindi",
+   "shot_id": "SH004",
+   "department": "background",
+   "role": "shot_layout",
+   "objective": "Layout: ",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0730987,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.073099,
+     "note": ""
+    }
+   ],
+   "real": false
+  },
+  {
+   "task_id": "SH004-qc-technical",
+   "project_id": "test_hindi",
+   "shot_id": "SH004",
+   "department": "qc",
+   "role": "technical",
+   "objective": "Independent QC (frame rate, sync, flicker)",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0731008,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.073101,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH004-render-proxy",
+   "project_id": "test_hindi",
+   "shot_id": "SH004",
+   "department": "render",
+   "role": "proxy",
+   "objective": "Proxy render",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796728464.0731025,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796728464.073103,
+     "note": ""
+    }
+   ],
+   "real": true
+  }
+ ],
+ "dependencies": [
+  [
+   "SH001-story-scenes",
+   "SH001-storyboard-staging"
+  ],
+  [
+   "SH001-storyboard-staging",
+   "SH001-body-locomotion"
+  ],
+  [
+   "SH001-storyboard-staging",
+   "SH001-camera-movement"
+  ],
+  [
+   "SH001-storyboard-staging",
+   "SH001-background-shot_layout"
+  ],
+  [
+   "SH001-body-locomotion",
+   "SH001-qc-technical"
+  ],
+  [
+   "SH001-camera-movement",
+   "SH001-qc-technical"
+  ],
+  [
+   "SH001-background-shot_layout",
+   "SH001-qc-technical"
+  ],
+  [
+   "SH001-qc-technical",
+   "SH001-render-proxy"
+  ],
+  [
+   "SH002-story-scenes",
+   "SH002-storyboard-staging"
+  ],
+  [
+   "SH002-story-scenes",
+   "SH002-voice-phoneme_align"
+  ],
+  [
+   "SH002-voice-phoneme_align",
+   "SH002-lipsync-visemes"
+  ],
+  [
+   "SH002-storyboard-staging",
+   "SH002-body-locomotion"
+  ],
+  [
+   "SH002-storyboard-staging",
+   "SH002-camera-movement"
+  ],
+  [
+   "SH002-storyboard-staging",
+   "SH002-background-shot_layout"
+  ],
+  [
+   "SH002-lipsync-visemes",
+   "SH002-qc-technical"
+  ],
+  [
+   "SH002-body-locomotion",
+   "SH002-qc-technical"
+  ],
+  [
+   "SH002-camera-movement",
+   "SH002-qc-technical"
+  ],
+  [
+   "SH002-background-shot_layout",
+   "SH002-qc-technical"
+  ],
+  [
+   "SH002-qc-technical",
+   "SH002-render-proxy"
+  ],
+  [
+   "SH003-story-scenes",
+   "SH003-storyboard-staging"
+  ],
+  [
+   "SH003-storyboard-staging",
+   "SH003-body-locomotion"
+  ],
+  [
+   "SH003-storyboard-staging",
+   "SH003-camera-movement"
+  ],
+  [
+   "SH003-storyboard-staging",
+   "SH003-background-shot_layout"
+  ],
+  [
+   "SH003-body-locomotion",
+   "SH003-qc-technical"
+  ],
+  [
+   "SH003-camera-movement",
+   "SH003-qc-technical"
+  ],
+  [
+   "SH003-background-shot_layout",
+   "SH003-qc-technical"
+  ],
+  [
+   "SH003-qc-technical",
+   "SH003-render-proxy"
+  ],
+  [
+   "SH004-story-scenes",
+   "SH004-storyboard-staging"
+  ],
+  [
+   "SH004-story-scenes",
+   "SH004-voice-phoneme_align"
+  ],
+  [
+   "SH004-voice-phoneme_align",
+   "SH004-lipsync-visemes"
+  ],
+  [
+   "SH004-storyboard-staging",
+   "SH004-body-locomotion"
+  ],
+  [
+   "SH004-storyboard-staging",
+   "SH004-camera-movement"
+  ],
+  [
+   "SH004-storyboard-staging",
+   "SH004-background-shot_layout"
+  ],
+  [
+   "SH004-lipsync-visemes",
+   "SH004-qc-technical"
+  ],
+  [
+   "SH004-body-locomotion",
+   "SH004-qc-technical"
+  ],
+  [
+   "SH004-camera-movement",
+   "SH004-qc-technical"
+  ],
+  [
+   "SH004-background-shot_layout",
+   "SH004-qc-technical"
+  ],
+  [
+   "SH004-qc-technical",
+   "SH004-render-proxy"
+  ]
+ ]
+}

@@ -1,6 +1,10 @@
 {
  "episodes": [
   {
+   "name": "test_hindi",
+   "play": "episodes/test_hindi.play.json"
+  },
+  {
    "name": "test_long",
    "play": "episodes/test_long.play.json"
   },

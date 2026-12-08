@@ -1,0 +1,236 @@
+{
+ "episode": "test_hindi",
+ "shots": [
+  {
+   "n": 1,
+   "seconds": 4,
+   "audio": null,
+   "action": "Raghav sees the mark and challenges Aryan",
+   "dialogue": "",
+   "camera": {
+    "move": "push",
+    "multiplane": true,
+    "start": 0,
+    "end": 192000,
+    "ease": "inout",
+    "travel": 0.012,
+    "zoom": 0.06,
+    "note": "slow push-in"
+   },
+   "background": {
+    "requested": "",
+    "matched": "real_colombo_dusk",
+    "match_score": 0.1,
+    "dir": "backgrounds/out/real_colombo_dusk"
+   },
+   "characters": [
+    {
+     "name": "Aryan",
+     "mode": "idle_breathe"
+    },
+    {
+     "name": "Raghav",
+     "mode": "idle_breathe"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "seconds": 4,
+   "audio": {
+    "file": "episodes/test_hindi/audio/SH002.mp3",
+    "cues": [
+     [
+      0.0,
+      0.17,
+      "X"
+     ],
+     [
+      0.17,
+      0.22,
+      "B"
+     ],
+     [
+      0.22,
+      0.4,
+      "C"
+     ],
+     [
+      0.4,
+      0.75,
+      "B"
+     ],
+     [
+      0.75,
+      0.89,
+      "D"
+     ],
+     [
+      0.89,
+      1.17,
+      "B"
+     ],
+     [
+      1.17,
+      1.31,
+      "D"
+     ],
+     [
+      1.31,
+      1.45,
+      "C"
+     ],
+     [
+      1.45,
+      1.52,
+      "B"
+     ],
+     [
+      1.52,
+      1.59,
+      "C"
+     ],
+     [
+      1.59,
+      2.56,
+      "X"
+     ]
+    ],
+    "speaker": "Raghav",
+    "duration": 2.57
+   },
+   "action": "Raghav says",
+   "dialogue": "\u092f\u0939 \u0928\u093f\u0936\u093e\u0928 \u092e\u0947\u0930\u093e \u0939\u0948,",
+   "camera": {
+    "move": "push",
+    "multiplane": true,
+    "start": 0,
+    "end": 192000,
+    "ease": "inout",
+    "travel": 0.012,
+    "zoom": 0.06,
+    "note": "slow push-in, over-the-shoulder"
+   },
+   "background": {
+    "requested": "",
+    "matched": "real_colombo_dusk",
+    "match_score": 0.1,
+    "dir": "backgrounds/out/real_colombo_dusk"
+   },
+   "characters": [
+    {
+     "name": "Raghav",
+     "mode": "idle_breathe"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "seconds": 3,
+   "audio": null,
+   "action": "Aryan looks at him",
+   "dialogue": "",
+   "camera": {
+    "move": "push",
+    "multiplane": true,
+    "start": 0,
+    "end": 144000,
+    "ease": "inout",
+    "travel": 0.012,
+    "zoom": 0.06,
+    "note": "push-in close-up"
+   },
+   "background": {
+    "requested": "",
+    "matched": "real_colombo_dusk",
+    "match_score": 0.1,
+    "dir": "backgrounds/out/real_colombo_dusk"
+   },
+   "characters": [
+    {
+     "name": "Aryan",
+     "mode": "idle_breathe"
+    },
+    {
+     "name": "Raghav",
+     "mode": "idle_breathe"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "seconds": 4,
+   "audio": {
+    "file": "episodes/test_hindi/audio/SH004.mp3",
+    "cues": [
+     [
+      0.0,
+      0.17,
+      "X"
+     ],
+     [
+      0.17,
+      0.21,
+      "B"
+     ],
+     [
+      0.21,
+      0.32,
+      "F"
+     ],
+     [
+      0.32,
+      0.53,
+      "C"
+     ],
+     [
+      0.53,
+      0.6,
+      "E"
+     ],
+     [
+      0.6,
+      0.67,
+      "C"
+     ],
+     [
+      0.67,
+      0.95,
+      "B"
+     ],
+     [
+      0.95,
+      1.87,
+      "X"
+     ]
+    ],
+    "speaker": "Aryan",
+    "duration": 1.87
+   },
+   "action": "asks Aryan",
+   "dialogue": "\u0924\u0941\u092e \u0915\u094c\u0928 \u0939\u094b?",
+   "camera": {
+    "move": "push",
+    "multiplane": true,
+    "start": 0,
+    "end": 192000,
+    "ease": "inout",
+    "travel": 0.012,
+    "zoom": 0.06,
+    "note": "slow push-in, over-the-shoulder"
+   },
+   "background": {
+    "requested": "",
+    "matched": "real_colombo_dusk",
+    "match_score": 0.1,
+    "dir": "backgrounds/out/real_colombo_dusk"
+   },
+   "characters": [
+    {
+     "name": "Aryan",
+     "mode": "idle_breathe"
+    }
+   ]
+  }
+ ]
+}

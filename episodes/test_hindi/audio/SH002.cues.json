@@ -1,0 +1,19 @@
+{
+  "metadata": {
+    "soundFile": "/tmp/SH002.wav",
+    "duration": 2.56
+  },
+  "mouthCues": [
+    { "start": 0.00, "end": 0.17, "value": "X" },
+    { "start": 0.17, "end": 0.22, "value": "B" },
+    { "start": 0.22, "end": 0.40, "value": "C" },
+    { "start": 0.40, "end": 0.75, "value": "B" },
+    { "start": 0.75, "end": 0.89, "value": "D" },
+    { "start": 0.89, "end": 1.17, "value": "B" },
+    { "start": 1.17, "end": 1.31, "value": "D" },
+    { "start": 1.31, "end": 1.45, "value": "C" },
+    { "start": 1.45, "end": 1.52, "value": "B" },
+    { "start": 1.52, "end": 1.59, "value": "C" },
+    { "start": 1.59, "end": 2.56, "value": "X" }
+  ]
+}

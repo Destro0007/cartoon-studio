@@ -1,0 +1,85 @@
+{
+ "job": {
+  "task_id": "SH004-storyboard-staging",
+  "project_id": "test_hindi",
+  "shot_id": "SH004",
+  "department": "storyboard",
+  "role": "staging",
+  "objective": "Blocking for Aryan",
+  "permitted_inputs": [],
+  "locked_constraints": [
+   "fps=25",
+   "timebase=48000"
+  ],
+  "expected_schema": {},
+  "rubric": {},
+  "cost_limit": 1.0,
+  "confidence_requirement": 0.6,
+  "state": "APPROVED",
+  "attempts": 0,
+  "history": [
+   {
+    "from": "CREATED",
+    "to": "VALIDATED",
+    "at": 1796728464.07309,
+    "note": ""
+   },
+   {
+    "from": "VALIDATED",
+    "to": "QUEUED",
+    "at": 1796728464.0730903,
+    "note": ""
+   },
+   {
+    "from": "QUEUED",
+    "to": "CLAIMED",
+    "at": 1796728464.0985396,
+    "note": ""
+   },
+   {
+    "from": "CLAIMED",
+    "to": "RUNNING",
+    "at": 1796728464.09854,
+    "note": ""
+   },
+   {
+    "from": "RUNNING",
+    "to": "SUBMITTED",
+    "at": 1796728464.098542,
+    "note": ""
+   },
+   {
+    "from": "SUBMITTED",
+    "to": "AUTOMATIC_QA",
+    "at": 1796728464.0985425,
+    "note": ""
+   },
+   {
+    "from": "AUTOMATIC_QA",
+    "to": "APPROVED",
+    "at": 1796728464.098543,
+    "note": "auto"
+   }
+  ],
+  "real": false
+ },
+ "result": {
+  "task_id": "SH004-storyboard-staging",
+  "status": "completed",
+  "result": {
+   "stub": true,
+   "note": "no real implementation yet"
+  },
+  "source_asset_ids": [],
+  "assumptions": [
+   "stub"
+  ],
+  "confidence": 0.3,
+  "quality_scores": {},
+  "risks": [],
+  "follow_up_jobs": [],
+  "software_version": "",
+  "seed": null,
+  "finished": 1796728464.098544
+ }
+}
