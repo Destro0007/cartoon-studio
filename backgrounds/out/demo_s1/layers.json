@@ -1,0 +1,19 @@
+{
+ "w": 1024,
+ "h": 576,
+ "layers": [
+  "layer_0.png",
+  "layer_1.png",
+  "layer_2.png",
+  "layer_3.png",
+  "layer_4.png"
+ ],
+ "parallax": [
+  0.15,
+  0.362,
+  0.575,
+  0.787,
+  1.0
+ ],
+ "source_model": "depth-anything/Depth-Anything-V2-Small-hf"
+}
