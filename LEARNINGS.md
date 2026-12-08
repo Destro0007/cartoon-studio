@@ -146,3 +146,9 @@ Not yet: both arms are ONE layer and both legs ONE layer (use lr=1 split option 
 - 360 head (Cartoon Animator): a head is NOT rotated, it is a set of pre-drawn angle sprites (front, 3/4, side, back) swapped per angle; a "4-angle setup" is the quick minimum. Plan: generate 4 head views per character, run See-through on each, swap by turn angle.
 - 360 body (After Effects): the flat body is split into limbs/torso/head; turning = scale X of the parts plus re-ordering layers (far arm goes behind the torso). Our See-through layers can do the same, but arms/legs are single layers, so use the lr=1 split first.
 - How cartoons are made: script -> storyboard -> voice recorded FIRST -> animatic -> rough animation -> clean-up -> colour -> sound -> edit. Animators match mouths to the recorded voice, which is exactly our order (voice -> Rhubarb -> mouth cues).
+
+## Arm swing by nearest bone (built + verified on Elias, 2026-12-08)
+- Idea taken from OCS (sleeeppy/OCS): split the single `handwear` layer by geometry, each pixel goes to the nearest shoulder->hand segment, then each side is skinned (rotation about its shoulder, falloff so the shoulder stays fixed) plus a small vertical foreshortening, opposite phase left/right. Env ARM_ROT (deg, default 7) and ARM_FS (default .05).
+- Guard: if the arm layer is ONE connected piece (hands joined, e.g. Elara holding a bread/orb) the swing is skipped, otherwise the prop layer would stay behind.
+- Tried-but-wrong guard: comparing hand gap to shoulder gap (Elara's hands measured wider than her shoulders).
+- Rigby2D (public beta desktop/web app) shows no documented headless mode, so it can't be automated here; Stretchy Studio imports See-through PSDs in a hosted editor but only Spine JSON export is documented. Both stay manual tools for the user to try.

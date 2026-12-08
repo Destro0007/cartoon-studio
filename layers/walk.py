@@ -48,6 +48,42 @@ Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
 ss = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 gL = 1 - ss(X, legc - .12 * legw, legc + .12 * legw); gR = 1 - gL
 wy = np.clip((Y - hipy) / (uy1 - cy0 - hipy), 0, 1) ** 1.5
+# --- arms: split the single 'handwear' layer by NEAREST BONE (shoulder->hand segment per side), skin each side ---
+ARM = []; ARM_ROT = float(os.environ.get("ARM_ROT", 7)); ARM_FS = float(os.environ.get("ARM_FS", .05))
+_hw = get("handwear")
+if _hw:
+    _al = _hw[0]["im"][..., 3] > 20; _ys, _xs = np.nonzero(_al)
+    if len(xs := _xs) > 500:
+        ys = _ys; y0a, y1a = ys.min(), ys.max(); alen = max(1, y1a - y0a); cxb = neck[0]; bones = []
+        for side in (0, 1):
+            sel = (xs < cxb) if side == 0 else (xs >= cxb)
+            if sel.sum() < 100: continue
+            sx_, sy_ = xs[sel], ys[sel]; tp = sy_ < y0a + .12 * alen; lw = sy_ > y1a - .2 * alen
+            sh = (float(sx_[tp].mean()) if tp.sum() > 10 else float(sx_.mean()), float(y0a + .05 * alen))
+            hd = (float(sx_[lw].mean()) if lw.sum() > 10 else float(sx_.mean()), float(sy_[lw].mean()) if lw.sum() > 10 else float(y1a))
+            bones.append((sh, hd))
+        if len(bones) == 2:
+            ncc, _, stt, _ = cv2.connectedComponentsWithStats(_al.astype(np.uint8)); big = int((stt[1:, 4] > 500).sum())
+            print(f"arms: {big} separate arm piece(s)", "-> swing" if big >= 2 else "-> arms joined (holding something): no swing")
+            if big < 2: bones = []
+        if len(bones) == 2:
+            def segd(P, a, b):
+                a = np.array(a, np.float32); b = np.array(b, np.float32); ab = b - a; L2 = float(ab @ ab) + 1e-6
+                t = np.clip(((P[..., 0] - a[0]) * ab[0] + (P[..., 1] - a[1]) * ab[1]) / L2, 0, 1)
+                return np.hypot(P[..., 0] - (a[0] + t * ab[0]), P[..., 1] - (a[1] + t * ab[1])), t
+            _Y, _X = np.mgrid[0:H, 0:W].astype(np.float32); P = np.dstack([_X, _Y])
+            (d0, t0), (d1, t1) = segd(P, *bones[0]), segd(P, *bones[1]); own = (d1 < d0)
+            for k, (sh, hd) in enumerate(bones):
+                Wm = cv2.GaussianBlur(((own == bool(k)) & _al).astype(np.float32), (0, 0), 2.0)
+                tt = t0 if k == 0 else t1; sm = np.clip((tt - .1) / .5, 0, 1); sm = sm * sm * (3 - 2 * sm)
+                ARM.append((sh, Wm, sm.astype(np.float32)))
+def arm_flow(ph):
+    dx = np.zeros((H, W), np.float32); dy = dx.copy()
+    for k, (sh, Wm, sm) in enumerate(ARM):
+        sg = 1 if k == 0 else -1; th = np.radians(ARM_ROT) * math.sin(ph) * sg * sm; sc = 1 - ARM_FS * math.sin(ph) * sg * sm
+        rx = X - sh[0]; ry = (Y - sh[1]) * sc; c, s = np.cos(th), np.sin(th)
+        dx += Wm * (c * rx - s * ry - (X - sh[0])); dy += Wm * (s * rx + c * ry - (Y - sh[1]))
+    return dx, dy
 def aff(piv, ang, dx=0, dy=0, sx=1, sy=1):
     c, s = math.cos(math.radians(ang)), math.sin(math.radians(ang)); A = np.array([[c * sx, -s * sy], [s * sx, c * sy]]); p = np.array(piv, float)
     return np.hstack([A, (p - A @ p + [dx, dy])[:, None]]).astype(np.float32)
@@ -84,7 +120,9 @@ for i in range(N):
         if n in HEAD:
             M = comp3(G, aff(neck, hrot, 0, hdy))
             if n in ("front hair", "back hair"): M = comp3(M, aff(neck, 1.4 * math.sin(ph - .9)))
-        if n == "handwear": M = comp3(G, aff((FX, top + .22 * FH), -1.6 * math.sin(ph)))
+        if n == "handwear":
+            if ARM: adx, ady = arm_flow(ph); img = cv2.remap(img, X - adx, Y - ady, cv2.INTER_CUBIC, borderValue=0)
+            else: M = comp3(G, aff((FX, top + .22 * FH), -1.6 * math.sin(ph)))
         if n in ("eyewhite", "irides", "eyelash") and blink < 1:
             b = L["bb"]; cy = (b[1] + b[3]) / 2; M = comp3(M, aff((0, cy), 0, 0, 0, 1, blink))
         w = cv2.warpAffine(img, M, (OW, OH), flags=cv2.INTER_CUBIC, borderValue=0)
