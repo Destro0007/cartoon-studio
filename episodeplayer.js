@@ -30,7 +30,7 @@ window.EpisodePlayer = (function () {
     for (var d in bgs) if (!bgc[d]) { var m = await new Promise(function (r) { xhr(d + '/layers.json', r); }); if (!m) continue;
       var ims = await Promise.all(m.layers.map(function (f) { return img(d + '/' + f); })), W = Math.min(m.w, 960), H = Math.round(W * m.h / m.w);
       bgc[d] = { W: W, H: H, par: m.parallax, ims: ims.map(function (im) { var c = document.createElement('canvas'); c.width = Math.round(W * OVER); c.height = Math.round(H * OVER); if (im) c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c; }) }; }
-    cv.width = 800; cv.height = 450; ep = e; ep.total = e.shots.reduce(function (a, s) { return a + s.seconds; }, 0); times = [];
+    cv.width = 640; cv.height = 360; ep = e; ep.total = e.shots.reduce(function (a, s) { return a + s.seconds; }, 0); times = [];
     var st = e.shots.filter(function (s) { return s.characters.some(function (c) { return c.rig && c.rig.stand; }); }).length; msg(st ? 'Stand-in rigs are used for characters that have no rig yet.' : '');
     t0 = performance.now(); running = true; raf = requestAnimationFrame(loop);
   }

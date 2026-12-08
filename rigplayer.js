@@ -204,7 +204,7 @@
       hrot = 1.0 * Math.sin(2 * Math.PI * t / 4.1) - .8 * op; hdy = .0012 * FH * op + .0006 * FH * br; hair = .9 * Math.sin(2 * Math.PI * t / 4.1 - .9);
       const tb = t % 3.4; if (tb > 3.0 && tb < 3.2) blink = Math.abs((tb - 3.1) / .1) * .9 + .1;
     }
-    R.layers.forEach(L => { if (L.warp) warpLayer(R, L, ph, walking); });
+    R.layers.forEach(L => { if (!L.warp) return; if (walking) { warpLayer(R, L, ph, true); L.wd = 1; } else if (L.wd !== 0) { warpLayer(R, L, ph, false); L.wd = 0; } });   // idle: warp is identity, restore once and skip
     const headM = mul(G, aff(R.neck, hrot, 0, hdy));
     for (const L of R.layers) {
       let M = G;
