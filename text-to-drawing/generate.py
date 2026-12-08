@@ -18,6 +18,6 @@ if ref and os.path.exists(f"text-to-drawing/refs/{ref}.png"):
     pipe.set_ip_adapter_scale(float(os.environ.get("REFSCALE", "0.6")))
     kw["ip_adapter_image"] = load_image(f"text-to-drawing/refs/{ref}.png"); print("using reference", ref)
 g = torch.Generator().manual_seed(int(os.environ.get("SEED", "7")))
-img = pipe(prompt, negative_prompt=neg, num_inference_steps=int(os.environ.get("STEPS", "24")), guidance_scale=7.5, width=512, height=512, generator=g, **kw).images[0]
+img = pipe(prompt, negative_prompt=neg, num_inference_steps=int(os.environ.get("STEPS", "24")), guidance_scale=7.5, width=int(os.environ.get("W","704")), height=int(os.environ.get("H","384")), generator=g, **kw).images[0]
 os.makedirs("text-to-drawing/outputs", exist_ok=True)
 img.save(f"text-to-drawing/outputs/{name}.png"); print("saved", name)
