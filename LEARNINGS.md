@@ -61,3 +61,10 @@ Honest result: colour, hair colour/shape, skin, beard and scar carry over, but e
 - Tracing the reference WORKS for flat/cel art: vector/trace2.py = bilateral smooth x2 + median -> Lab k-means (14-28 colours) -> clusters painted largest-first (no gaps) -> speckle removal -> Catmull-Rom beziers -> thin-ink layer (dark pixels minus thick blobs). Elias head at 22 colours is clearly the same character; Mira (flat anime) good.
 - Painterly/realistic sheets (Kael, Silas, bear, croc) trace speckled: need fewer colours + bigger smoothing, or are better made by the AI draw path.
 - All 33 sheets traced to vector/sheets/<id>.svg.gz (17 MB). A traced character = code that can be recoloured by remapping its palette entries.
+
+## "Agatha" 14-frame sprite set (user upload, Dec 8) - the layering system, measured by pixel diff
+- All 14 frames are 3114x4341, same pose, same linework, same hair. Nothing shifts between frames.
+- Expression changes touch ONLY the face box x1235-2008, y371-1028 (about 0.14-0.28% of pixels): 6 states = neutral, sad, smile, talking (open mouth), flirt (half-lid + blush), confused. Brow/eye/mouth/blush are swapped as one patch.
+- Outfit changes touch ONLY the body below the chin, x656-2860, y1130-4113 (about 31-32% of pixels): 3 outfit layers (clothed, lingerie, undressed). Face box and outfit box do not overlap.
+- So the production format is: 1 base body per pose x N outfit layers x N face patches, composited. 6 faces x 3 outfits = 18 combinations from 9 stored layers. This is exactly the structure our ZIP animator needs (shared body, swappable mouth/face), and talking = alternate neutral and talking patches.
+- Action: store each character as base.png + outfits/<name>.png (below-chin) + faces/<state>.png (face box with coordinates), and composite at render time. For talking, use 2-3 mouth patches.
