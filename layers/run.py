@@ -8,6 +8,8 @@ SPACE = "24yearsold/see-through-demo"
 RES = int(os.environ.get("RES", "768")); SEED = int(os.environ.get("SEED", "42")); LR = os.environ.get("LR", "0") == "1"
 tok = os.environ.get("HF_TOKEN") or None
 
+class QuotaOut(Exception): pass
+
 def connect():
     for i in range(5):
         try:
@@ -25,7 +27,9 @@ def call(c, img):
             try:
                 return c.predict(*args, **kw)
             except Exception as e:
-                last = e; print("predict failed", kw, attempt, repr(e)[:300]); time.sleep(30)
+                last = e; print("predict failed", kw, attempt, repr(e)[:300])
+                if "quota" in str(e).lower(): raise QuotaOut(str(e))
+                time.sleep(30)
     try: c.view_api()
     except Exception as e: print(e)
     raise last
@@ -49,7 +53,10 @@ for img in sorted(glob.glob("layers/in/*.*")):
     name = os.path.splitext(os.path.basename(img))[0]; out = f"layers/out/{name}"
     if os.path.exists(out + "/layers.json") and os.environ.get("FORCE") != "1": print("skip", name); continue
     print("processing", name)
-    res = call(c, img); print("result:", type(res), str(res)[:300])
+    try: res = call(c, img)
+    except QuotaOut as e:
+        print("FREE GPU QUOTA USED UP - remaining images wait for the next scheduled run:", str(e)[:120]); break
+    print("result:", type(res), str(res)[:200])
     psd, gallery = res[0], res[1]
     os.makedirs(out, exist_ok=True); shutil.copy(psd if isinstance(psd, str) else psd["path"], f"{out}/{name}.psd")
     n = export(f"{out}/{name}.psd", out); print(name, "layers:", n)

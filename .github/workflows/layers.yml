@@ -1,5 +1,7 @@
 name: Layers (character image -> studio layers, automatic)
 on:
+  schedule:
+    - cron: '17 */2 * * *'
   push:
     paths: ['layers/in/**']
   workflow_dispatch:
@@ -28,7 +30,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: layers, path: layers/out/}
-      - run: |
+      - if: always()
+        run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
           git add layers/out
           git commit -m "layers: auto decomposition" || exit 0
