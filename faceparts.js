@@ -41,7 +41,7 @@ window.FaceParts = (function () {
     ctx.beginPath(); ctx.moveTo(x - S * .008 * n, y - S * .04); ctx.quadraticCurveTo(x - S * .02 * n, y, x - S * .006 * n, y + S * .012); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x - S * .02 * n, y + S * .014); ctx.quadraticCurveTo(x, y + S * .024, x + S * .02 * n, y + S * .014); ctx.stroke(); }
   var MO = { rest: [0.5, .08, 0], smile: [.55, .12, 1], talk: [.5, .22, 0], open: [.55, .38, 0], frown: [.45, .06, -1] };
-  function mouth(ctx, x, y, S, P) { var m = MO[P.mouth || 'rest'], w = S * .2 * m[0] * 2, o = S * m[1] * .5, c = m[2] * S * .018;
+  function mouth(ctx, x, y, S, P) { var ms = P.mouthScale || 1, m = MO[P.mouth || 'rest'], w = S * .2 * m[0] * 2 * ms, o = S * m[1] * .5 * ms, c = m[2] * S * .018;
     ctx.save(); ctx.translate(x, y);
     if (o > S * .02) { ctx.fillStyle = '#4a1a1c'; ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.quadraticCurveTo(0, o * 1.6 + c, w / 2, 0); ctx.quadraticCurveTo(0, -c * .4, -w / 2, 0); ctx.fill(); ctx.fillStyle = '#d98a8a'; ctx.beginPath(); ctx.ellipse(0, o * .85, w * .22, o * .3, 0, 0, 7); ctx.fill(); }
     ctx.strokeStyle = '#7a3b3b'; ctx.lineWidth = S * .008; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.quadraticCurveTo(0, -c * 1.2, w / 2, 0); ctx.stroke();
@@ -50,8 +50,9 @@ window.FaceParts = (function () {
     P = Object.assign({ skin: '#c99a80', iris: '#5b3a24', hair: '#17130f', eyeW: .25, eyeH: .125, tilt: 3, gap: .27, browW: .22, browTilt: 4, mouth: 'rest', nose: 1, look: 0 }, P || {});
     var ey = cy - S * .02;
     eye(ctx, cx - S * P.gap, ey, S, P, -1); eye(ctx, cx + S * P.gap, ey, S, P, 1);
-    brow(ctx, cx - S * P.gap, ey - S * .13, S, P, -1); brow(ctx, cx + S * P.gap, ey - S * .13, S, P, 1);
-    nose(ctx, cx, cy + S * .17, S, P); mouth(ctx, cx, cy + S * .31, S, P);
+    var bd = P.browDy != null ? P.browDy : S * .13;
+    brow(ctx, cx - S * P.gap, ey - bd, S, P, -1); brow(ctx, cx + S * P.gap, ey - bd, S, P, 1);
+    nose(ctx, cx, ey + (P.noseDy != null ? P.noseDy : S * .19), S, P); mouth(ctx, cx, ey + (P.mouthDy != null ? P.mouthDy : S * .33), S, P);
   }
 
   // ---- head, ears, neck, hair (shared code; parameters pick the shape) ----

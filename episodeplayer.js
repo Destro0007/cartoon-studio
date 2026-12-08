@@ -19,7 +19,8 @@ window.EpisodePlayer = (function () {
     var key = name.toLowerCase().replace(/[^a-z]+/g, '_');
     for (var i = 0; i < rigList.length; i++) if (rigList[i].indexOf(key) !== -1) return { n: rigList[i], stand: false };
     var h = (rigFor.cnt = (rigFor.cnt || 0) + 1);
-    return rigList.length ? { n: rigList[h % rigList.length], stand: true } : null;
+    var pool = rigList.filter(function (r) { return r.indexOf('mark_') !== 0; }); if (!pool.length) pool = rigList;   // a stand-in never borrows another MARK character's rig
+    return pool.length ? { n: pool[h % pool.length], stand: true } : null;
   }
   async function pick(play) {
     cancelAnimationFrame(raf); running = false; msg('Loading episode…');
@@ -36,7 +37,7 @@ window.EpisodePlayer = (function () {
     t0 = performance.now(); running = true; raf = requestAnimationFrame(loop);
   }
   function bake(c, R, k) { var key = c.rig.n; var B = (bake.m = bake.m || {})[key] = (bake.m[key] || []);
-    if (!B[k]) { var cv2 = document.createElement('canvas'); cv2.width = 400; cv2.height = 470; var x = cv2.getContext('2d'); RigPlayer.draw(R, x, 400, 470, k / 18 * 1.4, 'walk', 'X', { noBg: true, x: 200 }); x.getImageData(0, 0, 1, 1); B[k] = cv2; }
+    if (!B[k]) { var cv2 = document.createElement('canvas'); cv2.width = 400; cv2.height = 470; var x = cv2.getContext('2d'); RigPlayer.draw(R, x, 400, 470, k / 18 * 1.4, 'walk', 'X', { noBg: true, x: 200, pface: true }); x.getImageData(0, 0, 1, 1); B[k] = cv2; }
     return B[k]; }
   function loop(now) {
     if (!running) return; raf = requestAnimationFrame(loop);
@@ -51,7 +52,7 @@ window.EpisodePlayer = (function () {
       var R = c.rig && rigs[c.rig.n]; if (!R) return;
       var cc = c._cv || (c._cv = document.createElement('canvas')); if (!c._ctx) { cc.width = 400; cc.height = 470; c._ctx = cc.getContext('2d'); c._pose = -1; }
       if (c.mode === 'walk') { var wk = Math.floor(((lt / 1.4) % 1) * 18) % 18; cc = bake(c, R, wk); }   // walk: whole-character poses baked once, blit only
-      else { var pose = Math.floor(lt * 12.5); if (pose !== c._pose) { c._pose = pose; RigPlayer.draw(R, c._ctx, 400, 470, pose / 12.5, 'talk', 'X', { noBg: true, x: 200 }); } }
+      else { var pose = Math.floor(lt * 12.5); if (pose !== c._pose) { c._pose = pose; RigPlayer.draw(R, c._ctx, 400, 470, pose / 12.5, 'talk', 'X', { noBg: true, x: 200, pface: true }); } }
       var ch = H * 0.78, cw = ch * 400 / 470, x = W * (k + 1) / (n + 1) - cw / 2 - dx * 1.2;
       ctx.drawImage(cc, x, H - ch - H * 0.02, cw, ch);
       if (c.rig.stand) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x + cw / 2 - 60, H - 22, 120, 16); ctx.fillStyle = '#fbbf24'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(c.name + ' (stand-in)', x + cw / 2, H - 10); }

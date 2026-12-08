@@ -7,6 +7,17 @@
   const RP = root.RigPlayer = { rig: null, mode: 'walk', twos: false, audio: null, cues: null, amp: null };
   const HEAD = new Set(['face', 'ears', 'mouth', 'nose', 'eyelash', 'eyewhite', 'eyebrow', 'irides', 'front hair', 'back hair']);
   const EYE = new Set(['eyewhite', 'irides', 'eyelash']);
+  const PFSKIP = new Set(['eyewhite', 'irides', 'eyelash', 'eyebrow', 'nose', 'mouth']);
+  RP.FACES = { aryan: { iris: '#4a3020', hair: '#0b0b0a', tilt: 4, browTilt: 2 }, raghav: { iris: '#2a2a33', hair: '#0c0d0e', tilt: 8, eyeH: .1, browTilt: 9, lashW: 1.2 },
+    dev: { iris: '#5a4026', hair: '#17130f', tilt: 1, eyeH: .14, eyeW: .26, browTilt: -2 }, kabir: { iris: '#3a2c20', hair: '#0d0b09', tilt: 3, browTilt: 5 },
+    grandmaster: { iris: '#6a5a3a', hair: '#d8d4cc', tilt: -1, eyeH: .09, eyeW: .22, browTilt: -3, lashW: .7 } };
+  function pfSetup(R) {   // place the shared parametric face from the generated face/eye/mouth layer boxes
+    const fc = get(R, 'face'), ew = get(R, 'eyewhite') || get(R, 'eyelash'); if (!fc || !ew) return null;
+    const S = fc.bb[2] - fc.bb[0], ex = (ew.bb[0] + ew.bb[2]) / 2, ey = (ew.bb[1] + ew.bb[3]) / 2, br = get(R, 'eyebrow'), no = get(R, 'nose'), mo = get(R, 'mouth');
+    const key = Object.keys(RP.FACES).find(k => R.name.indexOf(k) !== -1) || 'aryan';
+    return { cx: ex, ey, S, browDy: br ? ey - (br.bb[1] + br.bb[3]) / 2 : S * .13, noseDy: no ? (no.bb[1] + no.bb[3]) / 2 - ey : S * .19, mouthDy: mo ? (mo.bb[1] + mo.bb[3]) / 2 - ey : S * .33,
+      gap: Math.min(.3, ((ew.bb[2] - ew.bb[0]) / S) * .34), P: Object.assign({ skin: '#c99a80' }, RP.FACES[key]) };
+  }
   const LOW = new Set(['bottomwear', 'footwear']);
   const TARGET_H = 720, PAD = 24, FPS = 25;
   const ss = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -214,6 +225,13 @@
       let M = G;
       if (HEAD.has(L.n)) { M = headM; if (L.n === 'front hair' || L.n === 'back hair') M = mul(M, aff(R.neck, hair)); }
       if (EYE.has(L.n) && blink < 1) M = mul(M, aff([0, bbc(L)[1]], 0, 0, 0, 1, blink));
+      if (O.pface && root.FaceParts && PFSKIP.has(L.n)) {
+        if (L.n === 'eyewhite') { const pf = R.pf || (R.pf = pfSetup(R) || false);
+          if (pf) { const Th = mul(V, headM); ctx.setTransform(Th[0], Th[1], Th[2], Th[3], Th[4], Th[5]);
+            const mn = walking ? 'rest' : (op < .1 ? 'rest' : op < .45 ? 'talk' : 'open');
+            FaceParts.draw(ctx, pf.cx, pf.ey + .02 * pf.S, pf.S, Object.assign({}, pf.P, { gap: pf.gap, browDy: pf.browDy, noseDy: pf.noseDy, mouthDy: pf.mouthDy, mouth: mn, blink: blink, eyeW: (pf.P.eyeW || .25) * 1.05, mouthScale: .55 })); } }
+        if (R.pf) continue;
+      }
       const T = mul(V, M); ctx.setTransform(T[0], T[1], T[2], T[3], T[4], T[5]);
       if (L.n === 'mouth' && !walking && R.mouth && SPEC[mouthCode]) { drawMouth(ctx, mouthCode, R.mouth); continue; }
       ctx.drawImage(L.cur || L.cv, L.bx, L.by);
