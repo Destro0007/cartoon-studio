@@ -1,4 +1,4 @@
-<!DOCTYPE html><meta charset=utf-8><body style="margin:0;background:#222"><canvas id=c width=1500 height=380></canvas>
+<!DOCTYPE html><meta charset=utf-8><body style="margin:0;background:#222"><canvas id=c width=1500 height=700></canvas>
 <script src=faceparts.js></script><script>
 var c=document.getElementById('c'),x=c.getContext('2d'),S=230;
 var C=[{n:'Aryan',hairStyle:'spiky',jaw:.4,skin:'#c8967a',iris:'#4a3020',hair:'#0b0b0a',tilt:4,browTilt:2,mouth:'rest'},
@@ -6,5 +6,6 @@ var C=[{n:'Aryan',hairStyle:'spiky',jaw:.4,skin:'#c8967a',iris:'#4a3020',hair:'#
 {n:'Dev',hairStyle:'messy',jaw:.2,cheek:1.02,skin:'#c3a07c',iris:'#5a4026',hair:'#17130f',tilt:1,eyeH:.14,eyeW:.26,browTilt:-2,mouth:'smile'},
 {n:'Kabir',hairStyle:'cropped',jaw:.7,skin:'#d3a58c',iris:'#3a2c20',hair:'#0d0b09',tilt:3,browTilt:5,mouth:'talk'},
 {n:'Grandmaster',hairStyle:'bald',beard:1,jaw:.5,skin:'#c2af9b',iris:'#6a5a3a',hair:'#d8d4cc',tilt:-1,eyeH:.09,eyeW:.22,browTilt:-3,mouth:'rest',nose:1.25,lashW:.7}];
-C.forEach(function(p,i){var cx=150+i*300,cy=170;FaceParts.full(x,cx,cy+10,S*.8,p);x.fillStyle='#ddd';x.font='14px sans-serif';x.textAlign='center';x.fillText(p.n,cx,372);});
+[-1,-.66,-.33,0,.33,.66,1].forEach(function(y,i){var cx=110+i*215,cy=180,p=Object.assign({},C[0],{yaw:y});FaceParts.full(x,cx,cy+10,S*.62,p);x.fillStyle='#ddd';x.font='14px sans-serif';x.textAlign='center';x.fillText('yaw '+y,cx,360);});
+C.forEach(function(q,i){var cx=150+i*300,cy=530;FaceParts.full(x,cx,cy+10,S*.62,Object.assign({},q,{yaw:.5}));x.fillText(q.n+' 3/4',cx,690);});
 </script>

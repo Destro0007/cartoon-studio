@@ -46,9 +46,26 @@ window.FaceParts = (function () {
     if (o > S * .02) { ctx.fillStyle = '#4a1a1c'; ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.quadraticCurveTo(0, o * 1.6 + c, w / 2, 0); ctx.quadraticCurveTo(0, -c * .4, -w / 2, 0); ctx.fill(); ctx.fillStyle = '#d98a8a'; ctx.beginPath(); ctx.ellipse(0, o * .85, w * .22, o * .3, 0, 0, 7); ctx.fill(); }
     ctx.strokeStyle = '#7a3b3b'; ctx.lineWidth = S * .008; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.quadraticCurveTo(0, -c * 1.2, w / 2, 0); ctx.stroke();
     ctx.restore(); }
+  // ---- yaw: features projected onto a cylinder so the SAME face turns from front to profile (P.yaw -1..1 = 75 deg each way) ----
+  function xsc(ctx, x, k, fn) { ctx.save(); ctx.translate(x, 0); ctx.scale(k, 1); ctx.translate(-x, 0); fn(); ctx.restore(); }
+  function drawYaw(ctx, cx, cy, S, P, ey) {
+    var W = S * .5 * (P.cheek || 1), th = P.yaw * Math.PI * .42, sT = Math.sin(th), cT = Math.cos(th), bd = P.browDy != null ? P.browDy : S * .13;
+    [-1, 1].forEach(function (sd) {
+      var phi = Math.asin(Math.max(-.98, Math.min(.98, sd * S * P.gap / W))), a = phi + th; if (a > 1.28 || a < -1.28) return;
+      var x = cx + W * Math.sin(a), k = Math.max(.22, Math.cos(a));
+      xsc(ctx, x, k, function () { eye(ctx, x, ey, S, P, sd); brow(ctx, x, ey - bd, S, P, sd); });
+    });
+    var nx = cx + W * sT * 1.0, ny = ey + (P.noseDy != null ? P.noseDy : S * .19), mx = cx + W * sT * .95;
+    if (Math.abs(sT) > .45) { var d = sT > 0 ? 1 : -1, px = cx + d * W * .98 * Math.min(1, Math.abs(sT) * 1.05), p = (Math.abs(sT) - .45) / .55;   // profile nose / lip bump on the silhouette
+      ctx.fillStyle = P.skin; ctx.beginPath(); ctx.moveTo(px - d * S * .02, ny - S * .2); ctx.quadraticCurveTo(px + d * S * .02 * p, ny - S * .06, px + d * S * .11 * p, ny + S * .02); ctx.lineTo(px + d * S * .02 * p, ny + S * .045); ctx.lineTo(px - d * S * .03, ny + S * .04); ctx.fill();
+      ctx.strokeStyle = 'rgba(110,60,45,.6)'; ctx.lineWidth = S * .006; ctx.stroke(); }
+    else xsc(ctx, nx, Math.max(.5, cT), function () { nose(ctx, nx, ny, S, P); });
+    xsc(ctx, mx, Math.max(.3, cT * .75 + .25 * (1 - Math.abs(sT))), function () { mouth(ctx, mx, ey + (P.mouthDy != null ? P.mouthDy : S * .33), S, P); });
+  }
   function draw(ctx, cx, cy, S, P) {
     P = Object.assign({ skin: '#c99a80', iris: '#5b3a24', hair: '#17130f', eyeW: .25, eyeH: .125, tilt: 3, gap: .27, browW: .22, browTilt: 4, mouth: 'rest', nose: 1, look: 0 }, P || {});
     var ey = cy - S * .02;
+    if (P.yaw) return drawYaw(ctx, cx, cy, S, P, ey);
     eye(ctx, cx - S * P.gap, ey, S, P, -1); eye(ctx, cx + S * P.gap, ey, S, P, 1);
     var bd = P.browDy != null ? P.browDy : S * .13;
     brow(ctx, cx - S * P.gap, ey - bd, S, P, -1); brow(ctx, cx + S * P.gap, ey - bd, S, P, 1);
@@ -58,11 +75,13 @@ window.FaceParts = (function () {
   // ---- head, ears, neck, hair (shared code; parameters pick the shape) ----
   function shade(hex, f) { var q = [1, 3, 5].map(function (i) { return Math.max(0, Math.min(255, Math.round(parseInt(hex.substr(i, 2), 16) * f))); }); return 'rgb(' + q.join(',') + ')'; }
   function head(ctx, cx, cy, S, P) {   // P.jaw: 0 round .. 1 angular; P.cheek: width factor
-    var jw = P.jaw == null ? .5 : P.jaw, W = S * .5 * (P.cheek || 1), top = cy - S * .62, chin = cy + S * (.5 + .08 * jw);
+    var jw = P.jaw == null ? .5 : P.jaw, W = S * .5 * (P.cheek || 1), top = cy - S * .62, chin = cy + S * (.5 + .08 * jw), th = (P.yaw || 0) * Math.PI * .42, sk = Math.sin(th) * .2;
+    ctx.save(); if (sk) ctx.transform(1, 0, sk, 1, -sk * cy, 0);
     ctx.fillStyle = shade(P.skin, .9); ctx.fillRect(cx - S * .17, cy + S * .3, S * .34, S * .55);                         // neck
     ctx.fillStyle = shade(P.skin, .8); ctx.beginPath(); ctx.ellipse(cx, cy + S * .62, S * .17, S * .05, 0, 0, 7); ctx.fill();
-    [-1, 1].forEach(function (sd) { ctx.fillStyle = P.skin; ctx.beginPath(); ctx.ellipse(cx + sd * W * 1.0, cy + S * .02, S * .05, S * .09, sd * .15, 0, 7); ctx.fill();
-      ctx.fillStyle = shade(P.skin, .8); ctx.beginPath(); ctx.ellipse(cx + sd * W * 1.0, cy + S * .03, S * .02, S * .045, 0, 0, 7); ctx.fill(); });
+    [-1, 1].forEach(function (sd) { if (sd * th > .15) return; var ex = cx + sd * W * (th ? Math.cos(th) : 1);
+      ctx.fillStyle = P.skin; ctx.beginPath(); ctx.ellipse(ex, cy + S * .02, S * .05, S * .09, sd * .15, 0, 7); ctx.fill();
+      ctx.fillStyle = shade(P.skin, .8); ctx.beginPath(); ctx.ellipse(ex, cy + S * .03, S * .02, S * .045, 0, 0, 7); ctx.fill(); });
     ctx.fillStyle = P.skin; ctx.beginPath(); ctx.moveTo(cx - W, cy - S * .15);
     ctx.bezierCurveTo(cx - W, top, cx + W, top, cx + W, cy - S * .15);
     ctx.bezierCurveTo(cx + W * 1.0, cy + S * (.18 + .1 * jw), cx + W * (.62 - .2 * jw), chin - S * .05, cx + W * (.18 + .1 * jw), chin);
@@ -71,6 +90,7 @@ window.FaceParts = (function () {
     var g = ctx.createLinearGradient(cx - W, 0, cx + W, 0); g.addColorStop(0, 'rgba(0,0,0,.10)'); g.addColorStop(.3, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.06)');
     ctx.fillStyle = g; ctx.fill();
     ctx.fillStyle = 'rgba(210,110,100,.10)'; [-1, 1].forEach(function (sd) { ctx.beginPath(); ctx.ellipse(cx + sd * S * .27, cy + S * .17, S * .09, S * .045, 0, 0, 7); ctx.fill(); });   // soft cheek warmth
+    ctx.restore();
   }
   var HAIR = {
     spiky: function (c, cx, cy, S, W, top, col) { c.beginPath(); c.moveTo(cx - W * 1.08, cy - S * .05); c.bezierCurveTo(cx - W * 1.2, top - S * .12, cx - W * .4, top - S * .2, cx, top - S * .1);
@@ -89,7 +109,7 @@ window.FaceParts = (function () {
   }
   function hair(ctx, cx, cy, S, P) {
     var W = S * .5 * (P.cheek || 1), top = cy - S * .62, st = HAIR[P.hairStyle || 'cropped'], col = P.hair;
-    ctx.save(); st(ctx, cx, cy, S, W, top, col); var g = ctx.createLinearGradient(0, top - S * .2, 0, cy - S * .2); g.addColorStop(0, shade(col, 1.55)); g.addColorStop(.35, col); g.addColorStop(1, shade(col, .75)); ctx.fillStyle = g; ctx.fill();
+    var th = (P.yaw || 0) * Math.PI * .42; ctx.save(); if (th) { ctx.translate(cx + W * Math.sin(th) * .2, 0); ctx.scale(1 - .12 * Math.abs(Math.sin(th)), 1); ctx.translate(-cx, 0); } st(ctx, cx, cy, S, W, top, col); var g = ctx.createLinearGradient(0, top - S * .2, 0, cy - S * .2); g.addColorStop(0, shade(col, 1.55)); g.addColorStop(.35, col); g.addColorStop(1, shade(col, .75)); ctx.fillStyle = g; ctx.fill();
     ctx.clip(); ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = S * .012; ctx.lineCap = 'round';   // strand highlights
     for (var i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(cx + i * W * .26, top - S * .08); ctx.quadraticCurveTo(cx + i * W * .3 + W * .06, cy - S * .5, cx + i * W * .24, cy - S * .28); ctx.stroke(); }
     ctx.restore();
