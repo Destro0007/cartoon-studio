@@ -20,7 +20,7 @@
     const S = fc.bb[2] - fc.bb[0], ex = (ew.bb[0] + ew.bb[2]) / 2, ey = (ew.bb[1] + ew.bb[3]) / 2, br = get(R, 'eyebrow'), no = get(R, 'nose'), mo = get(R, 'mouth');
     const key = Object.keys(RP.FACES).find(k => R.name.indexOf(k) !== -1) || 'aryan';
     return { cx: ex, ey, S, browDy: br ? ey - (br.bb[1] + br.bb[3]) / 2 : S * .13, noseDy: no ? (no.bb[1] + no.bb[3]) / 2 - ey : S * .19, mouthDy: mo ? (mo.bb[1] + mo.bb[3]) / 2 - ey : S * .33,
-      gap: Math.min(.3, ((ew.bb[2] - ew.bb[0]) / S) * .34), P: Object.assign({ skin: skinOf(fc) || '#c99a80', hairStyle: 'cropped', cheek: 1.18 }, RP.FACES[key]) };
+      gap: Math.min(.3, ((ew.bb[2] - ew.bb[0]) / S) * .34), P: Object.assign({ skin: skinOf(fc) || '#c99a80', hairStyle: 'cropped', cheek: 1.18, hairBig: 1 }, RP.FACES[key]) };
   }
   const LOW = new Set(['bottomwear', 'footwear']);
   const TARGET_H = 720, PAD = 24, FPS = 25;

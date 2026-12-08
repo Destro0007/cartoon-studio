@@ -108,7 +108,7 @@ window.FaceParts = (function () {
       ctx.bezierCurveTo(cx + W * .5, cy + S * .3, cx + W * .3, cy + S * .36, cx, cy + S * .34); ctx.bezierCurveTo(cx - W * .3, cy + S * .36, cx - W * .5, cy + S * .3, cx - W * .85, cy + S * .15); ctx.fill(); }
   }
   function hair(ctx, cx, cy, S, P) {
-    var W = S * .5 * (P.cheek || 1), top = cy - S * .62, st = HAIR[P.hairStyle || 'cropped'], col = P.hair;
+    var hb = P.hairBig || 0, W = S * .5 * (P.cheek || 1) * (1 + .14 * hb), top = cy - S * .62 - S * .12 * hb, st = HAIR[P.hairStyle || 'cropped'], col = P.hair;
     var th = (P.yaw || 0) * Math.PI * .42; ctx.save(); if (th) { ctx.translate(cx + W * Math.sin(th) * .2, 0); ctx.scale(1 - .12 * Math.abs(Math.sin(th)), 1); ctx.translate(-cx, 0); } st(ctx, cx, cy, S, W, top, col); var g = ctx.createLinearGradient(0, top - S * .2, 0, cy - S * .2); g.addColorStop(0, shade(col, 1.55)); g.addColorStop(.35, col); g.addColorStop(1, shade(col, .75)); ctx.fillStyle = g; ctx.fill();
     ctx.clip(); ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = S * .012; ctx.lineCap = 'round';   // strand highlights
     for (var i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(cx + i * W * .26, top - S * .08); ctx.quadraticCurveTo(cx + i * W * .3 + W * .06, cy - S * .5, cx + i * W * .24, cy - S * .28); ctx.stroke(); }
