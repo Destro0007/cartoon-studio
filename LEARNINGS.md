@@ -107,3 +107,13 @@ Cutting a flat drawing into leg layers distorts it (hard seam, gap sliver, chopp
 - Studio-style animation = LAYERS + MESH deformation (Live2D, Spine). Each part is an RGBA layer with a triangle mesh; moving mesh points deforms it. Hidden areas behind other parts must be painted in (occlusion completion).
 - Newer pipelines generate that automatically: See-through (single anime image -> up to 23 semantic RGBA layers via SDXL LayerDiff + depth + SAM body parsing -> layered PSD), Textoon (text -> Live2D character in about a minute), Bunraku (single image -> layers + meshes + keypose offsets).
 - So the winning recipe: diffusion makes the art, a layer-decomposition model splits it into parts with hidden regions filled, a mesh rig animates it. Hand-coded drawing or tracing alone will not reach studio level; our one-image warp walk lacks hidden-region layers and meshes.
+
+## STANDING RULE (user, Dec 2026): research first, then build
+Before ANY new generation/animation task: search the internet for the current best method and tools, then start. Goal is studio level, not best-effort code art.
+
+## Studio pipeline chosen (researched)
+1) image: strong generator or the user's real art (never my traced/code art as the source).
+2) See-through (github.com/shitagaki-lab/see-through, Apache-2.0): 1 image -> up to 23 RGBA layers + depth order + PSD. VRAM: bf16 12-16 GB, group_offload ~10 GB, NF4 ~8 GB -> fits Colab T4. Models: layerdifforg/seethroughv0.0.2_layerdiff3d, 24yearsold/seethroughv0.0.1_marigold, 24yearsold/l2d_sam_iter2. Also a free HF Space demo (24yearsold/see-through-demo) and ComfyUI-See-through.
+3) rig: StretchyStudio (browser auto-rig of the PSD), Anime2.5DRig (blink, lip-sync, hair physics), or Live2D.
+4) turnaround: FLUX/SDXL + character LoRA or Kontext multi-view in ComfyUI.
+Sandbox cannot reach huggingface (proxy 403) and has no GPU, so model steps run in colab/see_through_layers.ipynb (untested here).
