@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       prompt: {description: "Describe the drawing", required: true, default: "1boy, spiky black hair, red hoodie, brown eyes, scar on cheek, anime style, detailed, standing in rain at night city"}
+      ref: {description: "Reference picture name in text-to-drawing/refs (without .png), optional", required: false, default: ""}
       name: {description: "Output file name", required: true, default: "aryan1"}
 permissions: {contents: write}
 jobs:
@@ -12,6 +13,7 @@ jobs:
     env:
       PROMPT: ${{ inputs.prompt }}
       NAME: ${{ inputs.name }}
+      REF: ${{ inputs.ref }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
