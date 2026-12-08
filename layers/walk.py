@@ -62,7 +62,7 @@ os.makedirs("/tmp/frames", exist_ok=True)
 for f in os.listdir("/tmp/frames"): os.remove("/tmp/frames/" + f)
 amp = 0.029 * FH
 for i in range(N):
-    t = i / FPS; ph = 2 * math.pi * t / T; la = max(0, math.sin(ph)); lb = max(0, -math.sin(ph))
+    t = ((i // 2) * 2 if os.environ.get("TWOS") == "1" else i) / FPS; ph = 2 * math.pi * t / T; la = max(0, math.sin(ph)); lb = max(0, -math.sin(ph))
     bob = -.0034 * FH * abs(math.sin(ph)) * 1.4; sway = .0095 * FH * math.sin(ph); rot = 1.3 * math.sin(ph + .4)
     G = aff((FX, hipy), rot, sway + ox, bob + oy)
     lift = la * gL + lb * gR

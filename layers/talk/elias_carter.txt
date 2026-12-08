@@ -1,0 +1,2 @@
+voice: en-US-GuyNeural
+My name is Elias. Nice to meet you. Let us begin.

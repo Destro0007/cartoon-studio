@@ -133,3 +133,8 @@ Not yet: both arms are ONE layer and both legs ONE layer (use lr=1 split option 
 - "Full 3D cartoon with free AI (consistent characters + lip sync)": 4-step manual flow (ChatGPT master prompt -> images -> lip-sync clips -> CapCut). Same idea our app already has; consumer tools, not controllable.
 - LIP SYNC for our pipeline: Rhubarb Lip Sync (free CLI, Win/Mac/Linux): audio -> timed mouth shapes A-F (+G,H,X); you must draw at least 6 shapes (Hanna-Barbera set). Plan: audio -> Rhubarb cues -> swap the See-through 'mouth' layer per cue (shapes drawn by code in parts/variants/var4.py) in layers/walk.py.
 - "Create Long AI Animation Videos For Free (Consistent Characters)" (Mira AI): OpenArt-style flow: start frame -> video from timeline prompts -> grab last frame and extend. Consumer, credit-limited, not controllable. Takeaway we already follow: lock a character sheet first, then every shot reuses that same character (our layers/ parts do this exactly, with no drift).
+
+## Lip sync (built, partly untested)
+- `layers/talk.py`: Rhubarb cues JSON + audio -> standing idle video, mouth swapped per cue. Shapes X/A use the See-through mouth layer; B-H are drawn by code in the lip colour. `TWOS=1` holds every pose 2 frames (also in walk.py).
+- `layers/say.py` + `.github/workflows/talk.yml`: put `layers/talk/<name>.txt` (optional first line `voice: en-US-GuyNeural`) -> edge-tts voice (fallback espeak-ng) -> Rhubarb -> video. Runs on push, in GitHub Actions.
+- Verified locally: the renderer and all 9 mouth shapes with synthetic cues. NOT yet verified: Rhubarb download/run, edge-tts from the runner (unofficial service, can fail; the espeak fallback is robotic).
