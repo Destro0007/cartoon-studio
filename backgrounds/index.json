@@ -7,6 +7,10 @@
   {
    "name": "real_colombo_dusk",
    "dir": "backgrounds/out/real_colombo_dusk"
+  },
+  {
+   "name": "real_temple_courtyard_at_night",
+   "dir": "backgrounds/out/real_temple_courtyard_at_night"
   }
  ]
 }
