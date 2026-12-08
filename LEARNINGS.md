@@ -100,3 +100,10 @@ Bug: premultiplied colour was multiplied by 255 twice -> white silhouette.
 
 ## Walk v2: warp, don't cut
 Cutting a flat drawing into leg layers distorts it (hard seam, gap sliver, chopped edges, uneven leg thickness). Better: ONE image, one smooth displacement field (remap): foot lift = -lift * ((y-1050)/1050)^1.5 * 62px weighted by a smoothstep left/right mask; then one global affine for bob/sway/rotation. Premultiply alpha before remap, erode mask 2px to drop dashed trace halo.
+
+## How code-driven / studio character generation really works (web research, Dec 2026)
+- LLM-to-SVG (StarVector, CVPR 2025) writes SVG primitives from text or images; good for icons, logos, diagrams. Not for detailed anime characters. Optimisation methods (DiffVG, SVGFusion) are slow and mostly give simple art.
+- Classic tracing (potrace, VTracer): colour quantise -> cluster -> trace boundaries -> bezier fit. Gives posterised/dashed edges on painterly art. That is what trace2.py does, and why our results look rough.
+- Studio-style animation = LAYERS + MESH deformation (Live2D, Spine). Each part is an RGBA layer with a triangle mesh; moving mesh points deforms it. Hidden areas behind other parts must be painted in (occlusion completion).
+- Newer pipelines generate that automatically: See-through (single anime image -> up to 23 semantic RGBA layers via SDXL LayerDiff + depth + SAM body parsing -> layered PSD), Textoon (text -> Live2D character in about a minute), Bunraku (single image -> layers + meshes + keypose offsets).
+- So the winning recipe: diffusion makes the art, a layer-decomposition model splits it into parts with hidden regions filled, a mesh rig animates it. Hand-coded drawing or tracing alone will not reach studio level; our one-image warp walk lacks hidden-region layers and meshes.
