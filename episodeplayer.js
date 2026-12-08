@@ -1,6 +1,7 @@
 // episodeplayer.js: plays an episode (episodes/<name>.play.json) = multiplane background + camera + rigged characters, shot by shot.
 // Characters without their own rig get a STAND-IN rig (labelled on screen). Reports draw time per frame.
 window.EpisodePlayer = (function () {
+  var EP;
   var cv, ctx, ep = null, rigs = {}, rigList = [], bgc = {}, raf = 0, t0 = 0, times = [], last = 0, OVER = 1.08, off, offc, running = false;
   function $(i) { return document.getElementById(i); }
   function msg(t) { var m = $('epMsg'); if (m) m.textContent = t; }
@@ -32,7 +33,7 @@ window.EpisodePlayer = (function () {
       var ims = await Promise.all(m.layers.map(function (f) { return img(d + '/' + f); })), W = Math.min(m.w, 960), H = Math.round(W * m.h / m.w);
       bgc[d] = { W: W, H: H, par: m.parallax, ims: ims.map(function (im) { var c = document.createElement('canvas'); c.width = Math.round(W * OVER); c.height = Math.round(H * OVER); if (im) c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c; }) }; }
     e.shots.forEach(function (sh) { if (sh.audio && sh.audio.file) { try { sh.audioEl = new Audio(sh.audio.file); sh.audioEl.preload = 'auto'; } catch (er) {} } });
-    cv.width = 640; cv.height = 360; curShot = -1; ep = e; ep.total = e.shots.reduce(function (a, s) { return a + s.seconds; }, 0); times = [];
+    cv.width = (EP.size && EP.size[0]) || 640; cv.height = (EP.size && EP.size[1]) || 360; curShot = -1; ep = e; ep.total = e.shots.reduce(function (a, s) { return a + s.seconds; }, 0); times = [];
     var st = e.shots.filter(function (s) { return s.characters.some(function (c) { return c.rig && c.rig.stand; }); }).length; msg(st ? 'Stand-in rigs are used for characters that have no rig yet.' : '');
     e.shots.forEach(function (sh) { sh.characters.forEach(function (c) { if (c.mode === 'walk' && c.rig && rigs[c.rig.n]) for (var k = 0; k < 18; k++) bake(c, rigs[c.rig.n], k); }); });
     t0 = performance.now(); running = true; raf = requestAnimationFrame(loop);
@@ -47,11 +48,11 @@ window.EpisodePlayer = (function () {
   function bake(c, R, k) { var key = c.rig.n; var B = (bake.m = bake.m || {})[key] = (bake.m[key] || []);
     if (!B[k]) { var cv2 = document.createElement('canvas'); cv2.width = 400; cv2.height = 470; var x = cv2.getContext('2d'); RigPlayer.draw(R, x, 400, 470, k / 18 * 1.4, 'walk', 'X', { noBg: true, x: 200, pface: true }); x.getImageData(0, 0, 1, 1); B[k] = cv2; }
     return B[k]; }
-  function loop(now) {
-    if (!running) return; raf = requestAnimationFrame(loop);
-    var s0 = performance.now(), t = ((now - t0) / 1000) % ep.total, acc = 0, sh = ep.shots[0], lt = t, si = 0;
+  function loop(now) { if (!running) return; raf = requestAnimationFrame(loop); drawFrame((now - t0) / 1000, false, now); }
+  function drawFrame(tt, man, now) {   // man = true: offline render at an exact time (no audio element, cue time = time inside the shot)
+    var s0 = performance.now(), t = tt % ep.total, acc = 0, sh = ep.shots[0], lt = t, si = 0;
     for (var i = 0; i < ep.shots.length; i++) { if (t < acc + ep.shots[i].seconds) { sh = ep.shots[i]; lt = t - acc; si = i; break; } acc += ep.shots[i].seconds; }
-    if (si !== curShot) { curShot = si; onShot(si); }
+    if (!man && si !== curShot) { curShot = si; onShot(si); }
     var W = cv.width, H = cv.height, p = lt / sh.seconds, e = 0.5 - 0.5 * Math.cos(Math.PI * p), cam = sh.camera || {}, bg = sh.background && bgc[sh.background.dir];
     ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H);
     var dx = 0, zoom = 0; if (cam.move === 'push') zoom = (cam.zoom || 0.06) * e; else dx = (e - 0.5) * 2 * (cam.travel || 0.03) * W;
@@ -60,7 +61,7 @@ window.EpisodePlayer = (function () {
     sh.characters.forEach(function (c, k) {
       var R = c.rig && rigs[c.rig.n]; if (!R) return;
       var cc = c._cv || (c._cv = document.createElement('canvas')); if (!c._ctx) { cc.width = 400; cc.height = 470; c._ctx = cc.getContext('2d'); c._pose = -1; }
-      var speaking = !!(sh.audio && sh.audioEl && c.name === sh.audio.speaker && !sh.audioEl.paused), code = speaking ? cueAt(sh.audio.cues, sh.audioEl.currentTime) : 'X';
+      var speaking = man ? !!(sh.audio && c.name === sh.audio.speaker && lt < (sh.audio.duration || 0)) : !!(sh.audio && sh.audioEl && c.name === sh.audio.speaker && !sh.audioEl.paused), code = speaking ? cueAt(sh.audio.cues, man ? lt : sh.audioEl.currentTime) : 'X';
       if (c.mode === 'walk' && !speaking) { var wk = Math.floor(((lt / 1.4) % 1) * 18) % 18; cc = bake(c, R, wk); }   // walk: whole-character poses baked once, blit only
       else { var pose = Math.floor(lt * 12.5), key = pose + code; if (key !== c._pose) { c._pose = key; RigPlayer.draw(R, c._ctx, 400, 470, pose / 12.5, 'talk', code, { noBg: true, x: 200, pface: true }); } }
       var ch = H * 0.78, cw = ch * 400 / 470, x = W * (k + 1) / (n + 1) - cw / 2 - dx * 1.2;
@@ -69,9 +70,12 @@ window.EpisodePlayer = (function () {
     });
     ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, W, 22); ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('Shot ' + sh.n + ': ' + sh.action, 8, 15);
     var ft = performance.now() - s0; times.push(ft); if (times.length > 120) times.shift();
-    if (now - last > 500) { last = now; var a = times.slice().sort(function (x, y) { return x - y; }); window.__epStats = { avg: times.reduce(function (x, y) { return x + y; }, 0) / times.length, p95: a[Math.floor(a.length * .95)], n: times.length };
+    if (!man && now - last > 500) { last = now; var a = times.slice().sort(function (x, y) { return x - y; }); window.__epStats = { avg: times.reduce(function (x, y) { return x + y; }, 0) / times.length, p95: a[Math.floor(a.length * .95)], n: times.length };
       var el = $('epStat'); if (el) el.textContent = 'draw ' + __epStats.avg.toFixed(1) + ' ms avg, ' + __epStats.p95.toFixed(1) + ' ms p95'; }
   }
   function close() { running = false; cancelAnimationFrame(raf); if (ep) ep.shots.forEach(function (sh) { if (sh.audioEl) { try { sh.audioEl.pause(); } catch (e) {} } }); }
-  return { open: open, close: close, pick: pick, mute: toggleMute };
+  function frame(tt) { running = false; cancelAnimationFrame(raf); drawFrame(tt, true, 0); return cv.toDataURL('image/jpeg', 0.92); }
+  function info() { return ep ? { total: ep.total, shots: ep.shots.map(function (sh) { return { seconds: sh.seconds, audio: sh.audio ? sh.audio.file : null }; }) } : null; }
+  EP = { size: null, open: open, close: close, pick: pick, mute: toggleMute, frame: frame, info: info };
+  return EP;
 })();
