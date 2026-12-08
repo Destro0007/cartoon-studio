@@ -15,12 +15,18 @@
       '<label style="display:block;margin-top:8px">GitHub token (saved on this phone only)</label><input id="ad_t" type="password" style="width:100%;background:#111722;color:#fff;border:1px solid #345;border-radius:6px;padding:8px">' +
       '<div style="margin-top:6px;display:flex;gap:8px"><button id="ad_login" style="flex:1;padding:8px;background:#24292f;color:#fff;border:0;border-radius:6px">1. Connect GitHub</button><button id="ad_paste" style="flex:1;padding:8px;background:#345;color:#fff;border:0;border-radius:6px">2. Paste token</button></div>' +
       '<div style="margin-top:10px;display:flex;gap:8px"><button id="ad_go" style="flex:1;padding:10px;background:#8b7cff;color:#fff;border:0;border-radius:6px">Draw</button><button id="ad_x" style="padding:10px;background:#333;color:#fff;border:0;border-radius:6px">Close</button></div>' +
+      '<div style="margin-top:6px;display:flex;gap:8px"><button id="ad_batch" style="flex:1;padding:8px;background:#a63;color:#fff;border:0;border-radius:6px">Draw ALL lines (one shot per line)</button></div>' +
+      '<div style="margin-top:6px;display:flex;gap:8px"><button id="ad_pics" style="flex:1;padding:8px;background:#345;color:#fff;border:0;border-radius:6px">Add pictures (from OGAM / gallery)</button><button id="ad_probe" style="flex:1;padding:8px;background:#345;color:#fff;border:0;border-radius:6px">Test phone engine</button></div><input id="ad_f" type="file" accept="image/*" multiple hidden>' +
       '<div id="ad_s" style="margin-top:8px;color:#9ab"></div><div id="ad_o"></div>';
     box.appendChild(p); document.body.appendChild(box);
     const g = i => p.querySelector('#' + i);
     try { g('ad_t').value = localStorage.getItem('aidraw.tok') || ''; g('ad_p').value = localStorage.getItem('aidraw.p') || g('ad_p').value; g('ad_r').value = localStorage.getItem('aidraw.r') || ''; } catch (e) {}
     g('ad_x').onclick = () => { box.style.display = 'none'; };
     g('ad_go').onclick = () => go(g);
+    g('ad_pics').onclick = () => g('ad_f').click();
+    g('ad_f').onchange = async e => { try { await root.ToonLearn.auto(Array.from(e.target.files)); g('ad_s').textContent = 'Added ' + e.target.files.length + ' picture(s). Wide ones became scenes, others were learned as characters.'; } catch (x) { g('ad_s').textContent = 'Could not add: ' + x.message; } };
+    g('ad_probe').onclick = () => probe(g);
+    g('ad_batch').onclick = () => batch(g);
     g('ad_login').onclick = () => { g('ad_s').textContent = 'GitHub opens: sign in, tap Generate token, copy it, come back and tap Paste token.'; window.open('https://github.com/settings/personal-access-tokens/new?name=Cartoon+Studio+Draw&description=Cartoon+Studio+AI+Draw&expires_in=90&actions=write&metadata=read', '_blank'); };
     g('ad_paste').onclick = async () => { try { const t = (await navigator.clipboard.readText()).trim(); if (!/^(github_pat_|ghp_)/.test(t)) { g('ad_s').textContent = 'Clipboard has no GitHub token. Copy it from GitHub first.'; return; } g('ad_t').value = t; const r = await fetch('https://api.github.com/repos/' + REPO, { headers: { Authorization: 'Bearer ' + t } }); g('ad_s').textContent = r.ok ? 'Connected to GitHub. You can draw now.' : 'Token pasted, but GitHub says ' + r.status + ' for the repo. Pick the Cartoon Studio repo when generating it.'; } catch (e) { g('ad_s').textContent = 'Could not read clipboard. Long-press the token box and paste.'; } };
   }
@@ -49,6 +55,29 @@
         out.querySelector('#ad_bg').onclick = async () => { try { await root.ToonLearn.saveScene(b, name); st.textContent = 'Scene saved. Write "' + name + '" in a shot to use it.'; } catch (e) { st.textContent = 'Could not save scene: ' + e.message; } };
       } catch (e) {}
     }, 15000);
+  }
+  async function probe(g) {
+    const st = g('ad_s'); st.textContent = 'Looking for an AI engine running on this phone...'; const found = [];
+    for (const port of [8081, 8080, 8188, 7860, 5000, 11434, 1234, 8000]) {
+      try { const c = new AbortController(); setTimeout(() => c.abort(), 1500); const r = await fetch('http://127.0.0.1:' + port + '/', { signal: c.signal, mode: 'no-cors' }); found.push(port); } catch (e) {}
+    }
+    st.textContent = found.length ? 'Something answers on port(s) ' + found.join(', ') + '. Tell Claude these numbers.' : 'No engine found. Open OGAM or Local Dream first, then test again. If still nothing, use "Add pictures".';
+  }
+  async function batch(g) {
+    const tok = g('ad_t').value.trim(), lines = g('ad_p').value.split('\n').map(x => x.trim()).filter(Boolean), ref = g('ad_r').value.trim(), st = g('ad_s'), out = g('ad_o');
+    if (!tok || !lines.length) { st.textContent = 'Need a token and at least one line.'; return; }
+    const base = 'b' + Date.now().toString(36), names = []; out.innerHTML = ''; let sent = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const name = base + '_' + String(i + 1).padStart(2, '0');
+      try { const r = await fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/draw.yml/dispatches', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' }, body: JSON.stringify({ ref: 'master', inputs: { prompt: lines[i], name, ref, seed: String(10 + i) } }) }); if (r.status === 204) { names.push(name); sent++; } } catch (e) {}
+      st.textContent = 'Sent ' + sent + '/' + lines.length; await new Promise(r => setTimeout(r, 1500));
+    }
+    const got = {}, t0 = Date.now(); clearInterval(timer);
+    timer = setInterval(async () => {
+      if (Date.now() - t0 > 40 * 60000) { clearInterval(timer); return; }
+      for (const n of names) { if (got[n]) continue; try { const r = await fetch(RAW + n + '.png?x=' + Date.now(), { cache: 'no-store' }); if (!r.ok) continue; const b = await r.blob(); got[n] = 1; const u = URL.createObjectURL(b); const d = $('div'); d.style.cssText = 'margin-top:8px'; d.innerHTML = '<img src="' + u + '" style="width:100%;border-radius:8px"><button style="margin-top:4px;padding:6px;background:#2a6;color:#fff;border:0;border-radius:6px">Use as scene "' + n + '"</button>'; d.querySelector('button').onclick = async () => { try { await root.ToonLearn.saveScene(b, n); st.textContent = 'Scene "' + n + '" saved.'; } catch (e) {} }; out.appendChild(d); } catch (e) {} }
+      const k = Object.keys(got).length; st.textContent = 'Drawn ' + k + '/' + names.length + ' (frames appear as they finish; some may need a retry if GitHub was busy)'; if (k >= names.length) clearInterval(timer);
+    }, 20000);
   }
   function mount() {
     const b = $('button', { textContent: 'AI Draw' }); b.style.cssText = 'position:fixed;right:10px;bottom:70px;z-index:9999;padding:10px 14px;background:#8b7cff;color:#fff;border:0;border-radius:20px;font:13px sans-serif;box-shadow:0 2px 8px #0008';
