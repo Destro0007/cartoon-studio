@@ -55,3 +55,9 @@
 ## Character library (parts/library.json, 33 records)
 Each of the 34 uploaded sheets (Kaelthar appears twice) is now a code record: id, name, role, mood, signature trait, type, style, palette, hair colour+style, skin, eye, outfit, props, expressions. buildlib.js maps a record to AnimePartsLib portrait params and renders parts/lib/<id>.svg (22 humanoids with hair; armour, beast and creature characters have no portrait yet).
 Honest result: colour, hair colour/shape, skin, beard and scar carry over, but every face is the same template, so signatures (elf ears, tail, fur, crocodile hood, snakes) are NOT drawn. Next parts to add: ears (pointed/animal), tails, hair styles (braid, bun, dreads, bob), headwear, fur/scale skin, 3/4 and side heads.
+
+## Matching the sheets: what worked (Dec 8)
+- Hand-placing bezier coordinates by eye (3 tries on Elias Carter) never matched: wrong face proportions, generic mouth/hair.
+- Tracing the reference WORKS for flat/cel art: vector/trace2.py = bilateral smooth x2 + median -> Lab k-means (14-28 colours) -> clusters painted largest-first (no gaps) -> speckle removal -> Catmull-Rom beziers -> thin-ink layer (dark pixels minus thick blobs). Elias head at 22 colours is clearly the same character; Mira (flat anime) good.
+- Painterly/realistic sheets (Kael, Silas, bear, croc) trace speckled: need fewer colours + bigger smoothing, or are better made by the AI draw path.
+- All 33 sheets traced to vector/sheets/<id>.svg.gz (17 MB). A traced character = code that can be recoloured by remapping its palette entries.
