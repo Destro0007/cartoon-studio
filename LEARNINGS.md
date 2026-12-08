@@ -97,3 +97,6 @@ Lessons: (1) recolouring by colour alone leaks into similarly-coloured backgroun
 Cut-out puppet from one still: background removed by Lab distance to paper colour (cut.py), then layers legs (L/R, split at x=412), body (y<1180, feathered), head (y<345, feathered). Per-leg lift = shorten leg (scale y about hip) + 3.5 deg tilt; planted leg extends slightly; body bob 2x per step, sway, head counter-tilt/nod; scrolling lamp posts + hedges sell the motion. Cycle 1.3 s, 25 fps.
 Limits: front view legs cannot really swing, so it reads as a casual shuffle-walk; arms stay in pockets; thin seam between legs when they separate. Real walk needs side view drawings.
 Bug: premultiplied colour was multiplied by 255 twice -> white silhouette.
+
+## Walk v2: warp, don't cut
+Cutting a flat drawing into leg layers distorts it (hard seam, gap sliver, chopped edges, uneven leg thickness). Better: ONE image, one smooth displacement field (remap): foot lift = -lift * ((y-1050)/1050)^1.5 * 62px weighted by a smoothstep left/right mask; then one global affine for bob/sway/rotation. Premultiply alpha before remap, erode mask 2px to drop dashed trace halo.
