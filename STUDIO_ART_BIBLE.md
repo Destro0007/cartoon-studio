@@ -48,3 +48,14 @@ Free generation quality/consistency is weak; user-drawn character art remains th
 - Krita anime template: layer order bottom to top = layout paper, layout/background, key drafts, keys, inbetweening, colour; 24 fps full animation, 12 or 8 fps limited; 120-150 dpi is enough for digital-only.
 - Free legal references: Muybridge locomotion books (public domain, Project Gutenberg/Internet Archive) for walk/run timing; Blender Studio animation fundamentals (CC-BY); Toon Boom Harmony guides (free PDFs, copyrighted, read only).
 - Not used: pirated copies of commercial books (Animator's Survival Kit, Illusion of Life).
+
+## REALISTIC studio-level backgrounds (Gulzar: "real art, not kid art") - research 2026-12-08
+Target = Shinkai/Ghibli-grade painted realism, NOT the flat kid-style forest used in the first depth test.
+- Method studios use: paint over photo reference with strict lighting physics; colour-grade the photo first (more blue/cyan in shadows) to leave the "realistic" photo palette; then paint atmosphere, glow, haze at horizon, sky/cloud structure, rim light.
+- Sky sets the lighting for everything: sunset sky => orange tint on ground; shadows pick up blue sky bounce; far clouds = lower contrast, warmer/lighter, softer edges (atmospheric haze).
+- Light haze on edges between contrasting objects (buildings vs sky); wet reflections, window detail, bloom/lens flare, drifting light particles.
+- Characters stay clean cel; background carries detail; match character light to background light/colour.
+- Do not recreate scenes/characters from any film; use traits only (light, sky, haze, detail).
+- Automatable free steps in Actions (OpenCV/numpy): photo -> colour grade curves -> haze gradient at horizon -> bloom -> cloud/sky layer swap -> rim light -> then depth layers (bgtools/depthlayers.py).
+- Photo sources must be licensed (user's own photos best; Wikimedia/Unsplash/Pexels with licence recorded).
+- Generative route (GPU, quota-limited): SDXL/Illustrious anime checkpoint + anime-background detail LoRA (e.g. Anibgdet XL on Civitai), Flux anime-background LoRAs; check each licence (FLUX.1-dev is non-commercial).
