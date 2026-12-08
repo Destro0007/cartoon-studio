@@ -5,6 +5,9 @@ on:
       prompt: {description: "Describe the drawing", required: true, default: "1boy, spiky black hair, red hoodie, brown eyes, scar on cheek, anime style, detailed, standing in rain at night city"}
       ref: {description: "Reference picture name in text-to-drawing/refs (without .png), optional", required: false, default: ""}
       seed: {description: "Seed", required: false, default: "7"}
+      w: {description: "Width", required: false, default: "704"}
+      h: {description: "Height", required: false, default: "384"}
+      refscale: {description: "Reference strength 0-1", required: false, default: "0.6"}
       name: {description: "Output file name", required: true, default: "aryan1"}
 permissions: {contents: write}
 jobs:
@@ -16,6 +19,9 @@ jobs:
       NAME: ${{ inputs.name }}
       REF: ${{ inputs.ref }}
       SEED: ${{ inputs.seed }}
+      W: ${{ inputs.w }}
+      H: ${{ inputs.h }}
+      REFSCALE: ${{ inputs.refscale }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
