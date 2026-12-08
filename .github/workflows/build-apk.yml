@@ -41,10 +41,13 @@ jobs:
           mkdir -p android/app/src/main/res/mipmap-xxxhdpi
           mkdir -p android/gradle/wrapper
 
-          cp index.html studio3d.html studio3d.js luna3d.js luna3d2.js creature.js mocap.js modelrig.js manifest.webmanifest icon.svg service-worker.js toonmaker.js toonfx.js rigplayer.js multiplane.js studiohub.js studio-config.json rig.js clips.js artist.js artist2.js learn.js aidraw.js paint.js studio.js inspector.js sfx-library.js music-engine.js jszip.min.js \
+          cp index.html studio3d.html studio3d.js luna3d.js luna3d2.js creature.js mocap.js modelrig.js manifest.webmanifest icon.svg service-worker.js toonmaker.js toonfx.js rigplayer.js multiplane.js episodeplayer.js studiohub.js studio-config.json rig.js clips.js artist.js artist2.js learn.js aidraw.js paint.js studio.js inspector.js sfx-library.js music-engine.js jszip.min.js \
              android/app/src/main/assets/ 2>/dev/null || true
           python3 layers/make_index.py
           python3 backgrounds/make_index.py
+          python3 episodes/make_play.py
+          mkdir -p android/app/src/main/assets/episodes
+          cp episodes/index.json episodes/*.play.json android/app/src/main/assets/episodes/ 2>/dev/null || true
           mkdir -p android/app/src/main/assets/backgrounds
           cp backgrounds/index.json android/app/src/main/assets/backgrounds/
           for d in backgrounds/out/*/; do n=$(basename $d); [ -f $d/layers.json ] || continue; t=android/app/src/main/assets/backgrounds/out/$n; mkdir -p $t; cp $d/layer_*.png $d/layers.json $t/; done

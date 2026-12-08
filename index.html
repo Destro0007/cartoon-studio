@@ -123,6 +123,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
     <button class="btn-sec" onclick="goTo('page-upload')">📦 I have a ZIP (my own pictures or a saved cartoon)</button>
     <button class="btn-sec" style="border-color:#7c3aed44;color:#a78bfa" onclick="runBuiltinDemo()">▶ Test 30s Built-in Demo (no ZIP)</button>
     <button class="btn-sec" style="border-color:#a78bfa55;color:#c4b5fd" onclick="openHub()">🎬 Studio: log in with GitHub &amp; paste your story</button>
+    <button class="btn-sec" style="border-color:#a78bfa55;color:#c4b5fd" onclick="openEpisode()">▶ Episode preview</button>
     <button class="btn-sec" style="border-color:#f59e0b55;color:#fbbf24" onclick="openMultiplane()">🌇 Backgrounds: 2.5D parallax camera</button>
     <button class="btn-sec" style="border-color:#22c55e55;color:#4ade80" onclick="openRigs()">🕺 Character rigs: walk &amp; talk (studio layers)</button>
   </div>
@@ -215,6 +216,18 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
   </div>
 </div>
 
+<!-- PAGE: EPISODE PREVIEW -->
+<div class="page" id="page-ep">
+  <div style="padding:36px 16px 8px;width:100%;text-align:center"><div class="upload-title" style="font-size:20px">▶ Episode preview</div>
+  <div class="upload-sub" style="margin-top:4px">Background, camera and characters, shot by shot.</div></div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 12px 24px;width:100%">
+    <select id="epSel" onchange="EpisodePlayer.pick(this.value)" style="width:100%;max-width:420px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:10px"></select>
+    <canvas id="epCanvas" width="800" height="450" style="width:100%;max-width:640px;background:#000;border-radius:8px"></canvas>
+    <div id="epStat" style="font-size:12px;color:#94a3b8"></div><div id="epMsg" style="font-size:12px;color:#94a3b8;text-align:center"></div>
+    <button class="btn-sec" onclick="closeEpisode()">← Back</button>
+  </div>
+</div>
+
 <!-- PAGE: MULTIPLANE BACKGROUNDS -->
 <div class="page" id="page-mp">
   <div style="padding:36px 16px 8px;width:100%;text-align:center"><div class="upload-title" style="font-size:20px">🌇 Backgrounds</div>
@@ -273,6 +286,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
 <script src="rigplayer.js"></script>
 <script src="studiohub.js"></script>
 <script src="multiplane.js"></script>
+<script src="episodeplayer.js"></script>
 <script>
 'use strict';
 
@@ -287,6 +301,8 @@ function goTo(id) {
 }
 function openRigs() { goTo('page-rigs'); window.RigPlayer && RigPlayer.open(); }
 function openHub() { goTo('page-hub'); StudioHub.open(); }
+function openEpisode() { goTo('page-ep'); EpisodePlayer.open(); }
+function closeEpisode() { EpisodePlayer.close(); goTo('page-story'); }
 function openMultiplane() { goTo('page-mp'); Multiplane.open(); }
 function closeMultiplane() { Multiplane.close(); goTo('page-story'); }
 function closeRigs() { window.RigPlayer && RigPlayer.close(); goTo('page-story'); }

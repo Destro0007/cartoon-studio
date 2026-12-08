@@ -1,0 +1,61 @@
+// episodeplayer.js: plays an episode (episodes/<name>.play.json) = multiplane background + camera + rigged characters, shot by shot.
+// Characters without their own rig get a STAND-IN rig (labelled on screen). Reports draw time per frame.
+window.EpisodePlayer = (function () {
+  var cv, ctx, ep = null, rigs = {}, rigList = [], bgc = {}, raf = 0, t0 = 0, times = [], last = 0, OVER = 1.08, off, offc, running = false;
+  function $(i) { return document.getElementById(i); }
+  function msg(t) { var m = $('epMsg'); if (m) m.textContent = t; }
+  function xhr(u, cb) { var x = new XMLHttpRequest(); x.open('GET', u, true); x.onload = function () { try { cb(JSON.parse(x.responseText)); } catch (e) { cb(null); } }; x.onerror = function () { cb(null); }; x.send(); }
+  function img(u) { return new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = function () { r(null); }; i.src = u; }); }
+  function open() {
+    cv = $('epCanvas'); ctx = cv.getContext('2d'); off = document.createElement('canvas'); off.width = 640; off.height = 780; offc = off.getContext('2d');
+    xhr('episodes/index.json', function (j) {
+      var s = $('epSel'); s.innerHTML = '';
+      if (!j || !j.episodes.length) { msg('No episodes yet. Approve a shot list first.'); return; }
+      j.episodes.forEach(function (e) { var o = document.createElement('option'); o.value = e.play; o.textContent = e.name; s.appendChild(o); });
+      xhr('layers/index.json', function (L) { rigList = (L || []).map(function (x) { return x.name; }); pick(j.episodes[0].play); });
+    });
+  }
+  function rigFor(name) { // own rig by name, else stand-in by order
+    var key = name.toLowerCase().replace(/[^a-z]+/g, '_');
+    for (var i = 0; i < rigList.length; i++) if (rigList[i].indexOf(key) === 0) return { n: rigList[i], stand: false };
+    var h = (rigFor.cnt = (rigFor.cnt || 0) + 1);
+    return rigList.length ? { n: rigList[h % rigList.length], stand: true } : null;
+  }
+  async function pick(play) {
+    cancelAnimationFrame(raf); running = false; msg('Loading episode…');
+    var e = await new Promise(function (r) { xhr(play, r); }); if (!e) { msg('Could not read the episode.'); return; }
+    var need = {}, bgs = {};
+    e.shots.forEach(function (s) { s.characters.forEach(function (c) { c.rig = rigFor(c.name); if (c.rig) need[c.rig.n] = 1; }); if (s.background && s.background.dir) bgs[s.background.dir] = 1; });
+    for (var n in need) if (!rigs[n]) { try { rigs[n] = await RigPlayer.load(n, 380); } catch (er) { msg('Rig failed: ' + n); } }
+    for (var d in bgs) if (!bgc[d]) { var m = await new Promise(function (r) { xhr(d + '/layers.json', r); }); if (!m) continue;
+      var ims = await Promise.all(m.layers.map(function (f) { return img(d + '/' + f); })), W = Math.min(m.w, 960), H = Math.round(W * m.h / m.w);
+      bgc[d] = { W: W, H: H, par: m.parallax, ims: ims.map(function (im) { var c = document.createElement('canvas'); c.width = Math.round(W * OVER); c.height = Math.round(H * OVER); if (im) c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c; }) }; }
+    cv.width = 800; cv.height = 450; ep = e; ep.total = e.shots.reduce(function (a, s) { return a + s.seconds; }, 0); times = [];
+    var st = e.shots.filter(function (s) { return s.characters.some(function (c) { return c.rig && c.rig.stand; }); }).length; msg(st ? 'Stand-in rigs are used for characters that have no rig yet.' : '');
+    t0 = performance.now(); running = true; raf = requestAnimationFrame(loop);
+  }
+  function loop(now) {
+    if (!running) return; raf = requestAnimationFrame(loop);
+    var s0 = performance.now(), t = ((now - t0) / 1000) % ep.total, acc = 0, sh = ep.shots[0], lt = t;
+    for (var i = 0; i < ep.shots.length; i++) { if (t < acc + ep.shots[i].seconds) { sh = ep.shots[i]; lt = t - acc; break; } acc += ep.shots[i].seconds; }
+    var W = cv.width, H = cv.height, p = lt / sh.seconds, e = 0.5 - 0.5 * Math.cos(Math.PI * p), cam = sh.camera || {}, bg = sh.background && bgc[sh.background.dir];
+    ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H);
+    var dx = 0, zoom = 0; if (cam.move === 'push') zoom = (cam.zoom || 0.06) * e; else dx = (e - 0.5) * 2 * (cam.travel || 0.03) * W;
+    if (bg) for (var j = 0; j < bg.ims.length; j++) { var im = bg.ims[j], pr = bg.par[j], z = (1 + zoom * (0.3 + pr)) * (W / bg.W), w = im.width * z, h = im.height * z; ctx.drawImage(im, (W - w) / 2 - dx * pr, (H - h) / 2, w, h); }
+    var n = sh.characters.length;
+    sh.characters.forEach(function (c, k) {
+      var R = c.rig && rigs[c.rig.n]; if (!R) return;
+      var cc = c._cv || (c._cv = document.createElement('canvas')); if (!c._ctx) { cc.width = 400; cc.height = 470; c._ctx = cc.getContext('2d'); c._pose = -1; }
+      var pose = Math.floor(lt * 12.5); if (pose !== c._pose) { c._pose = pose; RigPlayer.draw(R, c._ctx, 400, 470, pose / 12.5, c.mode === 'walk' ? 'walk' : 'talk', 'X', { noBg: true, x: 200 }); }
+      var ch = H * 0.78, cw = ch * 400 / 470, x = W * (k + 1) / (n + 1) - cw / 2 - dx * 1.2;
+      ctx.drawImage(cc, x, H - ch - H * 0.02, cw, ch);
+      if (c.rig.stand) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x + cw / 2 - 60, H - 22, 120, 16); ctx.fillStyle = '#fbbf24'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(c.name + ' (stand-in)', x + cw / 2, H - 10); }
+    });
+    ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(0, 0, W, 22); ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('Shot ' + sh.n + ': ' + sh.action, 8, 15);
+    var ft = performance.now() - s0; times.push(ft); if (times.length > 120) times.shift();
+    if (now - last > 500) { last = now; var a = times.slice().sort(function (x, y) { return x - y; }); window.__epStats = { avg: times.reduce(function (x, y) { return x + y; }, 0) / times.length, p95: a[Math.floor(a.length * .95)], n: times.length };
+      var el = $('epStat'); if (el) el.textContent = 'draw ' + __epStats.avg.toFixed(1) + ' ms avg, ' + __epStats.p95.toFixed(1) + ' ms p95'; }
+  }
+  function close() { running = false; cancelAnimationFrame(raf); }
+  return { open: open, close: close, pick: pick };
+})();

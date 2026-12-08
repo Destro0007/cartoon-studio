@@ -1,0 +1,69 @@
+{
+ "episode": "test_the_mark",
+ "shots": [
+  {
+   "n": 1,
+   "seconds": 4,
+   "action": "Aryan finds a glowing mark on his hand",
+   "dialogue": "",
+   "camera": {
+    "move": "push",
+    "multiplane": true,
+    "start": 0,
+    "end": 192000,
+    "ease": "inout",
+    "travel": 0.012,
+    "zoom": 0.06,
+    "note": "slow push-in"
+   },
+   "background": {
+    "requested": "rooftop at dusk",
+    "matched": "real_colombo_dusk",
+    "match_score": 1.1,
+    "dir": "backgrounds/out/real_colombo_dusk"
+   },
+   "characters": [
+    {
+     "name": "Aryan",
+     "mode": "idle_breathe"
+    },
+    {
+     "name": "Raghav",
+     "mode": "idle_breathe"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "seconds": 4,
+   "action": "Raghav sees it and challenges him",
+   "dialogue": "",
+   "camera": {
+    "move": "push",
+    "multiplane": true,
+    "start": 0,
+    "end": 192000,
+    "ease": "inout",
+    "travel": 0.012,
+    "zoom": 0.06,
+    "note": "slow push-in"
+   },
+   "background": {
+    "requested": "rooftop at dusk",
+    "matched": "real_colombo_dusk",
+    "match_score": 1.1,
+    "dir": "backgrounds/out/real_colombo_dusk"
+   },
+   "characters": [
+    {
+     "name": "Aryan",
+     "mode": "idle_breathe"
+    },
+    {
+     "name": "Raghav",
+     "mode": "idle_breathe"
+    }
+   ]
+  }
+ ]
+}

@@ -22,6 +22,7 @@ jobs:
             python3 agents/orchestrator.py $f
             python3 agents/runner.py episodes/$n.queue.json $f
           done
+          python3 episodes/make_play.py
       - name: Commit results
         run: |
           git config user.name studio-runner; git config user.email runner@users.noreply.github.com

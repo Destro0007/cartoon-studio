@@ -35,13 +35,13 @@
   }
 
   /* ---------- loading and rig set-up ---------- */
-  RP.load = async function (name) {
+  RP.load = async function (name, targetH) {
     const base = 'layers/out/' + name + '/';
     const meta = await xhrJSON(base + 'layers.json');
     const imgs = await Promise.all(meta.layers.map(l => loadImg(base + 'layers/' + l.file)));
     let ux0 = 1e9, uy0 = 1e9, ux1 = -1e9, uy1 = -1e9;
     meta.layers.forEach(l => { ux0 = Math.min(ux0, l.bbox[0]); uy0 = Math.min(uy0, l.bbox[1]); ux1 = Math.max(ux1, l.bbox[2]); uy1 = Math.max(uy1, l.bbox[3]); });
-    const m = 30, cx0 = Math.max(0, ux0 - m), cy0 = Math.max(0, uy0 - m), s = Math.min(1, TARGET_H / (uy1 - uy0));
+    const m = 30, cx0 = Math.max(0, ux0 - m), cy0 = Math.max(0, uy0 - m), s = Math.min(1, (targetH || TARGET_H) / (uy1 - uy0));
     const R = { name, s, layers: [], FH: (uy1 - uy0) * s, FX: ((ux0 + ux1) / 2 - cx0) * s, top: (uy0 - cy0) * s, bottom: (uy1 - cy0) * s, arm: null, low: [] };
     meta.layers.forEach((l, i) => {
       const x0 = (l.bbox[0] - cx0) * s, y0 = (l.bbox[1] - cy0) * s, w = Math.max(1, Math.round((l.bbox[2] - l.bbox[0]) * s)), h = Math.max(1, Math.round((l.bbox[3] - l.bbox[1]) * s));
@@ -184,13 +184,15 @@
   function cueAt(cues, t) { let lo = 0, hi = cues.length - 1, r = null; while (lo <= hi) { const m = (lo + hi) >> 1; if (cues[m].start <= t) { r = cues[m]; lo = m + 1; } else hi = m - 1; } return r && t <= r.end + 1e-6 ? r.value : 'X'; }
 
   /* ---------- drawing ---------- */
-  RP.draw = function (R, ctx, cw, ch, t, mode, mouthCode) {
+  RP.draw = function (R, ctx, cw, ch, t, mode, mouthCode, opts) {
+    const O = opts || {};
     const walking = mode === 'walk', ph = 2 * Math.PI * t / 1.4, FH = R.FH, GY = ch - 50;
-    const V = [1, 0, 0, 1, cw / 2 - R.FX, GY - R.bottom];
+    const V = [1, 0, 0, 1, (O.x != null ? O.x : cw / 2) - R.FX, GY - R.bottom];
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (O.noBg) ctx.clearRect(0, 0, cw, ch); else {
     const g = ctx.createLinearGradient(0, 0, 0, ch); g.addColorStop(0, '#bed7eb'); g.addColorStop(1, '#e1eefa'); ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch);
     ctx.fillStyle = '#879690'; ctx.fillRect(0, GY - 6, cw, ch);
-    if (walking) { const off = (t * 160) % 320; ctx.fillStyle = '#5a5550'; for (let k = -1; k < 4; k++) { const x = k * 320 - off; ctx.fillRect(x, GY - .8 * R.FH * .55, 8, .8 * R.FH * .55 - 6); ctx.fillStyle = '#46423e'; ctx.fillRect(x - 18, GY - .8 * R.FH * .55 - 14, 44, 14); ctx.fillStyle = '#5a5550'; } }
+    if (walking) { const off = (t * 160) % 320; ctx.fillStyle = '#5a5550'; for (let k = -1; k < 4; k++) { const x = k * 320 - off; ctx.fillRect(x, GY - .8 * R.FH * .55, 8, .8 * R.FH * .55 - 6); ctx.fillStyle = '#46423e'; ctx.fillRect(x - 18, GY - .8 * R.FH * .55 - 14, 44, 14); ctx.fillStyle = '#5a5550'; } } }
     let G, hrot, hdy, hair, blink = 1, op = 0;
     if (walking) {
       const bob = -.0034 * FH * Math.abs(Math.sin(ph)) * 1.4, sway = .0095 * FH * Math.sin(ph), rot = 1.3 * Math.sin(ph + .4);

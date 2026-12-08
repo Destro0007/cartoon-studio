@@ -1,0 +1,8 @@
+{
+ "episodes": [
+  {
+   "name": "test_the_mark",
+   "play": "episodes/test_the_mark.play.json"
+  }
+ ]
+}
