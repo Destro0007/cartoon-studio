@@ -46,7 +46,7 @@ def draw_eye(img,cx,cy,w,h,tilt,iris_bgr,o=1.0,look=0.0,lash_w=3.6,angry=0.0,hap
     roi=img[y0:y0+PH,x0:x0+PW].astype(np.float32); img[y0:y0+PH,x0:x0+PW]=(roi*(1-a)+P[...,:3]*a).astype(np.uint8)
     return img
 def eye_cover_mask(cx,cy,w):
-    m=np.zeros((H,W),np.float32); cv2.ellipse(m,(int(cx),int(cy)),(int(w*0.62),int(w*0.36)),0,0,360,1,-1); return cv2.GaussianBlur(m,(0,0),2)
+    m=np.zeros((H,W),np.float32); cv2.ellipse(m,(int(cx),int(cy)),(int(w*0.6),int(w*0.27)),0,0,360,1,-1); return cv2.GaussianBlur(m,(0,0),2)
 L_EYE=(260,267,66,-18); R_EYE=(407,236,68,-8)   # cx,cy,w,tilt (left eye rises toward inner/right)
 def mouth_cover_mask():
     m=np.zeros((H,W),np.uint8); cv2.fillPoly(m,[np.array([[276,326],[340,318],[444,314],[456,350],[432,404],[360,420],[298,404],[278,366]])],255); return m.astype(np.float32)/255

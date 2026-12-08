@@ -2,12 +2,13 @@ import numpy as np, cv2, math
 import var, var3
 from var import H, W
 INK=(18,26,42,255); LIPU=(100,122,205,255); LIPL=(92,112,196,255); IN=(40,40,90,255); TEETH=(248,250,255,255); TONG=(120,118,205,255)
-SS=4; CX,CY=361,358; TILT=-9.0
+SS=4; CX,CY=361,358; TILT=-9.0; MS=1.0
 def T(pts):
     a=math.radians(TILT); c,s=math.cos(a),math.sin(a)
-    return np.array([[ (CX+u*c-v*s)*SS, (CY+u*s+v*c)*SS ] for u,v in pts],np.int32)
+    return np.array([[ (CX+(u*c-v*s)*MS)*SS, (CY+(u*s+v*c)*MS)*SS ] for u,v in pts],np.int32)
 def curve(f,a=-1,b=1,n=60): return [(x*1.0, f(x)) for x in np.linspace(a,b,n)]
 def mouth4(img,kind):
+    global MS
     # img already has the mouth area inpainted. draw on a supersampled RGBA layer of the whole image region
     x0,y0,x1,y1=250,290,480,440
     L=np.zeros((H*SS,W*SS,4),np.uint8) if False else np.zeros(((y1-y0)*SS,(x1-x0)*SS,4),np.uint8)
@@ -49,7 +50,10 @@ def mouth4(img,kind):
         poly([(34*x, 30-6*(1-x*x)*0+ 12*(1-x*x)) for x in t]+[(34*x,24+4*abs(x)) for x in t][::-1],TONG)
         line(up+lo[::-1]+[up[0]],INK,3.8)
         for k in (-18,0,18): line([(k,-4),(k,3)],(190,190,200,255),1.2)
+    global MS
+    MS=1.0
     if kind=='angry':
+        MS=1.3
         up=[(46*x, -8+8*x*x-6*(1-x*x)**0.5*0+2*(1-x*x)) for x in t]; lo=[(46*x, 2+10*x*x+16*(1-x*x)**0.8) for x in t]
         poly(up+lo[::-1],IN)
         poly([(44*x,-6+8*x*x+1) for x in t]+[(44*x, 3+9*x*x+3*(1-x*x)) for x in t][::-1],TEETH)
