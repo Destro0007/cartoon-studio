@@ -29,8 +29,8 @@ try:
     out = ask(); out["by"] = "github-models"
 except Exception as e:
     print("model failed:", e)
-    names = [c["name"] for c in brief.get("characters", [])]
-    out = {"by": "rules", "shots": [{"n": i + 1, "characters": names[:2], "action": a.strip(), "camera": brief.get("camera", ""), "background": brief.get("background", ""), "dialogue": "", "seconds": 4}
-           for i, a in enumerate([x for x in brief.get("story", "").replace("\n", " ").split(".") if x.strip()])]}
+    sys.path.insert(0, os.path.dirname(__file__)); from rules_director import plan
+    out = {"by": "rules", "shots": plan(brief)}
+    if not out["shots"]: out["shots"] = [{"n": 1, "characters": [c["name"] for c in brief.get("characters", [])][:2], "action": brief.get("story", ""), "camera": brief.get("camera", ""), "background": brief.get("background", ""), "dialogue": "", "seconds": 4}]
 dst = src.replace("briefs/", "episodes/").replace(".json", ".shots.json")
 os.makedirs(os.path.dirname(dst), exist_ok=True); json.dump(out, open(dst, "w"), indent=1); print("wrote", dst, len(out.get("shots", [])), "shots via", out["by"])
