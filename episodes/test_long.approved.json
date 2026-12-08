@@ -1,0 +1,91 @@
+{
+ "by": "rules",
+ "shots": [
+  {
+   "characters": [
+    "Aryan"
+   ],
+   "action": "Aryan walks onto the rooftop at dusk",
+   "camera": "slow truck",
+   "background": "rooftop at dusk",
+   "dialogue": "",
+   "speaker": null,
+   "seconds": 4,
+   "n": 1
+  },
+  {
+   "characters": [
+    "Aryan"
+   ],
+   "action": "He finds a glowing mark on his hand",
+   "camera": "slow push-in",
+   "background": "rooftop at dusk",
+   "dialogue": "",
+   "speaker": null,
+   "seconds": 5,
+   "n": 2
+  },
+  {
+   "characters": [
+    "Raghav",
+    "Aryan"
+   ],
+   "action": "Raghav sees it and challenges him",
+   "camera": "push-in close-up",
+   "background": "rooftop at dusk",
+   "dialogue": "",
+   "speaker": null,
+   "seconds": 4,
+   "n": 3
+  },
+  {
+   "characters": [
+    "Raghav"
+   ],
+   "action": "Raghav says",
+   "camera": "slow push-in, over-the-shoulder",
+   "background": "rooftop at dusk",
+   "dialogue": "That mark is mine,",
+   "speaker": "Raghav",
+   "seconds": 4,
+   "n": 4
+  },
+  {
+   "characters": [
+    "Dev"
+   ],
+   "action": "Dev runs up the stairs and shouts",
+   "camera": "slow push-in, over-the-shoulder",
+   "background": "rooftop at dusk",
+   "dialogue": "Stop!",
+   "speaker": "Dev",
+   "seconds": 5,
+   "n": 5
+  },
+  {
+   "characters": [],
+   "action": "The scene moves to the temple courtyard at night",
+   "camera": "wide establishing, slow drift",
+   "background": "temple courtyard at night",
+   "dialogue": "",
+   "speaker": null,
+   "seconds": 3,
+   "n": 6
+  },
+  {
+   "characters": [
+    "Aryan",
+    "Kabir",
+    "Grandmaster"
+   ],
+   "action": "Kabir and Aryan fight while the Grandmaster watches",
+   "camera": "fast drift, handheld",
+   "background": "temple courtyard at night",
+   "dialogue": "",
+   "speaker": null,
+   "seconds": 5,
+   "n": 7
+  }
+ ],
+ "approved_by": "test"
+}
