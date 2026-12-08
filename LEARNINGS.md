@@ -26,3 +26,11 @@
 ## Code-driven character rules (user's direction)
 - Same eye design for everyone; characters differ by colour, shape, hair, outfit, scars, glasses etc. (parameters in AnimeParts.CAST).
 - Fighter sheet test (parts/fighter_sheet.png vs parts/fighter_reference.png): design elements reproduced (headband, vest + trim, belt, wraps, pants, boots, 5 expressions, palette); quality, proportions and shading are well below the reference; side/back views not done.
+
+## Learned from the three vector character kits (woman with braid, businessman, young man; Adobe Illustrator EPS)
+- EPS from Illustrator hides its vector paths in an ASCII85 + zlib block (%AI9_DataStream). vector/ai2svg.py decodes it and converts AI path operators (m l c v y h f s b n, Xa colours) to SVG. All three kits re-render EXACTLY from code (369 / 417 / 518 paths). Ghostscript is not installed; this decoder replaces it.
+- A professional "character constructor" kit is: one big hero figure + 6-14 head expressions (smile, open smile, shock O-mouth, sad, kiss/neutral, face mask) + side-view heads + 5-6 arm poses (wave, point, crossed, open hand, etc.) + 14 hand shapes + leg poses (walk, run, kick) + views (front, 3/4, side, back, sitting). Parts are separate shapes so they can be swapped and rotated.
+- Style numbers measured: 18-23 flat fill colours per character, ZERO outlines (pure filled shapes), about 8 bezier segments per path, more than half of all paths are exact repeats of another path (hair, hands, shoes reused across views). Skin has a 2nd darker tone for shadows (e.g. #fecbc6 + #f5a59d); hair has one flat colour; clothes use 1 base + 1 darker fold colour.
+- Faces are tiny: eyes are two small dark ovals, one nose mark, a mouth path per expression; expression changes only mouth/brow paths, head shape stays identical.
+- Quality here comes from clean simple shapes and consistent parts, not from detail. This confirms the part-swap puppet approach for movement (swap arm/leg/head parts, rotate around joints).
+- Pixel-tracing the user's cel-shaded fighter sheet (28 colours) gave mean error 10/255 but broken faces and ragged outlines: vectorize.py is not good enough for fine line art; true vector source (like these EPS) is lossless.
