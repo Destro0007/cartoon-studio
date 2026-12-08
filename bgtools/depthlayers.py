@@ -22,9 +22,8 @@ for j in range(N):
     if not own.any():
         Image.fromarray(np.zeros((H, W, 4), np.uint8)).save(f"{out}/layer_{j}.png"); layers.append(f"layer_{j}.png"); continue
     ring = cv2.dilate(own, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * K + 1, 2 * K + 1)))
-    miss = ((own == 0) & (ring > 0)).astype(np.uint8) * 255              # hidden pixels within K px: fill from this layer's own pixels only
-    src = img.copy(); src[own == 0] = 0
-    rgb = cv2.inpaint(src, miss, 6, cv2.INPAINT_TELEA)
+    miss = (own == 0).astype(np.uint8) * 255   # fill every non-layer pixel from this layer's own pixels only; alpha below keeps just the K px ring
+    rgb = cv2.inpaint(img, miss, 6, cv2.INPAINT_TELEA)
     alpha = cv2.GaussianBlur(ring, (0, 0), 2.0)
     Image.fromarray(np.dstack([rgb, alpha])).save(f"{out}/layer_{j}.png"); layers.append(f"layer_{j}.png")
 fac = [round(0.15 + 0.85 * j / (N - 1), 3) for j in range(N)]  # parallax factor: far moves little, near moves most
