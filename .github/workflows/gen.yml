@@ -5,6 +5,7 @@ on:
       name: {description: "File name, e.g. aryan", required: true, default: "aryan"}
       prompt: {description: "Character description", required: true, default: "young man, spiky black hair, red hoodie, black pants, boots"}
       seed: {description: "Seed", required: false, default: "7"}
+      run_layers: {description: "Also run layers + walk (1/0)", required: false, default: "1"}
 permissions: {contents: write, actions: write}
 jobs:
   gen:
@@ -27,4 +28,4 @@ jobs:
           git add layers/in
           git commit -m "generated character ${{ inputs.name }}" || exit 0
           for i in 1 2 3 4 5 6; do git pull --rebase -q && git push -q && break; sleep $((RANDOM % 10 + 3)); done
-          gh workflow run layers.yml --ref master
+          if [ "${{ inputs.run_layers }}" = "1" ]; then gh workflow run layers.yml --ref master; fi
