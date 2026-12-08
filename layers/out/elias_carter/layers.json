@@ -1,82 +1,82 @@
 {
  "canvas": [
-  768,
-  768
+  1280,
+  1280
  ],
  "layers": [
   {
    "z": 0,
-   "name": "back hair",
-   "file": "00_back_hair.png",
+   "name": "footwear",
+   "file": "00_footwear.png",
    "bbox": [
-    352,
-    0,
-    446,
-    95
+    511,
+    1095,
+    756,
+    1280
    ],
    "size": [
-    768,
-    768
+    1280,
+    1280
    ]
   },
   {
    "z": 1,
-   "name": "footwear",
-   "file": "01_footwear.png",
+   "name": "handwear",
+   "file": "01_handwear.png",
    "bbox": [
-    307,
-    657,
-    454,
-    768
+    423,
+    233,
+    823,
+    677
    ],
    "size": [
-    768,
-    768
+    1280,
+    1280
    ]
   },
   {
    "z": 2,
-   "name": "handwear",
-   "file": "02_handwear.png",
+   "name": "neck",
+   "file": "02_neck.png",
    "bbox": [
-    254,
-    139,
-    494,
-    392
+    589,
+    99,
+    694,
+    246
    ],
    "size": [
-    768,
-    768
+    1280,
+    1280
    ]
   },
   {
    "z": 3,
-   "name": "bottomwear",
-   "file": "03_bottomwear.png",
+   "name": "legwear",
+   "file": "03_legwear.png",
    "bbox": [
-    287,
-    335,
-    475,
-    719
+    479,
+    547,
+    791,
+    1196
    ],
    "size": [
-    768,
-    768
+    1280,
+    1280
    ]
   },
   {
    "z": 4,
-   "name": "neck",
-   "file": "04_neck.png",
+   "name": "back hair",
+   "file": "04_back_hair.png",
    "bbox": [
-    353,
-    57,
-    418,
-    148
+    588,
+    0,
+    744,
+    164
    ],
    "size": [
-    768,
-    768
+    1280,
+    1280
    ]
   },
   {
@@ -84,14 +84,14 @@
    "name": "topwear",
    "file": "05_topwear.png",
    "bbox": [
-    280,
-    116,
-    472,
-    359
+    462,
+    194,
+    787,
+    598
    ],
    "size": [
-    768,
-    768
+    1280,
+    1280
    ]
   },
   {
@@ -99,14 +99,14 @@
    "name": "ears",
    "file": "06_ears.png",
    "bbox": [
-    352,
-    49,
-    429,
-    88
+    588,
+    82,
+    717,
+    146
    ],
    "size": [
-    768,
-    768
+    1280,
+    1280
    ]
   },
   {
@@ -114,44 +114,44 @@
    "name": "face",
    "file": "07_face.png",
    "bbox": [
-    362,
-    26,
-    427,
-    108
+    605,
+    37,
+    714,
+    179
    ],
    "size": [
-    768,
-    768
+    1280,
+    1280
    ]
   },
   {
    "z": 8,
-   "name": "mouth",
-   "file": "08_mouth.png",
+   "name": "nose",
+   "file": "08_nose.png",
    "bbox": [
-    378,
-    80,
-    404,
-    92
+    653,
+    98,
+    674,
+    133
    ],
    "size": [
-    768,
-    768
+    1280,
+    1280
    ]
   },
   {
    "z": 9,
-   "name": "nose",
-   "file": "09_nose.png",
+   "name": "mouth",
+   "file": "09_mouth.png",
    "bbox": [
-    391,
-    59,
-    403,
-    80
+    633,
+    135,
+    674,
+    154
    ],
    "size": [
-    768,
-    768
+    1280,
+    1280
    ]
   },
   {
@@ -159,14 +159,14 @@
    "name": "eyelash",
    "file": "10_eyelash.png",
    "bbox": [
-    374,
-    49,
-    421,
-    67
+    624,
+    82,
+    703,
+    111
    ],
    "size": [
-    768,
-    768
+    1280,
+    1280
    ]
   },
   {
@@ -174,44 +174,44 @@
    "name": "eyewhite",
    "file": "11_eyewhite.png",
    "bbox": [
-    376,
-    51,
-    420,
-    66
+    627,
+    85,
+    701,
+    110
    ],
    "size": [
-    768,
-    768
+    1280,
+    1280
    ]
   },
   {
    "z": 12,
-   "name": "eyebrow",
-   "file": "12_eyebrow.png",
+   "name": "irides",
+   "file": "12_irides.png",
    "bbox": [
-    372,
-    42,
-    425,
-    60
+    634,
+    86,
+    694,
+    109
    ],
    "size": [
-    768,
-    768
+    1280,
+    1280
    ]
   },
   {
    "z": 13,
-   "name": "irides",
-   "file": "13_irides.png",
+   "name": "eyebrow",
+   "file": "13_eyebrow.png",
    "bbox": [
-    379,
-    51,
-    416,
-    65
+    622,
+    71,
+    710,
+    101
    ],
    "size": [
-    768,
-    768
+    1280,
+    1280
    ]
   },
   {
@@ -219,14 +219,14 @@
    "name": "front hair",
    "file": "14_front_hair.png",
    "bbox": [
-    362,
-    2,
-    436,
-    70
+    603,
+    10,
+    727,
+    120
    ],
    "size": [
-    768,
-    768
+    1280,
+    1280
    ]
   }
  ]
