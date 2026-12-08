@@ -68,3 +68,6 @@ Honest result: colour, hair colour/shape, skin, beard and scar carry over, but e
 - Outfit changes touch ONLY the body below the chin, x656-2860, y1130-4113 (about 31-32% of pixels): 3 outfit layers (clothed, lingerie, undressed). Face box and outfit box do not overlap.
 - So the production format is: 1 base body per pose x N outfit layers x N face patches, composited. 6 faces x 3 outfits = 18 combinations from 9 stored layers. This is exactly the structure our ZIP animator needs (shared body, swappable mouth/face), and talking = alternate neutral and talking patches.
 - Action: store each character as base.png + outfits/<name>.png (below-chin) + faces/<state>.png (face box with coordinates), and composite at render time. For talking, use 2-3 mouth patches.
+
+## Cloth motion on a still (Agatha test)
+Skirt mask from colour (red hue + saturation, closed, largest contour), blurred weight x ramp from waist (0) to hem (1). Per frame: horizontal wave dx = 7px*ramp*(sin(t/1.8s - y/55) + .35 sin(t/.9s - y/28)), small vertical ripple, +/-3% hem flare, remap with cv2.remap. Face patches composited first, so mouth/expressions and cloth move independently. Limits: only works where the cloth is colour-separable; hair strands and sleeves over the body need their own layers to move without warping the body.
