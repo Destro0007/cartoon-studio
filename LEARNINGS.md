@@ -117,3 +117,10 @@ Before ANY new generation/animation task: search the internet for the current be
 3) rig: StretchyStudio (browser auto-rig of the PSD), Anime2.5DRig (blink, lip-sync, hair physics), or Live2D.
 4) turnaround: FLUX/SDXL + character LoRA or Kontext multi-view in ComfyUI.
 Sandbox cannot reach huggingface (proxy 403) and has no GPU, so model steps run in colab/see_through_layers.ipynb (untested here).
+
+## AUTOMATIC studio pipeline WORKS (Dec 2026)
+Push an image to layers/in/ -> .github/workflows/layers.yml calls the free hosted See-through Space (24yearsold/see-through-demo, gradio_client, no key) -> layers/out/<name>/ gets the PSD, 15 RGBA layers (back hair, footwear, handwear, bottomwear, neck, topwear, ears, face, mouth, nose, eyelash, eyewhite, eyebrow, irides, front hair) + layers.json -> layers/walk.py rigs them into <name>_walk.mp4 automatically.
+Space limits: output canvas is square-padded (768 default; 1280 worked), so a tall full-body figure only uses a narrow strip.
+Rig tricks: pants+shoes = one smooth flow warp (foot lift); head group rotates about the neck bottom, hair lags; blink by squashing eyewhite/irides/eyelash; arm layer swings slightly.
+Layer gaps to patch automatically: V-neck notch (fill skin colour under shirt from closing-minus-original), grey sleeve patch (lighten low-saturation grey in arm layer toward shirt mean).
+Not yet: both arms are ONE layer and both legs ONE layer (use lr=1 split option for arms/eyes/ears), side/back views need extra input images.

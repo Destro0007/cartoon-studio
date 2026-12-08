@@ -21,8 +21,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: pip install gradio_client psd-tools pillow
+      - run: pip install gradio_client psd-tools pillow opencv-python-headless numpy
       - run: python layers/run.py
+      - run: |
+          for d in layers/out/*/; do n=$(basename $d); if [ -f $d/layers.json ] && { [ ! -f $d/${n}_walk.mp4 ] || [ "$FORCE" = "1" ]; }; then python layers/walk.py $n 6; fi; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: layers, path: layers/out/}
