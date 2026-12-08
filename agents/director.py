@@ -6,9 +6,18 @@ rules = open("STUDIO_STANDARDS.md").read()[:3000] if os.path.exists("STUDIO_STAN
 prompt = ("You are the Director of an anime studio. From the brief make a shot list as JSON only: "
   '{"shots":[{"n":1,"characters":["name"],"action":"","camera":"","background":"","dialogue":"","seconds":4}]}. '
   "Use only the given characters. Keep each shot under 8 seconds. Studio rules:\n" + rules + "\nBRIEF:\n" + brief.get("raw", json.dumps(brief)))
+ENDPOINTS = [("https://models.github.ai/inference/chat/completions", "openai/gpt-4.1-mini"), ("https://models.inference.ai.azure.com/chat/completions", "gpt-4o-mini")]
 def ask():
-    req = urllib.request.Request("https://models.github.ai/inference/chat/completions",
-        data=json.dumps({"model": "openai/gpt-4.1-mini", "messages": [{"role": "user", "content": prompt}]}).encode(),
+    last = None
+    for url, model in ENDPOINTS:
+        try:
+            return ask1(url, model)
+        except Exception as e:
+            print("endpoint failed:", url, e); last = e
+    raise last
+def ask1(url, model):
+    req = urllib.request.Request(url,
+        data=json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}]}).encode(),
         headers={"Authorization": "Bearer " + os.environ["GITHUB_TOKEN"], "Content-Type": "application/json", "Accept": "application/vnd.github+json"})
     resp = urllib.request.urlopen(req, timeout=90); body = resp.read()
     print("http", resp.status, "body:", body[:300])
