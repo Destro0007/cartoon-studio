@@ -1,0 +1,33 @@
+name: Layers (character image -> studio layers, automatic)
+on:
+  push:
+    paths: ['layers/in/**']
+  workflow_dispatch:
+    inputs:
+      force: {description: "Redo existing outputs (1)", required: false, default: "0"}
+      res: {description: "Resolution 768-1280 (768 = free GPU tier)", required: false, default: "768"}
+      lr: {description: "Split arms/eyes/ears left-right (1)", required: false, default: "0"}
+permissions: {contents: write}
+jobs:
+  layers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      FORCE: ${{ inputs.force }}
+      RES: ${{ inputs.res || '768' }}
+      LR: ${{ inputs.lr || '0' }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install gradio_client psd-tools pillow
+      - run: python layers/run.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: layers, path: layers/out/}
+      - run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add layers/out
+          git commit -m "layers: auto decomposition" || exit 0
+          for i in 1 2 3 4 5 6; do git pull --rebase -q && git push -q && exit 0; sleep $((RANDOM % 10 + 3)); done; exit 1
