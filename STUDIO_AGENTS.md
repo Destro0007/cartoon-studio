@@ -22,3 +22,4 @@ Spec text received was cut off at Department 12 (Effects); Departments 12-15 and
 ## Build order
 1. Contract + job queue JSON (agents/contract.py)  2. Story/Director -> shot list (agents/director.py, done; model call still failing, rules fallback works)
 3. Voice+lip-sync dept (Rhubarb, done for single character)  4. Camera dept (rule-based shot/camera plans)  5. QA agents (frame/lag/continuity checks)  6. Render.
+GitHub Models from the Actions runner: both /catalog/models and /inference/chat/completions return HTTP 200 text/plain 'OK' with GITHUB_TOKEN (Models: read confirmed in the job permissions). The runner network appears to stub this host, so the Director keeps the rule-based fallback. Route to try: call models.github.ai from the phone with the user's own login token.
