@@ -83,3 +83,7 @@ Files: parts/variants/var.py, var2.py, elias_head_traced.svg, elias_variants.png
 - Result: clean eyes with highlights, blink sequence works (5 frames), angry/sad/surprised read clearly.
 - Remaining flaws: grey smudge from lid shadow outside the eye on blink, halo speckle where hair recolour meets brows, rectangular teeth on angry mouth, still front view only, ears/neck unchanged.
 Files: parts/variants/var3.py, elias_variants_pass3.png, elias_blink.png
+
+## Elias pass 4: mouth shape fix (user: "mouth shape is incorrect")
+Cause: mouths were drawn horizontal on a head tilted ~9 degrees, with thin flat lips the colour of the skin. Fix: draw every mouth in the FACE's tilted frame (centre 361,358, tilt -9 deg, local u along the mouth, v perpendicular) at 4x supersample; build mouths from curves: lip line + upper lip (cupid bow dip) + fuller lower lip with highlight; separate shapes for neutral, sad (corners down, chin dimple), smirk (one corner up + cheek crease), angry (bared teeth, tooth gaps, corner tension lines), surprised (oval, teeth, tongue), laugh (open, upper teeth, tongue). Lip colour more saturated than the skin. Rule learnt: always measure head tilt/corner positions from the reference first and draw features in that rotated frame.
+Files: parts/variants/var4.py, elias_variants_pass4.png, elias_mouths_zoom.png
