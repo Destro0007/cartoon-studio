@@ -1,0 +1,263 @@
+{
+ "canvas": [
+  768,
+  768
+ ],
+ "layers": [
+  {
+   "z": 0,
+   "name": "footwear",
+   "file": "00_footwear.png",
+   "bbox": [
+    337,
+    677,
+    482,
+    758
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 1,
+   "name": "handwear",
+   "file": "01_handwear.png",
+   "bbox": [
+    280,
+    165,
+    520,
+    451
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 2,
+   "name": "legwear",
+   "file": "02_legwear.png",
+   "bbox": [
+    324,
+    351,
+    474,
+    689
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 3,
+   "name": "back hair",
+   "file": "03_back_hair.png",
+   "bbox": [
+    345,
+    28,
+    438,
+    156
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 4,
+   "name": "topwear",
+   "file": "04_topwear.png",
+   "bbox": [
+    312,
+    129,
+    483,
+    408
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 5,
+   "name": "neck",
+   "file": "05_neck.png",
+   "bbox": [
+    374,
+    107,
+    421,
+    156
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 6,
+   "name": "eyebrow",
+   "file": "06_eyebrow.png",
+   "bbox": [
+    366,
+    83,
+    415,
+    91
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 7,
+   "name": "neckwear",
+   "file": "07_neckwear.png",
+   "bbox": [
+    335,
+    115,
+    459,
+    210
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 8,
+   "name": "ears",
+   "file": "08_ears.png",
+   "bbox": [
+    354,
+    84,
+    432,
+    115
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 9,
+   "name": "face",
+   "file": "09_face.png",
+   "bbox": [
+    361,
+    50,
+    425,
+    138
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 10,
+   "name": "mouth",
+   "file": "10_mouth.png",
+   "bbox": [
+    382,
+    115,
+    405,
+    132
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 11,
+   "name": "nose",
+   "file": "11_nose.png",
+   "bbox": [
+    384,
+    83,
+    404,
+    118
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 12,
+   "name": "eyewhite",
+   "file": "12_eyewhite.png",
+   "bbox": [
+    369,
+    88,
+    413,
+    96
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 13,
+   "name": "eyelash",
+   "file": "13_eyelash.png",
+   "bbox": [
+    366,
+    82,
+    417,
+    97
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 14,
+   "name": "irides",
+   "file": "14_irides.png",
+   "bbox": [
+    373,
+    89,
+    411,
+    98
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 15,
+   "name": "headwear",
+   "file": "15_headwear.png",
+   "bbox": [
+    357,
+    39,
+    430,
+    83
+   ],
+   "size": [
+    768,
+    768
+   ]
+  },
+  {
+   "z": 16,
+   "name": "front hair",
+   "file": "16_front_hair.png",
+   "bbox": [
+    357,
+    32,
+    434,
+    103
+   ],
+   "size": [
+    768,
+    768
+   ]
+  }
+ ]
+}
