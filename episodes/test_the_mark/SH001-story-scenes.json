@@ -21,43 +21,43 @@
    {
     "from": "CREATED",
     "to": "VALIDATED",
-    "at": 1796723808.1887715,
+    "at": 1796723889.890422,
     "note": ""
    },
    {
     "from": "VALIDATED",
     "to": "QUEUED",
-    "at": 1796723808.188775,
+    "at": 1796723889.8904238,
     "note": ""
    },
    {
     "from": "QUEUED",
     "to": "CLAIMED",
-    "at": 1796723820.4516113,
+    "at": 1796723889.9122179,
     "note": ""
    },
    {
     "from": "CLAIMED",
     "to": "RUNNING",
-    "at": 1796723820.4516141,
+    "at": 1796723889.9122193,
     "note": ""
    },
    {
     "from": "RUNNING",
     "to": "SUBMITTED",
-    "at": 1796723820.4516234,
+    "at": 1796723889.9122243,
     "note": ""
    },
    {
     "from": "SUBMITTED",
     "to": "AUTOMATIC_QA",
-    "at": 1796723820.4516246,
+    "at": 1796723889.9122248,
     "note": ""
    },
    {
     "from": "AUTOMATIC_QA",
     "to": "APPROVED",
-    "at": 1796723820.4516263,
+    "at": 1796723889.9122255,
     "note": "auto"
    }
   ],
@@ -85,6 +85,6 @@
   "follow_up_jobs": [],
   "software_version": "",
   "seed": null,
-  "finished": 1796723820.4516304
+  "finished": 1796723889.9122279
  }
 }
