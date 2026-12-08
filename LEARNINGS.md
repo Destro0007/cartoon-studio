@@ -71,3 +71,8 @@ Honest result: colour, hair colour/shape, skin, beard and scar carry over, but e
 
 ## Cloth motion on a still (Agatha test)
 Skirt mask from colour (red hue + saturation, closed, largest contour), blurred weight x ramp from waist (0) to hem (1). Per frame: horizontal wave dx = 7px*ramp*(sin(t/1.8s - y/55) + .35 sin(t/.9s - y/28)), small vertical ripple, +/-3% hem flare, remap with cv2.remap. Face patches composited first, so mouth/expressions and cloth move independently. Limits: only works where the cloth is colour-separable; hair strands and sleeves over the body need their own layers to move without warping the body.
+
+## Variations from a traced character (Elias, 2 passes)
+Pipeline: trace (trace2.py) -> render -> region edits in code. Hair recolour = HSV mask (brown, dark, above y=330) with iris excluded, hue/sat/value remapped; iris recolour = circle mask at the 2 eye centres limited to brown pixels; mouth = cover patch in skin colour + 5 code-drawn mouths (neutral, sad, smirk, surprised, laugh) with lip fill, shadow under lip; brows = local rotation warp around each brow's outer end (sad: inner ends up; surprised: lift); closed eyes = skin patch + arcs.
+Pass 1 mouths were thin lines and brows did not move; pass 2 added filled lips, shadow, brow warps. Still weak: iris recolour small, no teeth shading, flat skin patch around mouth, no blink animation yet.
+Files: parts/variants/var.py, var2.py, elias_head_traced.svg, elias_variants.png
