@@ -124,3 +124,11 @@ Space limits: output canvas is square-padded (768 default; 1280 worked), so a ta
 Rig tricks: pants+shoes = one smooth flow warp (foot lift); head group rotates about the neck bottom, hair lags; blink by squashing eyewhite/irides/eyelash; arm layer swings slightly.
 Layer gaps to patch automatically: V-neck notch (fill skin colour under shirt from closing-minus-original), grey sleeve patch (lighten low-saturation grey in arm layer toward shirt mean).
 Not yet: both arms are ONE layer and both legs ONE layer (use lr=1 split option for arms/eyes/ears), side/back views need extra input images.
+
+## Research log (user-shared links, Dec 2026)
+- PrivateLM (Flutter on-device GGUF LLM client): chat only, cloud needs keys. Not for art.
+- Local Dream / FastSD CPU: offline Stable Diffusion (anime model Anything V5 supported) for phone/low-end PC; single images only.
+- Open Higgsfield AI: UI over the muapi.ai API (key needed). Perchance: free, no API (browser only). Pollinations legacy endpoint: keyless GET image API, anonymous tier ~1 req/15 s, low-res, weak art -> layers/gen.py uses it as a fallback only; real art is better input for See-through.
+- Free LLM API directories (cheahjs/free-llm-api-resources, awesome-freellm-apis): text for scripts only.
+- "Full 3D cartoon with free AI (consistent characters + lip sync)": 4-step manual flow (ChatGPT master prompt -> images -> lip-sync clips -> CapCut). Same idea our app already has; consumer tools, not controllable.
+- LIP SYNC for our pipeline: Rhubarb Lip Sync (free CLI, Win/Mac/Linux): audio -> timed mouth shapes A-F (+G,H,X); you must draw at least 6 shapes (Hanna-Barbera set). Plan: audio -> Rhubarb cues -> swap the See-through 'mouth' layer per cue (shapes drawn by code in parts/variants/var4.py) in layers/walk.py.
