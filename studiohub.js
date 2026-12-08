@@ -132,5 +132,12 @@ window.StudioHub = (function () {
       });
     });
   }
-  return { shots: shots, approve: approve, dropShot: dropShot, _render: function (d) { SH = { name: 'x.shots.json', data: d }; renderShots(); }, open: open, login: login, logout: logout, send: send, runs: runs, parseBrief: parseBrief };
+  function findAnother(query) {   // ask the cloud studio for a different public-domain photo for this place
+    if (!tok) return false;
+    api('POST', '/repos/' + CFG.repo + '/actions/workflows/realbg.yml/dispatches', { ref: 'master', inputs: { queries: query, force: '1', replace: '1' } }, function (s, j) {
+      var m = $('mpMsg'); if (m) m.textContent = s === 204 ? 'Asked the studio for another photo. It appears in a few minutes after the next app update.' : 'Could not ask (status ' + s + ').';
+    }); return true;
+  }
+  function loggedIn() { return !!tok; }
+  return { findAnother: findAnother, loggedIn: loggedIn, shots: shots, approve: approve, dropShot: dropShot, _render: function (d) { SH = { name: 'x.shots.json', data: d }; renderShots(); }, open: open, login: login, logout: logout, send: send, runs: runs, parseBrief: parseBrief };
 })();

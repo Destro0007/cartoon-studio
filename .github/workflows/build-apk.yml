@@ -49,7 +49,7 @@ jobs:
           mkdir -p android/app/src/main/assets/episodes
           cp episodes/index.json episodes/*.play.json android/app/src/main/assets/episodes/ 2>/dev/null || true
           mkdir -p android/app/src/main/assets/backgrounds
-          cp backgrounds/index.json android/app/src/main/assets/backgrounds/
+          cp backgrounds/index.json backgrounds/photo_sources.json android/app/src/main/assets/backgrounds/
           for d in backgrounds/out/*/; do n=$(basename $d); [ -f $d/layers.json ] || continue; t=android/app/src/main/assets/backgrounds/out/$n; mkdir -p $t; cp $d/layer_*.png $d/layers.json $t/; done
           mkdir -p android/app/src/main/assets/layers
           cp layers/index.json android/app/src/main/assets/layers/

@@ -236,6 +236,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
     <select id="mpSel" onchange="Multiplane.pick(this.value)" style="width:100%;max-width:420px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:10px"></select>
     <canvas id="mpCanvas" width="640" height="360" style="width:100%;max-width:640px;background:#000;border-radius:8px"></canvas>
     <div style="display:flex;gap:8px"><button class="btn-sec" onclick="Multiplane.setMove('truck')">Truck</button><button class="btn-sec" onclick="Multiplane.setMove('push')">Push in</button><button class="btn-sec" onclick="Multiplane.setMove('drift')">Drift</button></div>
+    <div id="mpSrc" style="font-size:11px;color:#94a3b8;text-align:center;max-width:420px"></div><button class="btn-sec" id="mpAnother" style="display:none">Find another photo</button>
     <div id="mpStat" style="font-size:12px;color:#94a3b8"></div><div id="mpMsg" style="font-size:12px;color:#94a3b8"></div>
     <button class="btn-sec" onclick="closeMultiplane()">← Back</button>
   </div>

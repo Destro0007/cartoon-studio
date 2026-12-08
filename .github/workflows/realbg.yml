@@ -4,6 +4,8 @@ on:
     paths: ['backgrounds/photo/**', 'bgtools/animegrade.py']
   workflow_dispatch:
     inputs:
+      force: {description: 'Rebuild existing (1)', required: false, default: '0'}
+      replace: {description: 'Pick a different photo than the current one (1)', required: false, default: '0'}
       queries: {description: 'Place queries, one per line (finds public-domain photos on Wikimedia Commons)', required: false, default: ''}
 permissions:
   contents: write
@@ -24,10 +26,11 @@ jobs:
           [ -f backgrounds/photo/colombo_dusk.jpg ] || curl -sL -A "cartoon-studio/1.0 (github.com/Destro0007)" -o backgrounds/photo/colombo_dusk.jpg "https://commons.wikimedia.org/wiki/Special:FilePath/A_view_of_Colombo's_dramatic_skyline_at_dusk.jpg?width=2000"
           file backgrounds/photo/colombo_dusk.jpg
       - name: Find photos for requested places
-        env: { Q: '${{ inputs.queries }}' }
+        env: { Q: '${{ inputs.queries }}', REPLACE: '${{ inputs.replace }}' }
         run: |
           printf '%s\n' "$Q" | while IFS= read -r line; do [ -n "$line" ] && { python bgtools/fetchphoto.py "$line" || true; }; done
       - name: Grade + layer
+        env: { FORCE: '${{ inputs.force }}' }
         run: |
           mkdir -p backgrounds/out
           for f in backgrounds/photo/*.jpg backgrounds/photo/*.png; do

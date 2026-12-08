@@ -13,11 +13,12 @@ for search in (q, " ".join(words), " ".join(w for w in words if w not in tm) or 
           "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 2000, "format": "json"})
     try: pages = json.loads(get(api)).get("query", {}).get("pages", {})
     except Exception as e: print("api error", e); continue
-    best = None
+    best = None; used = (json.load(open('backgrounds/photo_sources.json')).get(slug + '.jpg', {}).get('title') if os.environ.get('REPLACE') == '1' and os.path.exists('backgrounds/photo_sources.json') else None)
     for p in pages.values():
         ii = (p.get("imageinfo") or [{}])[0]; md = ii.get("extmetadata", {}); lic = (md.get("LicenseShortName", {}).get("value", "") + " " + md.get("UsageTerms", {}).get("value", "")).lower()
         if not ("cc0" in lic or "public domain" in lic or "pdm" in lic): continue
         if ii.get("mime") not in ("image/jpeg", "image/png") or ii.get("width", 0) < 1600 or ii.get("width", 0) < ii.get("height", 1) * 1.3: continue
+        if used and p['title'] == used: continue
         title = p["title"].lower(); score = sum(w in title for w in words) + (1 if any(t in title for t in tm) else 0)
         if best is None or score > best[0]: best = (score, p, ii, md)
     if best:

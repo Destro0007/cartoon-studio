@@ -8,6 +8,7 @@ window.Multiplane = (function () {
   function msg(t) { var m = $('mpMsg'); if (m) m.textContent = t; }
   function open() {
     cv = $('mpCanvas'); ctx = cv.getContext('2d');
+    xhr(base + 'photo_sources.json', function (ps) { SRC = ps || {}; });
     xhr(base + 'index.json', function (j) {
       var s = $('mpSel'); s.innerHTML = '';
       if (!j || !j.backgrounds.length) { msg('No backgrounds yet. Push a photo to backgrounds/photo/.'); return; }
@@ -16,7 +17,14 @@ window.Multiplane = (function () {
       pick(j.backgrounds[0].dir);
     });
   }
+  var SRC = {};
+  function showSrc(dir) {
+    var key = dir.split('/').pop().replace(/^real_/, '') + '.jpg', r = SRC[key], e = $('mpSrc'); if (!e) return;
+    e.textContent = r ? 'Photo: ' + r.title.replace(/^File:/, '') + ' · ' + (r.author || 'unknown author') + ' · ' + r.license : (dir.indexOf('demo_') !== -1 ? 'Your own background image' : 'Source not recorded');
+    var b = $('mpAnother'); if (b) { b.style.display = r && r.query ? '' : 'none'; b.onclick = function () { if (!(window.StudioHub && StudioHub.findAnother(r.query))) msg('Log in under Studio first, then tap again.'); }; }
+  }
   function pick(dir) {
+    showSrc(dir);
     cancelAnimationFrame(raf); cur = null; msg('Loading…');
     xhr(dir + '/layers.json', function (m) {
       if (!m) { msg('Could not read layers.json'); return; }
