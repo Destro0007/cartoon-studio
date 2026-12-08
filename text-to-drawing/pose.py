@@ -60,7 +60,7 @@ if __name__ == '__main__':
     for m in ['stablediffusionapi/anything-v5', 'Lykon/dreamshaper-8', 'runwayml/stable-diffusion-v1-5']:
         try: pipe = StableDiffusionControlNetPipeline.from_pretrained(m, controlnet=cn, torch_dtype=torch.float32, safety_checker=None); print('model', m); break
         except Exception as e: print('skip', m, str(e)[:100])
-    pipe.scheduler = EulerAncestralDiscreteScheduler.from_config(pipe.scheduler.config); pipe.enable_attention_slicing()
+    pipe.scheduler = EulerAncestralDiscreteScheduler.from_config(pipe.scheduler.config)
     kw = {}
     if ref != '-' and os.path.exists(f'text-to-drawing/refs/{ref}.png'):
         pipe.load_ip_adapter('h94/IP-Adapter', subfolder='models', weight_name='ip-adapter_sd15.bin'); pipe.set_ip_adapter_scale(float(os.environ.get('REFSCALE', '0.5')))
