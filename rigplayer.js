@@ -204,7 +204,11 @@
       hrot = 1.0 * Math.sin(2 * Math.PI * t / 4.1) - .8 * op; hdy = .0012 * FH * op + .0006 * FH * br; hair = .9 * Math.sin(2 * Math.PI * t / 4.1 - .9);
       const tb = t % 3.4; if (tb > 3.0 && tb < 3.2) blink = Math.abs((tb - 3.1) / .1) * .9 + .1;
     }
-    R.layers.forEach(L => { if (!L.warp) return; if (walking) { warpLayer(R, L, ph, true); L.wd = 1; } else if (L.wd !== 0) { warpLayer(R, L, ph, false); L.wd = 0; } });   // idle: warp is identity, restore once and skip
+    R.layers.forEach(L => { if (!L.warp) return;
+      if (walking) { const NP = 14, k = Math.floor(((ph / (2 * Math.PI)) % 1 + 1) % 1 * NP); L.cache = L.cache || [];
+        if (!L.cache[k]) { warpLayer(R, L, 2 * Math.PI * k / NP, true); const cc = document.createElement('canvas'); cc.width = L.w; cc.height = L.h; cc.getContext('2d').drawImage(L.cv, 0, 0); L.cache[k] = cc; L.wd = 1; }
+        L.cur = L.cache[k]; }
+      else { L.cur = null; if (L.wd !== 0) { warpLayer(R, L, ph, false); L.wd = 0; } } });   // baked walk poses (14 per layer); idle restores the plain layer once   // idle: warp is identity, restore once and skip
     const headM = mul(G, aff(R.neck, hrot, 0, hdy));
     for (const L of R.layers) {
       let M = G;
@@ -212,7 +216,7 @@
       if (EYE.has(L.n) && blink < 1) M = mul(M, aff([0, bbc(L)[1]], 0, 0, 0, 1, blink));
       const T = mul(V, M); ctx.setTransform(T[0], T[1], T[2], T[3], T[4], T[5]);
       if (L.n === 'mouth' && !walking && R.mouth && SPEC[mouthCode]) { drawMouth(ctx, mouthCode, R.mouth); continue; }
-      ctx.drawImage(L.cv, L.bx, L.by);
+      ctx.drawImage(L.cur || L.cv, L.bx, L.by);
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   };

@@ -32,8 +32,12 @@ window.EpisodePlayer = (function () {
       bgc[d] = { W: W, H: H, par: m.parallax, ims: ims.map(function (im) { var c = document.createElement('canvas'); c.width = Math.round(W * OVER); c.height = Math.round(H * OVER); if (im) c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c; }) }; }
     cv.width = 640; cv.height = 360; ep = e; ep.total = e.shots.reduce(function (a, s) { return a + s.seconds; }, 0); times = [];
     var st = e.shots.filter(function (s) { return s.characters.some(function (c) { return c.rig && c.rig.stand; }); }).length; msg(st ? 'Stand-in rigs are used for characters that have no rig yet.' : '');
+    e.shots.forEach(function (sh) { sh.characters.forEach(function (c) { if (c.mode === 'walk' && c.rig && rigs[c.rig.n]) for (var k = 0; k < 18; k++) bake(c, rigs[c.rig.n], k); }); });
     t0 = performance.now(); running = true; raf = requestAnimationFrame(loop);
   }
+  function bake(c, R, k) { var key = c.rig.n; var B = (bake.m = bake.m || {})[key] = (bake.m[key] || []);
+    if (!B[k]) { var cv2 = document.createElement('canvas'); cv2.width = 400; cv2.height = 470; var x = cv2.getContext('2d'); RigPlayer.draw(R, x, 400, 470, k / 18 * 1.4, 'walk', 'X', { noBg: true, x: 200 }); x.getImageData(0, 0, 1, 1); B[k] = cv2; }
+    return B[k]; }
   function loop(now) {
     if (!running) return; raf = requestAnimationFrame(loop);
     var s0 = performance.now(), t = ((now - t0) / 1000) % ep.total, acc = 0, sh = ep.shots[0], lt = t;
@@ -46,7 +50,8 @@ window.EpisodePlayer = (function () {
     sh.characters.forEach(function (c, k) {
       var R = c.rig && rigs[c.rig.n]; if (!R) return;
       var cc = c._cv || (c._cv = document.createElement('canvas')); if (!c._ctx) { cc.width = 400; cc.height = 470; c._ctx = cc.getContext('2d'); c._pose = -1; }
-      var pose = Math.floor(lt * 12.5); if (pose !== c._pose) { c._pose = pose; RigPlayer.draw(R, c._ctx, 400, 470, pose / 12.5, c.mode === 'walk' ? 'walk' : 'talk', 'X', { noBg: true, x: 200 }); }
+      if (c.mode === 'walk') { var wk = Math.floor(((lt / 1.4) % 1) * 18) % 18; cc = bake(c, R, wk); }   // walk: whole-character poses baked once, blit only
+      else { var pose = Math.floor(lt * 12.5); if (pose !== c._pose) { c._pose = pose; RigPlayer.draw(R, c._ctx, 400, 470, pose / 12.5, 'talk', 'X', { noBg: true, x: 200 }); } }
       var ch = H * 0.78, cw = ch * 400 / 470, x = W * (k + 1) / (n + 1) - cw / 2 - dx * 1.2;
       ctx.drawImage(cc, x, H - ch - H * 0.02, cw, ch);
       if (c.rig.stand) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x + cw / 2 - 60, H - 22, 120, 16); ctx.fillStyle = '#fbbf24'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(c.name + ' (stand-in)', x + cw / 2, H - 10); }
