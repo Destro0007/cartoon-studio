@@ -10,7 +10,9 @@ def ask():
     req = urllib.request.Request("https://models.github.ai/inference/chat/completions",
         data=json.dumps({"model": "openai/gpt-4.1-mini", "messages": [{"role": "user", "content": prompt}]}).encode(),
         headers={"Authorization": "Bearer " + os.environ["GITHUB_TOKEN"], "Content-Type": "application/json", "Accept": "application/vnd.github+json"})
-    raw = json.loads(urllib.request.urlopen(req, timeout=90).read())["choices"][0]["message"]["content"] or ""
+    resp = urllib.request.urlopen(req, timeout=90); body = resp.read()
+    print("http", resp.status, "body:", body[:300])
+    raw = json.loads(body)["choices"][0]["message"]["content"] or ""
     print("model reply:", raw[:300].replace("\n", " "))
     a, b = raw.find("{"), raw.rfind("}")
     return json.loads(raw[a:b + 1])
