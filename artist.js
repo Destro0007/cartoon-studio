@@ -16,10 +16,10 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
   // ---------- characters (recipes) ----------
   const CH = {
     aryan: { H: 585, build: 'slim', skin: '#a86d4f', hair: '#101116', style: 'spiky', eye: '#3b241a', top: '#a92f36', trim: '#651d26', pants: '#202126', boots: '#17191e', hoodie: true, scar: true, bruise: true },
-    raghav: { H: 700, build: 'big', skin: '#b07a58', hair: '#3a2618', style: 'spiky', eye: '#3a2418', top: '#16161b', trim: '#8a8d96', pants: '#3a5a8a', boots: '#141418', coat: true },
+    raghav: { H: 700, build: 'big', skin: '#b07a58', hair: '#3a2618', style: 'spiky', eye: '#3a2418', top: '#16161b', trim: '#8a8d96', pants: '#3a5a8a', boots: '#141418', coat: true, chinscar: true },
     dev: { H: 640, build: 'slim', skin: '#c99672', hair: '#14141a', style: 'bob', eye: '#2a2018', top: '#8a8d96', trim: '#6c6f78', pants: '#23232c', boots: '#eeeeee', hoodie: true },
     kabir: { H: 540, build: 'big', skin: '#b07a58', hair: '#1b1612', style: 'spiky', eye: '#2a2018', top: '#2f5a3a', trim: '#24442c', pants: '#18181c', boots: '#5a3d2a', coat: true },
-    grandmaster: { H: 650, build: 'slim', skin: '#d9b9a3', hair: '#e8ecf4', style: 'long', eye: '#9fd2ff', top: '#14141c', trim: '#c9a44a', pants: '#101420', boots: '#14141c', coat: true },
+    grandmaster: { H: 650, build: 'slim', skin: '#d9b9a3', hair: '#e8ecf4', style: 'long', eye: '#9fd2ff', top: '#14141c', trim: '#c9a44a', pants: '#101420', boots: '#14141c', coat: true, beard: '#f0f2f8', wrinkles: true },
     kaito: { H: 620, build: 'slim', skin: '#f4d2b8', hair: '#dfe6f5', style: 'spiky', eye: '#4aa8e8', top: '#23233a', trim: '#e0b84a', pants: '#1d1d30', boots: '#6b4a3a', scarf: '#d6303a', coat: true },
     vorn: { H: 760, build: 'big', skin: '#c98e6a', hair: '#5a3a8c', style: 'long', eye: '#e0a030', top: null, pants: '#26263a', boots: '#1d1d2a', wraps: true, sash: '#3a3a55' },
     mio: { H: 470, build: 'kid', skin: '#f7d9c4', hair: '#ff8a2a', style: 'bob', eye: '#c2561a', top: '#f2c230', pants: '#2a3a6a', boots: '#c89a30', goggles: true },
@@ -210,6 +210,11 @@ const fc = c => LINE ? '#fff' : c;           // the one cel-shadow tone: darker 
     const ba = face === 'grit' ? .38 : face === 'sad' ? -.35 : face === 'hurt' ? .45 : face === 'shock' ? -.1 : 0;
     brow(.12, -.14, ba, .24); brow(.64, -.15, -ba, .26);
     if (d.scar) { c.save(); c.strokeStyle = LINE ? OL : '#d9a58a'; c.lineWidth = o * .9; c.lineCap = 'round'; c.beginPath(); c.moveTo(-.02, -.34); c.lineTo(.2, -.2); c.stroke(); c.lineWidth = o * .5; c.strokeStyle = '#7a4a38'; for (const k of [.3, .55, .8]) { c.beginPath(); c.moveTo(-.02 + .22 * k - .03, -.34 + .14 * k - .03); c.lineTo(-.02 + .22 * k + .03, -.34 + .14 * k + .04); c.stroke(); } c.restore(); }
+    if (d.wrinkles) { c.save(); c.strokeStyle = LINE ? OL : mix(d.skin, '#3a2a30', .45); c.lineWidth = o * .55; c.lineCap = 'round'; for (const y of [-.52, -.4]) { c.beginPath(); c.moveTo(.0, y); c.quadraticCurveTo(.4, y - .06, .86, y); c.stroke(); } for (const [x, y] of [[.12, .42], [.66, .44]]) { c.beginPath(); c.moveTo(x - .1, y + .1); c.quadraticCurveTo(x - .16, y + .28, x - .06, y + .42); c.stroke(); } c.beginPath(); c.moveTo(.3, .02); c.quadraticCurveTo(.36, .1, .3, .18); c.stroke(); c.restore(); }
+    if (d.chinscar) { c.save(); c.strokeStyle = LINE ? OL : '#d9a58a'; c.lineWidth = o * .9; c.lineCap = 'round'; c.beginPath(); c.moveTo(.3, .98); c.lineTo(.48, 1.1); c.stroke(); c.restore(); }
+    if (d.beard) { c.save(); const bc = d.beard; shape(c, () => { c.moveTo(-.2, .62); c.quadraticCurveTo(.2, .72, .55, .66); c.quadraticCurveTo(.95, .64, .96, .3); c.quadraticCurveTo(1.0, 1.1, .62, 1.5); c.quadraticCurveTo(.4, 1.95, .2, 1.5); c.quadraticCurveTo(-.3, 1.1, -.2, .62); c.closePath(); }, bc, o, .1);
+      c.strokeStyle = LINE ? OL : mix(bc, '#8a93a8', .5); c.lineWidth = o * .5; for (const k of [.2, .4, .6, .8]) { c.beginPath(); c.moveTo(.1 + k * .6, .85); c.quadraticCurveTo(.15 + k * .5, 1.2, .2 + k * .35, 1.5); c.stroke(); }
+      shape(c, () => { c.moveTo(.1, .6); c.quadraticCurveTo(.5, .52, .88, .58); c.quadraticCurveTo(.5, .74, .1, .6); c.closePath(); }, bc, o * .8, .05); c.restore(); }
     if (d.bruise) { c.save(); c.globalAlpha = .55; c.fillStyle = '#6b3f66'; c.beginPath(); c.ellipse(.86, .62, .13, .1, .3, 0, 7); c.fill(); c.fillStyle = '#9a8a3a'; c.globalAlpha = .4; c.beginPath(); c.ellipse(.9, .66, .08, .06, .3, 0, 7); c.fill(); c.restore(); }
     // mouth
     c.beginPath(); c.lineWidth = o * 1.3; c.lineCap = 'round'; c.strokeStyle = OL;
