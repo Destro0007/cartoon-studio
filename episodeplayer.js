@@ -63,7 +63,10 @@ window.EpisodePlayer = (function () {
       var cc = c._cv || (c._cv = document.createElement('canvas')); if (!c._ctx) { cc.width = 400; cc.height = 470; c._ctx = cc.getContext('2d'); c._pose = -1; }
       var speaking = man ? !!(sh.audio && c.name === sh.audio.speaker && lt < (sh.audio.duration || 0)) : !!(sh.audio && sh.audioEl && c.name === sh.audio.speaker && !sh.audioEl.paused), code = speaking ? cueAt(sh.audio.cues, man ? lt : sh.audioEl.currentTime) : 'X';
       if (c.mode === 'walk' && !speaking) { var wk = Math.floor(((lt / 1.4) % 1) * 18) % 18; cc = bake(c, R, wk); }   // walk: whole-character poses baked once, blit only
-      else { var pose = Math.floor(lt * 12.5), key = pose + code; if (key !== c._pose) { c._pose = key; RigPlayer.draw(R, c._ctx, 400, 470, pose / 12.5, 'talk', code, { noBg: true, x: 200, pface: true }); } }
+      else { var pose = Math.floor(lt * 12.5), sp = sh.audio && sh.audio.speaker, tgt = 0;   // heads turn toward the speaker (the speaker toward a listener)
+        if (n > 1) { var si2 = sp ? sh.characters.findIndex(function (q) { return q.name === sp; }) : -1, to = si2 < 0 ? (n - 1) / 2 : (si2 === k ? (k === 0 ? 1 : k - 1) : si2); tgt = to === k ? 0 : (to > k ? 1 : -1) * .5; }
+        c._yaw = (c._yaw || 0) + (tgt - (c._yaw || 0)) * (man ? 1 : .15); var yq = Math.round(c._yaw * 10) / 10, key = pose + code + '|' + yq;
+        if (key !== c._pose) { c._pose = key; RigPlayer.draw(R, c._ctx, 400, 470, pose / 12.5, 'talk', code, { noBg: true, x: 200, pface: true, yaw: yq }); } }
       var ch = H * 0.78, cw = ch * 400 / 470, x = W * (k + 1) / (n + 1) - cw / 2 - dx * 1.2;
       ctx.drawImage(cc, x, H - ch - H * 0.02, cw, ch);
       if (c.rig.stand) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(x + cw / 2 - 60, H - 22, 120, 16); ctx.fillStyle = '#fbbf24'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(c.name + ' (stand-in)', x + cw / 2, H - 10); }

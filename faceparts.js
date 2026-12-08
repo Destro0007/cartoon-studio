@@ -77,8 +77,8 @@ window.FaceParts = (function () {
   function head(ctx, cx, cy, S, P) {   // P.jaw: 0 round .. 1 angular; P.cheek: width factor
     var jw = P.jaw == null ? .5 : P.jaw, W = S * .5 * (P.cheek || 1), top = cy - S * .62, chin = cy + S * (.5 + .08 * jw), th = (P.yaw || 0) * Math.PI * .42, sk = Math.sin(th) * .2;
     ctx.save(); if (sk) ctx.transform(1, 0, sk, 1, -sk * cy, 0);
-    ctx.fillStyle = shade(P.skin, .9); ctx.fillRect(cx - S * .17, cy + S * .3, S * .34, S * .55);                         // neck
-    ctx.fillStyle = shade(P.skin, .8); ctx.beginPath(); ctx.ellipse(cx, cy + S * .62, S * .17, S * .05, 0, 0, 7); ctx.fill();
+    if (!P.noNeck) { ctx.fillStyle = shade(P.skin, .9); ctx.fillRect(cx - S * .17, cy + S * .3, S * .34, S * .55);                         // neck
+    ctx.fillStyle = shade(P.skin, .8); ctx.beginPath(); ctx.ellipse(cx, cy + S * .62, S * .17, S * .05, 0, 0, 7); ctx.fill(); }
     [-1, 1].forEach(function (sd) { if (sd * th > .15) return; var ex = cx + sd * W * (th ? Math.cos(th) : 1);
       ctx.fillStyle = P.skin; ctx.beginPath(); ctx.ellipse(ex, cy + S * .02, S * .05, S * .09, sd * .15, 0, 7); ctx.fill();
       ctx.fillStyle = shade(P.skin, .8); ctx.beginPath(); ctx.ellipse(ex, cy + S * .03, S * .02, S * .045, 0, 0, 7); ctx.fill(); });
