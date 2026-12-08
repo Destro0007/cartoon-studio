@@ -1,0 +1,87 @@
+{
+ "job": {
+  "task_id": "SH002-body-locomotion",
+  "project_id": "test_the_mark",
+  "shot_id": "SH002",
+  "department": "body",
+  "role": "locomotion",
+  "objective": "Body motion",
+  "permitted_inputs": [],
+  "locked_constraints": [
+   "fps=25",
+   "timebase=48000"
+  ],
+  "expected_schema": {},
+  "rubric": {},
+  "cost_limit": 1.0,
+  "confidence_requirement": 0.6,
+  "state": "APPROVED",
+  "attempts": 0,
+  "history": [
+   {
+    "from": "CREATED",
+    "to": "VALIDATED",
+    "at": 1796723808.1888297,
+    "note": ""
+   },
+   {
+    "from": "VALIDATED",
+    "to": "QUEUED",
+    "at": 1796723808.1888301,
+    "note": ""
+   },
+   {
+    "from": "QUEUED",
+    "to": "CLAIMED",
+    "at": 1796723820.4540238,
+    "note": ""
+   },
+   {
+    "from": "CLAIMED",
+    "to": "RUNNING",
+    "at": 1796723820.454025,
+    "note": ""
+   },
+   {
+    "from": "RUNNING",
+    "to": "SUBMITTED",
+    "at": 1796723820.4540353,
+    "note": ""
+   },
+   {
+    "from": "SUBMITTED",
+    "to": "AUTOMATIC_QA",
+    "at": 1796723820.454036,
+    "note": ""
+   },
+   {
+    "from": "AUTOMATIC_QA",
+    "to": "APPROVED",
+    "at": 1796723820.454037,
+    "note": "auto"
+   }
+  ],
+  "real": true
+ },
+ "result": {
+  "task_id": "SH002-body-locomotion",
+  "status": "completed",
+  "result": {
+   "per_character": {
+    "Aryan": "idle_breathe",
+    "Raghav": "idle_breathe"
+   }
+  },
+  "source_asset_ids": [],
+  "assumptions": [
+   "rule-based, no model"
+  ],
+  "confidence": 0.6,
+  "quality_scores": {},
+  "risks": [],
+  "follow_up_jobs": [],
+  "software_version": "",
+  "seed": null,
+  "finished": 1796723820.454039
+ }
+}

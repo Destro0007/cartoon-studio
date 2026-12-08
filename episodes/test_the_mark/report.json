@@ -1,0 +1,24 @@
+{
+ "episode": "test_the_mark",
+ "jobs": 14,
+ "approved": 14,
+ "rejected": [],
+ "stubs": [
+  "SH001-storyboard-staging",
+  "SH002-storyboard-staging"
+ ],
+ "real_done": [
+  "SH001-background-shot_layout",
+  "SH001-body-locomotion",
+  "SH001-camera-movement",
+  "SH001-qc-technical",
+  "SH001-render-proxy",
+  "SH001-story-scenes",
+  "SH002-background-shot_layout",
+  "SH002-body-locomotion",
+  "SH002-camera-movement",
+  "SH002-qc-technical",
+  "SH002-render-proxy",
+  "SH002-story-scenes"
+ ]
+}

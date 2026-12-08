@@ -1,0 +1,87 @@
+{
+ "job": {
+  "task_id": "SH002-background-shot_layout",
+  "project_id": "test_the_mark",
+  "shot_id": "SH002",
+  "department": "background",
+  "role": "shot_layout",
+  "objective": "Layout: rooftop at dusk",
+  "permitted_inputs": [],
+  "locked_constraints": [
+   "fps=25",
+   "timebase=48000"
+  ],
+  "expected_schema": {},
+  "rubric": {},
+  "cost_limit": 1.0,
+  "confidence_requirement": 0.6,
+  "state": "APPROVED",
+  "attempts": 0,
+  "history": [
+   {
+    "from": "CREATED",
+    "to": "VALIDATED",
+    "at": 1796723808.1888359,
+    "note": ""
+   },
+   {
+    "from": "VALIDATED",
+    "to": "QUEUED",
+    "at": 1796723808.1888363,
+    "note": ""
+   },
+   {
+    "from": "QUEUED",
+    "to": "CLAIMED",
+    "at": 1796723820.453784,
+    "note": ""
+   },
+   {
+    "from": "CLAIMED",
+    "to": "RUNNING",
+    "at": 1796723820.4537852,
+    "note": ""
+   },
+   {
+    "from": "RUNNING",
+    "to": "SUBMITTED",
+    "at": 1796723820.4538069,
+    "note": ""
+   },
+   {
+    "from": "SUBMITTED",
+    "to": "AUTOMATIC_QA",
+    "at": 1796723820.4538078,
+    "note": ""
+   },
+   {
+    "from": "AUTOMATIC_QA",
+    "to": "APPROVED",
+    "at": 1796723820.4538088,
+    "note": "auto"
+   }
+  ],
+  "real": false
+ },
+ "result": {
+  "task_id": "SH002-background-shot_layout",
+  "status": "completed",
+  "result": {
+   "requested": "rooftop at dusk",
+   "matched": "real_colombo_dusk",
+   "match_score": 1.1,
+   "dir": "backgrounds/out/real_colombo_dusk"
+  },
+  "source_asset_ids": [],
+  "assumptions": [
+   "rule-based, no model"
+  ],
+  "confidence": 0.8,
+  "quality_scores": {},
+  "risks": [],
+  "follow_up_jobs": [],
+  "software_version": "",
+  "seed": null,
+  "finished": 1796723820.4538372
+ }
+}

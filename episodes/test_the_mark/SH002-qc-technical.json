@@ -1,0 +1,92 @@
+{
+ "job": {
+  "task_id": "SH002-qc-technical",
+  "project_id": "test_the_mark",
+  "shot_id": "SH002",
+  "department": "qc",
+  "role": "technical",
+  "objective": "Independent QC (frame rate, sync, flicker)",
+  "permitted_inputs": [],
+  "locked_constraints": [
+   "fps=25",
+   "timebase=48000"
+  ],
+  "expected_schema": {},
+  "rubric": {},
+  "cost_limit": 1.0,
+  "confidence_requirement": 0.6,
+  "state": "APPROVED",
+  "attempts": 0,
+  "history": [
+   {
+    "from": "CREATED",
+    "to": "VALIDATED",
+    "at": 1796723808.1888394,
+    "note": ""
+   },
+   {
+    "from": "VALIDATED",
+    "to": "QUEUED",
+    "at": 1796723808.18884,
+    "note": ""
+   },
+   {
+    "from": "QUEUED",
+    "to": "CLAIMED",
+    "at": 1796723820.4547806,
+    "note": ""
+   },
+   {
+    "from": "CLAIMED",
+    "to": "RUNNING",
+    "at": 1796723820.454782,
+    "note": ""
+   },
+   {
+    "from": "RUNNING",
+    "to": "SUBMITTED",
+    "at": 1796723820.4548268,
+    "note": ""
+   },
+   {
+    "from": "SUBMITTED",
+    "to": "AUTOMATIC_QA",
+    "at": 1796723820.454828,
+    "note": ""
+   },
+   {
+    "from": "AUTOMATIC_QA",
+    "to": "APPROVED",
+    "at": 1796723820.454832,
+    "note": "auto"
+   }
+  ],
+  "real": true
+ },
+ "result": {
+  "task_id": "SH002-qc-technical",
+  "status": "completed",
+  "result": {
+   "issues": [
+    {
+     "severity": "note",
+     "evidence": "SH002-storyboard-staging is a stub (no real code yet)"
+    }
+   ],
+   "passed": true,
+   "qc_agent": "qc-agent-1",
+   "author_agents": "worker-agent"
+  },
+  "source_asset_ids": [],
+  "assumptions": [
+   "rule-based, no model"
+  ],
+  "confidence": 0.9,
+  "quality_scores": {},
+  "risks": [],
+  "follow_up_jobs": [],
+  "software_version": "",
+  "seed": null,
+  "finished": 1796723820.454835
+ }
+}

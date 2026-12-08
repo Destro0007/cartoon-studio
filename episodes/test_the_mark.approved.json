@@ -1,0 +1,30 @@
+{
+ "by": "rules",
+ "shots": [
+  {
+   "n": 1,
+   "characters": [
+    "Aryan",
+    "Raghav"
+   ],
+   "action": "Aryan finds a glowing mark on his hand",
+   "camera": "slow push-in",
+   "background": "rooftop at dusk",
+   "dialogue": "",
+   "seconds": 4
+  },
+  {
+   "n": 2,
+   "characters": [
+    "Aryan",
+    "Raghav"
+   ],
+   "action": "Raghav sees it and challenges him",
+   "camera": "slow push-in",
+   "background": "rooftop at dusk",
+   "dialogue": "",
+   "seconds": 4
+  }
+ ],
+ "approved_by": "test"
+}

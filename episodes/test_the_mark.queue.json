@@ -1,0 +1,546 @@
+{
+ "jobs": [
+  {
+   "task_id": "SH001-story-scenes",
+   "project_id": "test_the_mark",
+   "shot_id": "SH001",
+   "department": "story",
+   "role": "scenes",
+   "objective": "Scene contract: Aryan finds a glowing mark on his hand",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796723808.1887715,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796723808.188775,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH001-storyboard-staging",
+   "project_id": "test_the_mark",
+   "shot_id": "SH001",
+   "department": "storyboard",
+   "role": "staging",
+   "objective": "Blocking for Aryan, Raghav",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796723808.1887836,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796723808.1887846,
+     "note": ""
+    }
+   ],
+   "real": false
+  },
+  {
+   "task_id": "SH001-body-locomotion",
+   "project_id": "test_the_mark",
+   "shot_id": "SH001",
+   "department": "body",
+   "role": "locomotion",
+   "objective": "Body motion",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796723808.1887913,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796723808.1887922,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH001-camera-movement",
+   "project_id": "test_the_mark",
+   "shot_id": "SH001",
+   "department": "camera",
+   "role": "movement",
+   "objective": "Camera: slow push-in",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796723808.1887968,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796723808.1887975,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH001-background-shot_layout",
+   "project_id": "test_the_mark",
+   "shot_id": "SH001",
+   "department": "background",
+   "role": "shot_layout",
+   "objective": "Layout: rooftop at dusk",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796723808.1888008,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796723808.1888015,
+     "note": ""
+    }
+   ],
+   "real": false
+  },
+  {
+   "task_id": "SH001-qc-technical",
+   "project_id": "test_the_mark",
+   "shot_id": "SH001",
+   "department": "qc",
+   "role": "technical",
+   "objective": "Independent QC (frame rate, sync, flicker)",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796723808.1888058,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796723808.1888068,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH001-render-proxy",
+   "project_id": "test_the_mark",
+   "shot_id": "SH001",
+   "department": "render",
+   "role": "proxy",
+   "objective": "Proxy render",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796723808.1888099,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796723808.1888106,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH002-story-scenes",
+   "project_id": "test_the_mark",
+   "shot_id": "SH002",
+   "department": "story",
+   "role": "scenes",
+   "objective": "Scene contract: Raghav sees it and challenges him",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796723808.188819,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796723808.1888218,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH002-storyboard-staging",
+   "project_id": "test_the_mark",
+   "shot_id": "SH002",
+   "department": "storyboard",
+   "role": "staging",
+   "objective": "Blocking for Aryan, Raghav",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796723808.1888256,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796723808.1888263,
+     "note": ""
+    }
+   ],
+   "real": false
+  },
+  {
+   "task_id": "SH002-body-locomotion",
+   "project_id": "test_the_mark",
+   "shot_id": "SH002",
+   "department": "body",
+   "role": "locomotion",
+   "objective": "Body motion",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796723808.1888297,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796723808.1888301,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH002-camera-movement",
+   "project_id": "test_the_mark",
+   "shot_id": "SH002",
+   "department": "camera",
+   "role": "movement",
+   "objective": "Camera: slow push-in",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796723808.1888328,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796723808.1888332,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH002-background-shot_layout",
+   "project_id": "test_the_mark",
+   "shot_id": "SH002",
+   "department": "background",
+   "role": "shot_layout",
+   "objective": "Layout: rooftop at dusk",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796723808.1888359,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796723808.1888363,
+     "note": ""
+    }
+   ],
+   "real": false
+  },
+  {
+   "task_id": "SH002-qc-technical",
+   "project_id": "test_the_mark",
+   "shot_id": "SH002",
+   "department": "qc",
+   "role": "technical",
+   "objective": "Independent QC (frame rate, sync, flicker)",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796723808.1888394,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796723808.18884,
+     "note": ""
+    }
+   ],
+   "real": true
+  },
+  {
+   "task_id": "SH002-render-proxy",
+   "project_id": "test_the_mark",
+   "shot_id": "SH002",
+   "department": "render",
+   "role": "proxy",
+   "objective": "Proxy render",
+   "permitted_inputs": [],
+   "locked_constraints": [
+    "fps=25",
+    "timebase=48000"
+   ],
+   "expected_schema": {},
+   "rubric": {},
+   "cost_limit": 1.0,
+   "confidence_requirement": 0.6,
+   "state": "QUEUED",
+   "attempts": 0,
+   "history": [
+    {
+     "from": "CREATED",
+     "to": "VALIDATED",
+     "at": 1796723808.1888425,
+     "note": ""
+    },
+    {
+     "from": "VALIDATED",
+     "to": "QUEUED",
+     "at": 1796723808.188843,
+     "note": ""
+    }
+   ],
+   "real": true
+  }
+ ],
+ "dependencies": [
+  [
+   "SH001-story-scenes",
+   "SH001-storyboard-staging"
+  ],
+  [
+   "SH001-storyboard-staging",
+   "SH001-body-locomotion"
+  ],
+  [
+   "SH001-storyboard-staging",
+   "SH001-camera-movement"
+  ],
+  [
+   "SH001-storyboard-staging",
+   "SH001-background-shot_layout"
+  ],
+  [
+   "SH001-body-locomotion",
+   "SH001-qc-technical"
+  ],
+  [
+   "SH001-camera-movement",
+   "SH001-qc-technical"
+  ],
+  [
+   "SH001-background-shot_layout",
+   "SH001-qc-technical"
+  ],
+  [
+   "SH001-qc-technical",
+   "SH001-render-proxy"
+  ],
+  [
+   "SH002-story-scenes",
+   "SH002-storyboard-staging"
+  ],
+  [
+   "SH002-storyboard-staging",
+   "SH002-body-locomotion"
+  ],
+  [
+   "SH002-storyboard-staging",
+   "SH002-camera-movement"
+  ],
+  [
+   "SH002-storyboard-staging",
+   "SH002-background-shot_layout"
+  ],
+  [
+   "SH002-body-locomotion",
+   "SH002-qc-technical"
+  ],
+  [
+   "SH002-camera-movement",
+   "SH002-qc-technical"
+  ],
+  [
+   "SH002-background-shot_layout",
+   "SH002-qc-technical"
+  ],
+  [
+   "SH002-qc-technical",
+   "SH002-render-proxy"
+  ]
+ ]
+}
