@@ -12,6 +12,7 @@
 
   /* ---------- the shared eye (outer corner on the left; mirrored for the right eye) ---------- */
   function eye(cx, cy, w, h, o) {
+    if (o.closed) { const w2 = w; return `<g transform="translate(${cx} ${cy}) scale(${-(o.side || -1)} 1)"><path d="M${-w2 / 2},${h * .05} Q0,${h * .75} ${w2 / 2},${h * .05}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/><path d="M${-w2 / 2},${h * .05} L${-w2 / 2 - w2 * .16},${-h * .12}" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/></g>`; }
     const id = 'e' + (++uid), I = o.iris || '#3a2a20', side = o.side || -1, lashW = o.lash || 1, look = o.look || 0, lidDrop = o.lid || 0;
     const up = `M${-w / 2},${h * .15} C${-w * .3},${-h * 1.05} ${w * .28},${-h * 1.1} ${w / 2},${h * .05}`;
     const lo = `C${w * .25},${h * .62} ${-w * .3},${h * .7} ${-w / 2},${h * .15}Z`;
@@ -57,9 +58,9 @@
   const poly = p => 'M' + p.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L') + 'Z';
   const HAIR = {
     spiky(c, o) { const R = rng(o.seed || 3), C = c, hl = mix(c, '#7a86c8', .55);
-      const back = spikes(9, 1, .22, Math.PI * 1.04, Math.PI * 1.96, 200, 170, 118, 112, R); back.push([312, 215], [296, 200], [104, 200], [88, 215]);
-      const fr = []; const n = 9; fr.push([92, 200]); const top = spikes(8, 1, .2, Math.PI * 1.02, Math.PI * 1.98, 200, 172, 112, 98, R); top.forEach(p => fr.push(p)); fr.push([310, 205]);
-      for (let k = n; k >= 0; k--) { const x = 296 - (k / n) * 192 * -1 - 192; const xx = 104 + (n - k) / n * 192; fr.push([xx + 8, 146 + R() * 26 + (k % 2 ? 14 : 0)]); fr.push([xx - 4, 124 + R() * 12]); }
+      const back = spikes(9, 1, (o.spk || .22), Math.PI * 1.04, Math.PI * 1.96, 200, 170, 118, 112, R); back.push([312, 215], [296, 200], [104, 200], [88, 215]);
+      const fr = []; const n = 9; fr.push([92, 200]); const top = spikes(8, 1, (o.spk ? o.spk * .9 : .2), Math.PI * 1.02, Math.PI * 1.98, 200, 172, 112, 98, R); top.forEach(p => fr.push(p)); fr.push([310, 205]);
+      for (let k = n; k >= 0; k--) { const x = 296 - (k / n) * 192 * -1 - 192; const xx = 104 + (n - k) / n * 192; fr.push([xx + 8, 146 + (R() * 26 + (k % 2 ? 14 : 0)) * (o.bang || 1)]); fr.push([xx - 4, 124 + R() * 12]); }
       return { back: `<path d="${poly(back)}" fill="${dark(C, .15)}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`,
         front: `<path d="${poly(fr)}" fill="${C}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M140,112 Q170,100 206,106 Q176,118 150,128Z" fill="${hl}" opacity=".8"/><path d="M226,112 Q252,112 272,128 Q246,122 226,118Z" fill="${hl}" opacity=".6"/>` }; },
     spikyUp(c, o) { const R = rng(o.seed || 7), hl = mix(c, '#e8b070', .5);
@@ -95,32 +96,34 @@
     const eyeY = d.eyeY || 232, es = d.eyeW || 58, eh = d.eyeH || 27, gap = d.eyeGap || 52;
     const h = (HAIR[d.hairStyle] || HAIR.spiky)(d.hair, d);
     const fx = d.face || 'neutral';
-    const bt = fx === 'angry' ? 7 : fx === 'sad' ? -6 : 0;
+    const bt = (fx === 'angry' || fx === 'shout') ? 7 : fx === 'stern' ? 4 : fx === 'sad' ? -6 : 0, closed = fx === 'closed';
     let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 470" width="400" height="470">`;
-    s += (d.bg ? `<rect width="400" height="470" fill="${d.bg}"/>` : '');
+    s += (d.bg && !d.noBody ? `<rect width="400" height="470" fill="${d.bg}"/>` : '');
     s += h.back;
-    s += `<path d="M168,330 L168,380 C180,396 220,396 232,380 L232,330Z" fill="${sh}" stroke="${INK}" stroke-width="3"/>`;
-    s += (OUT[d.outfit] || OUT.hoodie)(d);
+    if (!d.noBody) s += `<path d="M168,330 L168,380 C180,396 220,396 232,380 L232,330Z" fill="${sh}" stroke="${INK}" stroke-width="3"/>`;
+    if (!d.noBody) s += (OUT[d.outfit] || OUT.hoodie)(d);
     if (d.hood) s += `<path d="M120,376 C96,330 120,300 150,318 L150,376Z M280,376 C304,330 280,300 250,318 L250,376Z" fill="${d.trim}" stroke="${INK}" stroke-width="3" opacity=".0"/>`;
     s += `<ellipse cx="${200 - fw - 2}" cy="${eyeY + 6}" rx="13" ry="22" fill="${skin}" stroke="${INK}" stroke-width="3"/><ellipse cx="${200 + fw + 2}" cy="${eyeY + 6}" rx="13" ry="22" fill="${skin}" stroke="${INK}" stroke-width="3"/>`;
     s += `<path d="${face}" fill="${skin}" stroke="${INK}" stroke-width="3.2"/>`;
     s += `<path d="M${200 - fw * .96},${eyeY + 50} C${200 - fw * .9},296 ${200 - cp},340 200,350 C${200 + cp},340 ${200 + fw * .9},296 ${200 + fw * .96},${eyeY + 50} C${200 + fw * .7},320 ${200 - fw * .7},320 ${200 - fw * .96},${eyeY + 50}Z" fill="${sh}" opacity=".35"/>`;
     s += `<ellipse cx="${200 - gap - 20}" cy="${eyeY + 34}" rx="20" ry="9" fill="#ff7a7a" opacity="${d.blush == null ? .28 : d.blush}"/><ellipse cx="${200 + gap + 20}" cy="${eyeY + 34}" rx="20" ry="9" fill="#ff7a7a" opacity="${d.blush == null ? .28 : d.blush}"/>`;
-    s += eye(200 - gap, eyeY, es, eh, { iris: d.eye, side: -1, lash: d.lash, look: d.look, lid: fx === 'sad' ? .3 : 0 });
-    s += eye(200 + gap, eyeY, es, eh, { iris: d.eye, side: 1, lash: d.lash, look: d.look, lid: fx === 'sad' ? .3 : 0 });
+    s += eye(200 - gap, eyeY, es, eh, { iris: d.eye, side: -1, lash: d.lash, look: d.look, lid: fx === 'sad' ? .3 : 0, closed });
+    s += eye(200 + gap, eyeY, es, eh, { iris: d.eye, side: 1, lash: d.lash, look: d.look, lid: fx === 'sad' ? .3 : 0, closed });
     const bc = d.brow || mix(d.hair, '#000', .2), bw = es * 1.05, by = eyeY - eh * 2.1;
-    s += brow(200 - gap, by, bw, bt, 6, bc, -1) + brow(200 + gap, by, bw, -bt, 6, bc, 1);
+    s += brow(200 - gap, by, bw, bt, d.browTh || 6, bc, -1) + brow(200 + gap, by, bw, -bt, d.browTh || 6, bc, 1);
     s += `<path d="M198,${eyeY + 40} Q204,${eyeY + 50} 197,${eyeY + 54}" fill="none" stroke="${sh}" stroke-width="2.5" stroke-linecap="round"/>`;
-    s += mouth(200, eyeY + 84, fx === 'angry' ? 'grit' : fx === 'shock' ? 'shock' : fx === 'laugh' ? 'open' : (d.mouth || 'neutral'));
+    s += mouth(200, eyeY + 84, fx === 'angry' ? 'grit' : fx === 'shock' ? 'shock' : (fx === 'laugh' || fx === 'shout') ? 'open' : fx === 'smile' ? 'smile' : (d.mouth || 'neutral'), fx === 'shout' ? 46 : 0);
     if (d.scar) s += `<path d="M${200 + gap + 8},${eyeY + 22} L${200 + gap + 30},${eyeY + 46}" stroke="#7a2a2a" stroke-width="3.5" stroke-linecap="round"/><path d="M${200 + gap + 14},${eyeY + 40} L${200 + gap + 26},${eyeY + 32}" stroke="#7a2a2a" stroke-width="2" stroke-linecap="round"/>`;
     if (d.chinscar) s += `<path d="M${200 + 14},${eyeY + 112} L${200 + 28},${eyeY + 122}" stroke="#c98a78" stroke-width="3" stroke-linecap="round"/>`;
     if (d.glasses) s += `<g fill="#cfe8ff" fill-opacity=".14" stroke="#222" stroke-width="3.5"><rect x="${200 - gap - es * .62}" y="${eyeY - eh * 1.5}" width="${es * 1.24}" height="${eh * 2.9}" rx="12"/><rect x="${200 + gap - es * .62}" y="${eyeY - eh * 1.5}" width="${es * 1.24}" height="${eh * 2.9}" rx="12"/><path d="M${200 - gap + es * .62},${eyeY - 2} L${200 + gap - es * .62},${eyeY - 2}" fill="none"/></g>`;
     if (d.beard) s += `<path d="M110,262 C112,330 150,420 200,436 C250,420 288,330 290,262 C270,300 240,318 200,318 C160,318 130,300 110,262Z" fill="${d.beard}" stroke="${INK}" stroke-width="3"/><path d="M168,300 Q200,288 232,300 Q200,316 168,300Z" fill="${d.beard}" stroke="${INK}" stroke-width="2.5"/><path d="M170,352 C176,392 190,420 200,430 M230,352 C224,392 210,420 200,430" fill="none" stroke="#b9c0d4" stroke-width="2"/>`;
     if (d.wrinkles) s += `<path d="M146,${eyeY - 66} Q200,${eyeY - 78} 254,${eyeY - 66} M146,${eyeY - 54} Q200,${eyeY - 64} 254,${eyeY - 54}" fill="none" stroke="${sh}" stroke-width="2.4"/>`;
     if (d.pendant) s += `<path d="M150,380 Q200,438 250,380" fill="none" stroke="#c9a44a" stroke-width="3"/><circle cx="200" cy="420" r="10" fill="#c9a44a" stroke="${INK}" stroke-width="2.5"/>`;
-    s += h.front + '</svg>'; return s;
+    s += h.front;
+    if (d.headband) { const hb = d.headband; s += `<path d="M96,150 C150,128 250,128 304,150 L306,184 C250,164 150,164 94,184Z" fill="${hb}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M140,142 C150,150 150,170 142,176 M262,142 C254,150 254,170 262,176" fill="none" stroke="${mix(hb, '#8a90a8', .5)}" stroke-width="2"/>`; if (d.hbTail !== 0) s += `<path d="M296,160 C334,176 352,226 344,296 L322,288 C330,240 316,206 292,186Z M300,170 C322,200 318,246 306,276 L288,266 C298,236 296,206 286,184Z" fill="${hb}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`; }
+    return s + '</svg>';
   }
-  root.AnimeParts = { eye, brow, mouth, HAIR, OUT, portrait, mix };
+  root.AnimeParts = { INK, eye, brow, mouth, HAIR, OUT, portrait, mix };
   /* the five characters of THE MARK, as parameters */
   root.AnimeParts.CAST = {
     aryan: { skin: '#a86d4f', hair: '#14151c', hairStyle: 'spiky', eye: '#5a3422', outfit: 'hoodie', top: '#b6323c', trim: '#6c1d28', scar: true, faceW: 98, chin: 48, seed: 3 },
