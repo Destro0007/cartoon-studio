@@ -8,9 +8,12 @@ prompt = ("You are the Director of an anime studio. From the brief make a shot l
   "Use only the given characters. Keep each shot under 8 seconds. Studio rules:\n" + rules + "\nBRIEF:\n" + brief.get("raw", json.dumps(brief)))
 def ask():
     req = urllib.request.Request("https://models.github.ai/inference/chat/completions",
-        data=json.dumps({"model": "openai/gpt-4.1-mini", "messages": [{"role": "user", "content": prompt}], "response_format": {"type": "json_object"}}).encode(),
+        data=json.dumps({"model": "openai/gpt-4.1-mini", "messages": [{"role": "user", "content": prompt}]}).encode(),
         headers={"Authorization": "Bearer " + os.environ["GITHUB_TOKEN"], "Content-Type": "application/json", "Accept": "application/vnd.github+json"})
-    return json.loads(json.loads(urllib.request.urlopen(req, timeout=90).read())["choices"][0]["message"]["content"])
+    raw = json.loads(urllib.request.urlopen(req, timeout=90).read())["choices"][0]["message"]["content"] or ""
+    print("model reply:", raw[:300].replace("\n", " "))
+    a, b = raw.find("{"), raw.rfind("}")
+    return json.loads(raw[a:b + 1])
 try:
     out = ask(); out["by"] = "github-models"
 except Exception as e:
