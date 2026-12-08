@@ -1,0 +1,27 @@
+name: Director agent
+on:
+  push:
+    paths: ['briefs/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+  models: read
+jobs:
+  director:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shot lists for new briefs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for f in briefs/*.json; do
+            o="episodes/$(basename "$f" .json).shots.json"
+            [ -f "$o" ] || python3 agents/director.py "$f"
+          done
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "studio-bot"; git config user.email "bot@users.noreply.github.com"
+          git add episodes || true
+          git diff --cached --quiet || { git commit -m "Director: shot lists"; for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 3; done; }

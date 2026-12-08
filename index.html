@@ -122,6 +122,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
 
     <button class="btn-sec" onclick="goTo('page-upload')">📦 I have a ZIP (my own pictures or a saved cartoon)</button>
     <button class="btn-sec" style="border-color:#7c3aed44;color:#a78bfa" onclick="runBuiltinDemo()">▶ Test 30s Built-in Demo (no ZIP)</button>
+    <button class="btn-sec" style="border-color:#a78bfa55;color:#c4b5fd" onclick="openHub()">🎬 Studio: log in with GitHub &amp; paste your story</button>
     <button class="btn-sec" style="border-color:#22c55e55;color:#4ade80" onclick="openRigs()">🕺 Character rigs: walk &amp; talk (studio layers)</button>
   </div>
 </div>
@@ -190,6 +191,25 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
   </div>
 </div>
 
+<!-- PAGE: STUDIO HUB (GitHub login, brief, agents) -->
+<div class="page" id="page-hub">
+  <div style="padding:36px 16px 8px;width:100%;text-align:center"><div class="upload-title" style="font-size:20px">🎬 Studio</div>
+  <div class="upload-sub" style="margin-top:4px">Log in with GitHub, paste your story, characters, art, camera and backgrounds. Your cloud studio does the heavy work.</div></div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 12px 24px;width:100%">
+    <div id="hubLogin"><button class="btn-sec" onclick="StudioHub.login()">Log in with GitHub</button></div>
+    <div id="hubCodeBox" style="display:none;text-align:center"><div style="font-size:12px;color:#94a3b8">Your code</div><div id="hubCode" style="font-size:28px;letter-spacing:4px;font-weight:700"></div><button class="btn-sec" id="hubOpen">Open GitHub</button></div>
+    <div id="hubWork" style="display:none;width:100%;max-width:420px;flex-direction:column;gap:8px">
+      <div id="hubUser" style="font-size:12px;color:#94a3b8"></div>
+      <textarea id="hubBrief" rows="12" placeholder="Story: ...&#10;Character: Aryan, 17, ...&#10;Character: Raghav, ...&#10;Art: ...&#10;Camera: ...&#10;Background: ..." style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:10px"></textarea>
+      <button class="btn-sec" onclick="StudioHub.send()">Send to the agents</button>
+      <button class="btn-sec" onclick="StudioHub.runs()">Check runs</button><div id="hubRuns" style="font-size:12px"></div>
+      <button class="btn-sec" onclick="StudioHub.logout()">Log out</button>
+    </div>
+    <div id="hubMsg" style="font-size:12px;color:#94a3b8;text-align:center"></div>
+    <button class="btn-sec" onclick="goTo('page-story')">← Back</button>
+  </div>
+</div>
+
 <!-- PAGE: CHARACTER RIGS (studio layers: walk, talk, lip sync) -->
 <div class="page" id="page-rigs">
   <div style="padding:36px 16px 8px;width:100%;text-align:center">
@@ -233,6 +253,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
 <script src="toonmaker.js"></script>
 <script src="toonfx.js"></script>
 <script src="rigplayer.js"></script>
+<script src="studiohub.js"></script>
 <script>
 'use strict';
 
@@ -246,6 +267,7 @@ function goTo(id) {
   _currentPage = id;
 }
 function openRigs() { goTo('page-rigs'); window.RigPlayer && RigPlayer.open(); }
+function openHub() { goTo('page-hub'); StudioHub.open(); }
 function closeRigs() { window.RigPlayer && RigPlayer.close(); goTo('page-story'); }
 
 // ══════════════════════════════════════════════════════════════

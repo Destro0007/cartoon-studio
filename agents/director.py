@@ -1,0 +1,22 @@
+"""Director agent: brief JSON -> shot list JSON using GitHub Models (free, GITHUB_TOKEN with models:read).
+Falls back to a rule-based shot list if the model call fails. Usage: director.py briefs/x.json"""
+import json, os, sys, urllib.request
+src = sys.argv[1]; brief = json.load(open(src))
+rules = open("STUDIO_STANDARDS.md").read()[:3000] if os.path.exists("STUDIO_STANDARDS.md") else ""
+prompt = ("You are the Director of an anime studio. From the brief make a shot list as JSON only: "
+  '{"shots":[{"n":1,"characters":["name"],"action":"","camera":"","background":"","dialogue":"","seconds":4}]}. '
+  "Use only the given characters. Keep each shot under 8 seconds. Studio rules:\n" + rules + "\nBRIEF:\n" + brief.get("raw", json.dumps(brief)))
+def ask():
+    req = urllib.request.Request("https://models.github.ai/inference/chat/completions",
+        data=json.dumps({"model": "openai/gpt-4.1-mini", "messages": [{"role": "user", "content": prompt}], "response_format": {"type": "json_object"}}).encode(),
+        headers={"Authorization": "Bearer " + os.environ["GITHUB_TOKEN"], "Content-Type": "application/json", "Accept": "application/vnd.github+json"})
+    return json.loads(json.loads(urllib.request.urlopen(req, timeout=90).read())["choices"][0]["message"]["content"])
+try:
+    out = ask(); out["by"] = "github-models"
+except Exception as e:
+    print("model failed:", e)
+    names = [c["name"] for c in brief.get("characters", [])]
+    out = {"by": "rules", "shots": [{"n": i + 1, "characters": names[:2], "action": a.strip(), "camera": brief.get("camera", ""), "background": brief.get("background", ""), "dialogue": "", "seconds": 4}
+           for i, a in enumerate([x for x in brief.get("story", "").replace("\n", " ").split(".") if x.strip()])]}
+dst = src.replace("briefs/", "episodes/").replace(".json", ".shots.json")
+os.makedirs(os.path.dirname(dst), exist_ok=True); json.dump(out, open(dst, "w"), indent=1); print("wrote", dst, len(out.get("shots", [])), "shots via", out["by"])

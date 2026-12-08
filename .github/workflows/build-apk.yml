@@ -41,7 +41,7 @@ jobs:
           mkdir -p android/app/src/main/res/mipmap-xxxhdpi
           mkdir -p android/gradle/wrapper
 
-          cp index.html studio3d.html studio3d.js luna3d.js luna3d2.js creature.js mocap.js modelrig.js manifest.webmanifest icon.svg service-worker.js toonmaker.js toonfx.js rigplayer.js rig.js clips.js artist.js artist2.js learn.js aidraw.js paint.js studio.js inspector.js sfx-library.js music-engine.js jszip.min.js \
+          cp index.html studio3d.html studio3d.js luna3d.js luna3d2.js creature.js mocap.js modelrig.js manifest.webmanifest icon.svg service-worker.js toonmaker.js toonfx.js rigplayer.js studiohub.js studio-config.json rig.js clips.js artist.js artist2.js learn.js aidraw.js paint.js studio.js inspector.js sfx-library.js music-engine.js jszip.min.js \
              android/app/src/main/assets/ 2>/dev/null || true
           python3 layers/make_index.py
           mkdir -p android/app/src/main/assets/layers
