@@ -122,6 +122,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
 
     <button class="btn-sec" onclick="goTo('page-upload')">📦 I have a ZIP (my own pictures or a saved cartoon)</button>
     <button class="btn-sec" style="border-color:#7c3aed44;color:#a78bfa" onclick="runBuiltinDemo()">▶ Test 30s Built-in Demo (no ZIP)</button>
+    <button class="btn-sec" style="border-color:#22c55e55;color:#4ade80" onclick="openRigs()">🕺 Character rigs: walk &amp; talk (studio layers)</button>
   </div>
 </div>
 
@@ -189,6 +190,33 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
   </div>
 </div>
 
+<!-- PAGE: CHARACTER RIGS (studio layers: walk, talk, lip sync) -->
+<div class="page" id="page-rigs">
+  <div style="padding:36px 16px 8px;width:100%;text-align:center">
+    <div class="upload-title" style="font-size:20px">🕺 Character rigs</div>
+    <div class="upload-sub" style="margin-top:4px">Studio layers made automatically from a picture. Walk, talk, lip sync. No AI on your phone.</div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 12px 24px">
+    <select id="rigChar" style="width:100%;max-width:360px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:10px"></select>
+    <canvas id="rigCanvas" width="540" height="900" style="width:100%;max-width:300px;border-radius:12px;background:#000"></canvas>
+    <div id="rigMsg" style="font-size:12px;color:#94a3b8;min-height:16px"></div>
+    <div class="tm-row" style="max-width:360px;width:100%">
+      <button class="btn-sec" style="flex:1" onclick="RigPlayer.setMode('walk')">🚶 Walk</button>
+      <button class="btn-sec" style="flex:1" onclick="RigPlayer.setMode('idle')">🧍 Stand</button>
+    </div>
+    <div class="tm-row" style="max-width:360px;width:100%">
+      <select id="rigLine" style="flex:1;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:8px"></select>
+      <button class="btn-sec" style="flex:1" onclick="RigPlayer.playLine()">🗣 Talk</button>
+    </div>
+    <div style="position:relative;width:100%;max-width:360px">
+      <button class="btn-sec" style="width:100%">🎙 Lip sync my own audio (tap to choose a file)</button>
+      <input type="file" accept="audio/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer" onchange="RigPlayer.playFile(this.files[0])">
+    </div>
+    <label style="font-size:13px;color:#cbd5e1"><input type="checkbox" onchange="RigPlayer.twos=this.checked"> Animate on twos (anime timing)</label>
+    <button class="btn-sec" style="max-width:360px" onclick="closeRigs()">← Back</button>
+  </div>
+</div>
+
 <!-- JSZip -->
 <script src="jszip.min.js"></script>
 <script src="sfx-library.js"></script>
@@ -204,6 +232,7 @@ textarea#storyInput:focus{outline:none;border-color:#7c3aed}
 <script src="music-engine.js"></script>
 <script src="toonmaker.js"></script>
 <script src="toonfx.js"></script>
+<script src="rigplayer.js"></script>
 <script>
 'use strict';
 
@@ -216,6 +245,8 @@ function goTo(id) {
   document.getElementById(id)?.classList.add('active');
   _currentPage = id;
 }
+function openRigs() { goTo('page-rigs'); window.RigPlayer && RigPlayer.open(); }
+function closeRigs() { window.RigPlayer && RigPlayer.close(); goTo('page-story'); }
 
 // ══════════════════════════════════════════════════════════════
 // DRAG & DROP ZIP

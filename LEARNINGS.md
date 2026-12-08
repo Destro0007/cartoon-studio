@@ -152,3 +152,10 @@ Not yet: both arms are ONE layer and both legs ONE layer (use lr=1 split option 
 - Guard: if the arm layer is ONE connected piece (hands joined, e.g. Elara holding a bread/orb) the swing is skipped, otherwise the prop layer would stay behind.
 - Tried-but-wrong guard: comparing hand gap to shoulder gap (Elara's hands measured wider than her shoulders).
 - Rigby2D (public beta desktop/web app) shows no documented headless mode, so it can't be automated here; Stretchy Studio imports See-through PSDs in a hosted editor but only Spine JSON export is documented. Both stay manual tools for the user to try.
+
+## In the app (2026-12-08)
+- `rigplayer.js` + page `page-rigs` in index.html (button on the story page: "Character rigs"): JS canvas port of walk.py/talk.py. Loads `layers/out/<name>/layers.json` + PNGs, walk cycle, stand/idle, talk with Rhubarb cues + audio, or amplitude lip sync from ANY audio file (WebAudio analyser), blink, on-twos checkbox. Offline, no AI on the phone.
+- Verified in headless Chrome (desktop): both characters load, walk 2-4 ms/frame, all 9 mouth shapes draw, cue playback and amplitude lip sync produce mouth codes. NOT verified on a real Android phone (speed, file picker, sound).
+- APK build copies layers/index.json + each character's layers.json, PNGs, cues and voice wav into assets (no PSDs, no mp4). `layers/make_index.py` writes the index.
+- Neckline fill must be drawn UNDER the neck layer (over it, it paints a flat block on the neck).
+- WebView note: use XHR (not fetch) for local JSON; fetch does not support file://. getImageData works because the WebView has universal file access on.

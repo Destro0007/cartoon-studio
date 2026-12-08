@@ -1,0 +1,14 @@
+[
+ {
+  "name": "elara_baker",
+  "talk": null
+ },
+ {
+  "name": "elias_carter",
+  "talk": {
+   "label": "Voice line",
+   "cues": "layers/out/elias_carter/elias_carter.cues.json",
+   "audio": "layers/out/elias_carter/elias_carter_voice.wav"
+  }
+ }
+]
