@@ -76,3 +76,10 @@ Skirt mask from colour (red hue + saturation, closed, largest contour), blurred 
 Pipeline: trace (trace2.py) -> render -> region edits in code. Hair recolour = HSV mask (brown, dark, above y=330) with iris excluded, hue/sat/value remapped; iris recolour = circle mask at the 2 eye centres limited to brown pixels; mouth = cover patch in skin colour + 5 code-drawn mouths (neutral, sad, smirk, surprised, laugh) with lip fill, shadow under lip; brows = local rotation warp around each brow's outer end (sad: inner ends up; surprised: lift); closed eyes = skin patch + arcs.
 Pass 1 mouths were thin lines and brows did not move; pass 2 added filled lips, shadow, brow warps. Still weak: iris recolour small, no teeth shading, flat skin patch around mouth, no blink animation yet.
 Files: parts/variants/var.py, var2.py, elias_head_traced.svg, elias_variants.png
+
+## Elias pass 3 (eyes + skin)
+- Traced eyes are blotchy (iris/white lost in clustering), so recolouring them cannot work. Fix = inpaint the old eye away (cv2.inpaint TELEA from surrounding skin) and DRAW a clean eye in code at 4x supersample: sclera, clipped iris with radial gradient, pupil, 2 highlights, limbal ring, soft lid shadow, thick tapered upper lash + wing, thin lower lid, crease. Parameters: size, tilt, openness (blink 0-1), look direction, angry lid slant, happy arc.
+- Mouth cover patch replaced by inpaint (natural skin shading) instead of a flat colour. 6 mouths now (added angry).
+- Result: clean eyes with highlights, blink sequence works (5 frames), angry/sad/surprised read clearly.
+- Remaining flaws: grey smudge from lid shadow outside the eye on blink, halo speckle where hair recolour meets brows, rectangular teeth on angry mouth, still front view only, ears/neck unchanged.
+Files: parts/variants/var3.py, elias_variants_pass3.png, elias_blink.png
